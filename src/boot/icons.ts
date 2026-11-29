@@ -1,6 +1,7 @@
 import { defineBoot } from '#q-app'
 import {
   matAcUnit,
+  matAdd,
   matAddCircle,
   matArchive,
   matArrowBack,
@@ -77,6 +78,7 @@ import {
 // TODO: Replace icon-name strings with direct SVG imports for compile-time checking.
 // Note: Until then, add every new icon name here; unmapped names render as literal text.
 const appIcons: Record<string, string> = {
+  add: matAdd,
   ac_unit: matAcUnit,
   add_circle: matAddCircle,
   archive: matArchive,

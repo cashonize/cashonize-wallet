@@ -1874,9 +1874,8 @@
     "title": "Identitäten",
     "description": "Die Identitäten, die dieses Wallet hält oder beobachtet.",
     "modes": {
-      "owned": "Eigene Identitäten",
-      "watched": "Beobachtete Identitäten",
-      "existing": "Bestehende hinzufügen",
+      "owned": "Identitäten, die du kontrollierst",
+      "watched": "Identitäten, denen du folgst",
       "create": "Neue hinzufügen"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "Wie die Kette funktioniert"
     },
     "authbaseLabel": "Authbase / Token-Id:",
-    "resolvingOwned": "Suche deine besessenen Identitäten",
-    "resolvingWatched": "Suche deine beobachteten Identitäten",
-    "emptyOwned": "Noch keine Identitäten, die dieses Wallet verwaltet. Eine, die dieses Wallet gemacht hat, wird von selbst gefunden; eine, die du hältst, fügst du unter {link} über ihre Authbase hinzu.",
-    "emptyWatched": "Noch keine beobachteten Identitäten. Eine, die du verfolgen willst, fügst du unter {link} über ihre Authbase hinzu.",
-    "emptyLink": "Bestehende hinzufügen",
+    "resolvingOwned": "Suche die Identitäten, die du kontrollierst",
+    "resolvingWatched": "Suche die Identitäten, denen du folgst",
+    "emptyOwned": "Dieses Wallet kontrolliert noch keine Identitäten. Die, die es erstellt hat, werden von selbst gefunden.",
+    "emptyWatched": "Du folgst noch keinen Identitäten. Folge einer über ihre Authbase, oder schalte unten das Verfolgen der Identitäten deiner Token ein.",
     "detected": {
       "foundAutomatically": "automatisch gefunden",
       "foundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identität erstellt oder ihre Metadaten veröffentlicht, sie wurde also in der eigenen Historie gefunden und ihr UTXO ist jetzt von der Münzauswahl ausgenommen. Nimm sie von der Liste, wenn dir das lieber ist.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "Beispiel-Registries"
     },
     "add": {
-      "label": "Fügen Sie die Identität über ihre Authbase hinzu. Eine Identität, die dieses Wallet kontrolliert, wird von hier aus verwaltet; jede andere wird nur beobachtet.",
-      "heldLead": "Gehalten:",
-      "held": "dieses Wallet kontrolliert die Identität und kann ihre Metadaten veröffentlichen oder sie übertragen. Der UTXO, der sie kontrolliert, wird aus gewöhnlichen Sendungen herausgehalten, damit eine Zahlung aus dieser App ihn nicht versehentlich bewegt. Andere Software mit demselben Seed kann es weiterhin.",
-      "watchedLead": "Beobachtet:",
-      "watched": "ein anderes Wallet hält sie, daher kann dieses Wallet ihre Metadaten und ihren Verlauf zeigen, sie aber nicht aktualisieren.",
       "keyNote": "Eine Identität in einem AuthGuard-Covenant wird ebenfalls über ihre eigene ID hinzugefügt. Das Wallet ermittelt, welcher AuthKey sie öffnet und ob dieser AuthKey hier ist.",
       "authbaseLead": "Authbase:",
       "authbase": "die Transaktion, die die Identität erzeugt hat. Bei einem Token ist das seine Token-Id.",
-      "lead": "Wurde eine Identität an Sie übertragen, oder möchten Sie eine verfolgen?",
+      "missing": "Fehlende hinzufügen",
+      "follow": "Einer Identität folgen",
+      "missingIntro": "Die Identitäten, die dieses Wallet erstellt hat, werden von selbst gefunden, aber nicht jede, die es erreicht, etwa eine, die dir übertragen wurde. Füge eine fehlende über ihre Authbase hinzu; das UTXO, das sie kontrolliert, wird dann von normalen Zahlungen ausgenommen.",
+      "followIntro": "Folge einer woanders gehaltenen Identität, um ihre Metadaten und jede Änderung daran zu sehen. Füge sie über ihre Authbase hinzu.",
       "placeholder": "Authbase oder Token-Id",
       "button": "Identität hinzufügen",
       "addingButton": "Wird hinzugefügt...",

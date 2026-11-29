@@ -1874,9 +1874,8 @@
     "title": "Identities",
     "description": "The identities this wallet holds or watches.",
     "modes": {
-      "owned": "Owned identities",
-      "watched": "Watched identities",
-      "existing": "Add existing",
+      "owned": "Identities you control",
+      "watched": "Identities you follow",
       "create": "Add new"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "How the chain works"
     },
     "authbaseLabel": "Authbase / token id:",
-    "resolvingOwned": "Looking up your owned identities",
-    "resolvingWatched": "Looking up your watched identities",
-    "emptyOwned": "No identities managed by this wallet yet. One this wallet made is found on its own; one you hold is added by its authbase under {link}.",
-    "emptyWatched": "No watched identities yet. One you want to follow is added by its authbase under {link}.",
-    "emptyLink": "Add existing",
+    "resolvingOwned": "Looking up the identities you control",
+    "resolvingWatched": "Looking up the identities you follow",
+    "emptyOwned": "This wallet controls no identities yet. The ones it made are found by themselves.",
+    "emptyWatched": "You don't follow any identities yet. Follow one by its authbase, or turn on following the identities of your tokens below.",
     "detected": {
       "foundAutomatically": "found automatically",
       "foundAutomaticallyHelp": "This wallet's keys created this identity or published its metadata, so it was found in this wallet's own history and its UTXO is now held back from coin selection. Remove it from the list if you would rather it were not.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "example registries"
     },
     "add": {
-      "label": "Add the identity by its authbase. An identity this wallet controls is managed from here; any other is only watched.",
-      "heldLead": "Held:",
-      "held": "this wallet controls the identity and can publish its metadata or transfer it. The UTXO that controls it is kept out of ordinary sends, so a payment from this app cannot move it by accident. Other software on the same seed still can.",
-      "watchedLead": "Watched:",
-      "watched": "another wallet holds it, so this wallet can show its metadata and history but cannot update it.",
       "keyNote": "An identity kept in an AuthGuard covenant is added by its own id too. The wallet works out which AuthKey opens it, and whether that AuthKey is here.",
       "authbaseLead": "Authbase:",
       "authbase": "the transaction that created the identity. For a token, that is its token id.",
-      "lead": "Had an identity transferred to you, or want to follow one?",
+      "missing": "Add missing",
+      "follow": "Follow an identity",
+      "missingIntro": "The identities this wallet made are found by themselves, but not every one that reaches it, such as one transferred to you. Add a missing one by its authbase; the UTXO that controls it is then kept out of ordinary sends.",
+      "followIntro": "Follow an identity held elsewhere to see its metadata and every update to it. Add it by its authbase.",
       "placeholder": "Authbase or token id",
       "button": "Add identity",
       "addingButton": "Adding...",

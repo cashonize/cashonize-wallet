@@ -1874,9 +1874,8 @@
     "title": "Identités",
     "description": "Les identités que ce portefeuille détient ou surveille.",
     "modes": {
-      "owned": "Identités détenues",
-      "watched": "Identités surveillées",
-      "existing": "Ajouter existante",
+      "owned": "Identités que vous contrôlez",
+      "watched": "Identités que vous suivez",
       "create": "Ajouter nouvelle"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "Comment la chaîne fonctionne"
     },
     "authbaseLabel": "Authbase / identifiant du token :",
-    "resolvingOwned": "Recherche de vos identités détenues",
-    "resolvingWatched": "Recherche de vos identités surveillées",
-    "emptyOwned": "Aucune identité gérée par ce portefeuille pour l'instant. Une identité créée par ce portefeuille est trouvée d'elle-même ; une que vous détenez s'ajoute par son authbase sous {link}.",
-    "emptyWatched": "Aucune identité surveillée pour l'instant. Une identité que vous voulez suivre s'ajoute par son authbase sous {link}.",
-    "emptyLink": "Ajouter existante",
+    "resolvingOwned": "Recherche des identités que vous contrôlez",
+    "resolvingWatched": "Recherche des identités que vous suivez",
+    "emptyOwned": "Ce portefeuille ne contrôle encore aucune identité. Celles qu'il a créées sont trouvées d'elles-mêmes.",
+    "emptyWatched": "Vous ne suivez encore aucune identité. Suivez-en une par son authbase, ou activez ci-dessous le suivi des identités de vos jetons.",
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
       "foundAutomaticallyHelp": "Les clés de ce portefeuille ont créé cette identité ou publié ses métadonnées, elle a donc été trouvée dans son propre historique et son UTXO est maintenant écarté de la sélection des pièces. Retirez-la de la liste si vous préférez qu'il n'en soit pas ainsi.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "registres d'exemple"
     },
     "add": {
-      "label": "Ajoutez l'identité par son authbase. Une identité que ce portefeuille contrôle est gérée d'ici ; toute autre est seulement surveillée.",
-      "heldLead": "Détenue :",
-      "held": "ce portefeuille contrôle l'identité et peut publier ses métadonnées ou la transférer. L'UTXO qui la contrôle est tenu à l'écart des envois ordinaires, afin qu'un paiement depuis cette application ne le déplace pas par accident. Un autre logiciel sur la même graine le peut toujours.",
-      "watchedLead": "Surveillée :",
-      "watched": "un autre portefeuille la détient, donc ce portefeuille peut afficher ses métadonnées et son historique, mais pas la mettre à jour.",
       "keyNote": "Une identité gardée dans un contrat AuthGuard s'ajoute aussi par son propre id. Le portefeuille détermine quelle AuthKey l'ouvre, et si cette AuthKey est ici.",
       "authbaseLead": "Authbase :",
       "authbase": "la transaction qui a créé l'identité. Pour un token, c'est son identifiant de token.",
-      "lead": "Une identité vous a été transférée, ou vous voulez en suivre une ?",
+      "missing": "Ajouter une manquante",
+      "follow": "Suivre une identité",
+      "missingIntro": "Les identités créées par ce portefeuille sont trouvées d'elles-mêmes, mais pas toutes celles qui lui parviennent, comme une identité qui vous a été transférée. Ajoutez une identité manquante par son authbase ; l'UTXO qui la contrôle est alors tenu à l'écart des envois ordinaires.",
+      "followIntro": "Suivez une identité détenue ailleurs pour voir ses métadonnées et chacune de leurs mises à jour. Ajoutez-la par son authbase.",
       "placeholder": "Authbase ou identifiant du token",
       "button": "Ajouter l'identité",
       "addingButton": "Ajout...",

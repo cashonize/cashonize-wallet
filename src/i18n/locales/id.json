@@ -1874,9 +1874,8 @@
     "title": "Identitas",
     "description": "Identitas yang dipegang atau dipantau dompet ini.",
     "modes": {
-      "owned": "Identitas milik Anda",
-      "watched": "Identitas yang dipantau",
-      "existing": "Tambah yang ada",
+      "owned": "Identitas yang Anda kendalikan",
+      "watched": "Identitas yang Anda ikuti",
       "create": "Tambah baru"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "Cara kerja rantai"
     },
     "authbaseLabel": "Authbase / id token:",
-    "resolvingOwned": "Mencari identitas yang Anda miliki",
-    "resolvingWatched": "Mencari identitas yang Anda pantau",
-    "emptyOwned": "Belum ada identitas yang dikelola dompet ini. Identitas yang dibuat dompet ini ditemukan dengan sendirinya; identitas yang Anda pegang ditambahkan melalui authbase-nya di {link}.",
-    "emptyWatched": "Belum ada identitas yang dipantau. Identitas yang ingin Anda ikuti ditambahkan melalui authbase-nya di {link}.",
-    "emptyLink": "Tambah yang ada",
+    "resolvingOwned": "Mencari identitas yang Anda kendalikan",
+    "resolvingWatched": "Mencari identitas yang Anda ikuti",
+    "emptyOwned": "Dompet ini belum mengendalikan identitas apa pun. Identitas yang dibuatnya ditemukan dengan sendirinya.",
+    "emptyWatched": "Anda belum mengikuti identitas apa pun. Ikuti satu melalui authbase-nya, atau aktifkan pengikutan identitas token Anda di bawah.",
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
       "foundAutomaticallyHelp": "Kunci dompet ini membuat identitas ini atau memublikasikan metadatanya, sehingga identitas ini ditemukan di riwayat dompet ini sendiri dan UTXO-nya kini ditahan dari pemilihan koin. Hapus dari daftar jika Anda tidak menginginkannya.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "contoh registry"
     },
     "add": {
-      "label": "Tambahkan identitas melalui authbase-nya. Identitas yang dikendalikan dompet ini dikelola dari sini; yang lain hanya dipantau.",
-      "heldLead": "Dipegang:",
-      "held": "dompet ini mengendalikan identitas dan dapat memublikasikan metadatanya atau memindahkannya. UTXO yang mengendalikannya dijauhkan dari pengiriman biasa, sehingga pembayaran dari aplikasi ini tidak dapat memindahkannya secara tidak sengaja. Perangkat lunak lain dengan seed yang sama masih bisa.",
-      "watchedLead": "Dipantau:",
-      "watched": "dompet lain memegangnya, sehingga dompet ini dapat menampilkan metadata dan riwayatnya tetapi tidak dapat memperbaruinya.",
       "keyNote": "Identitas yang disimpan dalam covenant AuthGuard juga ditambahkan melalui id-nya sendiri. Dompet akan menentukan AuthKey mana yang membukanya, dan apakah AuthKey itu ada di sini.",
       "authbaseLead": "Authbase:",
       "authbase": "transaksi yang membuat identitas. Untuk token, itu adalah id tokennya.",
-      "lead": "Menerima identitas yang dipindahkan kepada Anda, atau ingin mengikutinya?",
+      "missing": "Tambah yang belum ada",
+      "follow": "Ikuti identitas",
+      "missingIntro": "Identitas yang dibuat dompet ini ditemukan dengan sendirinya, tetapi tidak setiap identitas yang sampai ke dompet ini, misalnya yang ditransfer kepada Anda. Tambahkan yang belum ada melalui authbase-nya; UTXO yang mengendalikannya lalu dikecualikan dari pengiriman biasa.",
+      "followIntro": "Ikuti identitas yang dipegang di tempat lain untuk melihat metadatanya dan setiap pembaruannya. Tambahkan melalui authbase-nya.",
       "placeholder": "Authbase atau id token",
       "button": "Tambah identitas",
       "addingButton": "Menambahkan...",

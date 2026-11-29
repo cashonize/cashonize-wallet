@@ -1874,9 +1874,8 @@
     "title": "Identidades",
     "description": "As identidades que esta carteira tem ou vigia.",
     "modes": {
-      "owned": "Identidades próprias",
-      "watched": "Identidades observadas",
-      "existing": "Adicionar existente",
+      "owned": "Identidades que controla",
+      "watched": "Identidades que segue",
       "create": "Adicionar nova"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "Como a cadeia funciona"
     },
     "authbaseLabel": "Authbase / id do token:",
-    "resolvingOwned": "Procurando as suas identidades possuídas",
-    "resolvingWatched": "Procurando as suas identidades observadas",
-    "emptyOwned": "Ainda não há identidades geridas por esta carteira. Uma que esta carteira fez encontra-se sozinha; uma que tem adiciona-se pela sua authbase em {link}.",
-    "emptyWatched": "Ainda não há identidades observadas. Uma que quer seguir adiciona-se pela sua authbase em {link}.",
-    "emptyLink": "Adicionar existente",
+    "resolvingOwned": "Procurando as identidades que controla",
+    "resolvingWatched": "Procurando as identidades que segue",
+    "emptyOwned": "Esta carteira ainda não controla nenhuma identidade. As que criou encontram-se sozinhas.",
+    "emptyWatched": "Ainda não segue nenhuma identidade. Siga uma pela sua authbase, ou ative abaixo o seguimento das identidades dos seus tokens.",
     "detected": {
       "foundAutomatically": "encontrada automaticamente",
       "foundAutomaticallyHelp": "As chaves desta carteira criaram esta identidade ou publicaram os seus metadados, portanto ela foi encontrada no próprio histórico da carteira e o seu UTXO agora fica de fora da seleção de moedas. Tire-a da lista se preferir que não seja assim.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "registos de exemplo"
     },
     "add": {
-      "label": "Adicione a identidade pela sua authbase. Uma identidade que esta carteira controla é gerida a partir daqui; qualquer outra é apenas vigiada.",
-      "heldLead": "Tida:",
-      "held": "esta carteira controla a identidade e pode publicar os seus metadados ou transferi-la. O UTXO que a controla fica fora dos envios comuns, para que um pagamento a partir desta app não o mova por acidente. Outro software com a mesma seed ainda pode.",
-      "watchedLead": "Vigiada:",
-      "watched": "outra carteira a tem, por isso esta carteira pode mostrar os seus metadados e histórico, mas não a pode atualizar.",
       "keyNote": "Uma identidade guardada num covenant AuthGuard também se adiciona pelo seu próprio id. A carteira determina que AuthKey a abre e se essa AuthKey está aqui.",
       "authbaseLead": "Authbase:",
       "authbase": "a transação que criou a identidade. Num token, é o seu id de token.",
-      "lead": "Foi-lhe transferida uma identidade, ou quer seguir uma?",
+      "missing": "Adicionar em falta",
+      "follow": "Seguir uma identidade",
+      "missingIntro": "As identidades que esta carteira criou encontram-se sozinhas, mas nem todas as que lhe chegam, como uma que lhe foi transferida. Adicione uma em falta pela sua authbase; o UTXO que a controla fica então fora dos envios normais.",
+      "followIntro": "Siga uma identidade detida noutro lado para ver os seus metadados e cada alteração. Adicione-a pela sua authbase.",
       "placeholder": "Authbase ou id do token",
       "button": "Adicionar identidade",
       "addingButton": "Adicionando...",

@@ -1874,9 +1874,8 @@
     "title": "Identidades",
     "description": "Las identidades que esta billetera tiene o vigila.",
     "modes": {
-      "owned": "Identidades propias",
-      "watched": "Identidades observadas",
-      "existing": "Añadir existente",
+      "owned": "Identidades que controlas",
+      "watched": "Identidades que sigues",
       "create": "Añadir nueva"
     },
     "learn": {
@@ -1897,11 +1896,10 @@
       "chainToggle": "Cómo funciona la cadena"
     },
     "authbaseLabel": "Authbase / id del token:",
-    "resolvingOwned": "Buscando tus identidades poseídas",
-    "resolvingWatched": "Buscando tus identidades observadas",
-    "emptyOwned": "Todavía no hay identidades gestionadas por esta billetera. Una que esta billetera hizo se encuentra sola; una que tienes se añade por su authbase en {link}.",
-    "emptyWatched": "Todavía no hay identidades observadas. Una que quieres seguir se añade por su authbase en {link}.",
-    "emptyLink": "Añadir existente",
+    "resolvingOwned": "Buscando las identidades que controlas",
+    "resolvingWatched": "Buscando las identidades que sigues",
+    "emptyOwned": "Esta billetera aún no controla ninguna identidad. Las que creó se encuentran solas.",
+    "emptyWatched": "Aún no sigues ninguna identidad. Sigue una por su authbase, o activa abajo el seguimiento de las identidades de tus tokens.",
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
       "foundAutomaticallyHelp": "Las claves de esta billetera crearon esta identidad o publicaron sus metadatos, así que se encontró en el propio historial de la billetera y su UTXO ahora queda fuera de la selección de monedas. Quítala de la lista si prefieres que no sea así.",
@@ -2099,15 +2097,13 @@
       "examplesLink": "registros de ejemplo"
     },
     "add": {
-      "label": "Añada la identidad por su authbase. Una identidad que esta billetera controla se gestiona desde aquí; cualquier otra solo se vigila.",
-      "heldLead": "Tenida:",
-      "held": "esta billetera controla la identidad y puede publicar sus metadatos o transferirla. El UTXO que la controla se mantiene fuera de los envíos ordinarios, para que un pago desde esta app no lo mueva por accidente. Otro software con la misma semilla todavía puede.",
-      "watchedLead": "Vigilada:",
-      "watched": "otra billetera la tiene, así que esta billetera puede mostrar sus metadatos e historial, pero no actualizarla.",
       "keyNote": "Una identidad guardada en un covenant AuthGuard también se añade por su propio id. La billetera determina qué AuthKey la abre y si esa AuthKey está aquí.",
       "authbaseLead": "Authbase:",
       "authbase": "la transacción que creó la identidad. En un token, es su id de token.",
-      "lead": "¿Le transfirieron una identidad, o quiere seguir una?",
+      "missing": "Añadir una que falta",
+      "follow": "Seguir una identidad",
+      "missingIntro": "Las identidades que creó esta billetera se encuentran solas, pero no todas las que le llegan, como una que te transfirieron. Añade una que falte por su authbase; el UTXO que la controla queda entonces fuera de los envíos normales.",
+      "followIntro": "Sigue una identidad que se tiene en otro lugar para ver sus metadatos y cada cambio en ellos. Añádela por su authbase.",
       "placeholder": "Authbase o id del token",
       "button": "Añadir identidad",
       "addingButton": "Añadiendo...",

@@ -15,7 +15,7 @@
   import { formatBch, truncateHash } from 'src/utils/utils'
   import { displayAndLogError } from 'src/utils/errorHandling'
   import { confirmDialog } from 'src/utils/txHelpers'
-  import { CASHTOKENS_STUDIO_URL } from 'src/utils/tools/authchainIdentity'
+  import { CASHTOKENS_STUDIO_URL, type IdentityState } from 'src/utils/tools/authchainIdentity'
   import { identityUpdateTypes, type IdentityUpdateType } from 'src/utils/tools/identityUpdates'
   import { BCMR_GENERATOR_URL, BCMR_SCHEMA_URL, BCMR_EXAMPLES_URL, BCMR_DOCS_URL } from 'src/utils/tools/registryFile'
   import { Notify } from 'quasar'
@@ -26,10 +26,21 @@
   const { t } = useI18n()
 
   // Two things happen on this page: looking after the identities that are here, and getting one
-  // onto it. Only the first is why anyone opens it, so the acquisition paths wait behind a pill.
-  type Mode = 'owned' | 'watched' | 'existing' | 'create' | 'learn';
+  // onto it. Only the first is why anyone opens it, so adding waits behind a button at a list's end.
+  type Mode = 'owned' | 'watched' | 'create' | 'learn';
   const mode = ref<Mode>('owned');
   const listMode = computed(() => mode.value === 'owned' || mode.value === 'watched');
+  // adding by authbase is one form for both tabs: the lookup says which tab the identity is for
+  const addOpen = ref(false);
+  // The page opens on the tab with something on it: the identities this wallet controls, else the
+  // ones it follows, since a holder of tokens is rarely a controller of any. Settled once the
+  // lists have loaded, or once the user acts, so it never moves the user afterwards.
+  const tabPicked = ref(false);
+  function showTab(tab: 'owned' | 'watched') {
+    mode.value = tab;
+    tabPicked.value = true;
+    addOpen.value = false;
+  }
 
   const categoryInput = ref("");
   // What the wallet listed on its own and the user has not seen. Taken on opening the page and
@@ -86,6 +97,32 @@
   }));
   const shownGroups = computed(() => identityGroups.value.filter(group => (group.key === 'held') === (mode.value === 'owned')));
   const watchedGroup = computed(() => shownGroups.value.find(group => group.key === 'watched'));
+  const heldGroup = computed(() => shownGroups.value.find(group => group.key === 'held'));
+  // what the tab lists, with the way to add to it after its own identities, before the followed
+  const listGroups = computed(() => {
+    if (!identitiesStore.identities) return [];
+    const add = { key: 'add' as const, identities: [] as IdentityState[] };
+    const own = shownGroups.value.filter(group => group.key !== 'tokens');
+    const followed = shownGroups.value.filter(group => group.key === 'tokens');
+    return [...own, add, ...followed];
+  });
+  const defaultTab = computed(() => {
+    if (identities.value.some(identity => !identitiesStore.isWatched(identity))) return 'owned';
+    const following = settingsStore.followTokenIdentities && !!identitiesStore.followedTokenIdentities?.length;
+    if (identities.value.length || following) return 'watched';
+    return 'owned';
+  });
+  const listsLoaded = computed(() => identitiesStore.identities !== undefined
+    && (!settingsStore.followTokenIdentities || identitiesStore.followedTokenIdentities !== undefined));
+  watch([defaultTab, listsLoaded], ([tab, loaded]) => {
+    if (tabPicked.value || !listMode.value) return;
+    mode.value = tab;
+    if (loaded) tabPicked.value = true;
+  });
+  function openAddDialog() {
+    tabPicked.value = true;
+    addOpen.value = true;
+  }
   const tabEmpty = computed(() => {
     if (mode.value === 'owned') return !shownGroups.value.length;
     return !shownGroups.value.some(group => group.key === 'watched');
@@ -193,7 +230,10 @@
   onActivated(() => {
     // every way in leads here to look at an identity, including the notification trail; the
     // found dialog's Learn more leads to the learn text, and the token list to one card
-    mode.value = identitiesStore.takeLearnRequest() ? 'learn' : 'owned';
+    // a visit to lists already loaded opens on its tab for good; a first one settles when they load
+    tabPicked.value = listsLoaded.value;
+    addOpen.value = false;
+    mode.value = identitiesStore.takeLearnRequest() ? 'learn' : defaultTab.value;
     foundAutomatically.value = identitiesStore.markIdentitiesSeen();
     const requested = identitiesStore.takeCardRequest();
     if (requested) openRequestedCard(requested.category, requested.action as CardAction | undefined);
@@ -256,6 +296,8 @@
       // Watching is what the token's link said it would do, so only holding a coin back, which it
       // did not say, is asked
       const holdsBack = found.status === 'held' || found.status === 'heldViaKey';
+      // the add dialog gives way to the confirm rather than stacking under it
+      addOpen.value = false;
       if (!requested || holdsBack) {
         const confirmed = await confirmDialog(
           t('identities.add.found.title'),
@@ -269,8 +311,9 @@
       pendingWatch.value = undefined;
       identitiesStore.checkPublications([found.category]).catch(displayAndLogError);
       await fetchMissingMetadata();
-      if (requested) openCard(found.category);
-      else categoryInput.value = "";
+      // the form closes on the card it added, on the tab it belongs to
+      if (!requested) categoryInput.value = "";
+      openCard(found.category);
     }).finally(() => { if (requested) pendingWatch.value = undefined; });
   }
 
@@ -307,7 +350,7 @@
     const card = identitiesStore.identityCardFor(category);
     // its pending row stands on the watched tab until the lookup says where it belongs
     if (!card) {
-      mode.value = 'watched';
+      showTab('watched');
       return void addIdentity(category);
     }
     if (card.followed) {
@@ -322,7 +365,7 @@
   function openCard(category: string, action?: CardAction) {
     const identity = identities.value.find(listed => listed.category === category);
     const watched = !identity || identitiesStore.isWatched(identity);
-    mode.value = watched ? 'watched' : 'owned';
+    showTab(watched ? 'watched' : 'owned');
     expandedIdentity.value = category;
     if (!action) return;
     const opens = action === 'transferKey' ? identity?.authKeyUtxo : identity?.authUtxo;
@@ -339,7 +382,7 @@
     <div class="page-head">
       <div>{{ t('identities.description') }}</div>
       <span v-if="mode !== 'learn'" class="page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</span>
-      <span v-else class="page-nav" @click="mode = 'owned'">← {{ t('identities.learn.back') }}</span>
+      <span v-else class="page-nav" @click="mode = defaultTab">← {{ t('identities.learn.back') }}</span>
     </div>
 
     <template v-if="mode === 'learn'">
@@ -417,49 +460,14 @@
     </template>
 
     <div v-if="mode !== 'learn'" class="type-filter" style="margin-top: 12px;">
-      <button :class="{ active: mode === 'owned' }" @click="mode = 'owned'">
+      <button :class="{ active: mode === 'owned' }" @click="showTab('owned')">
         {{ t('identities.modes.owned') }}
       </button>
-      <button :class="{ active: mode === 'watched' }" @click="mode = 'watched'">
+      <button :class="{ active: mode === 'watched' }" @click="showTab('watched')">
         {{ t('identities.modes.watched') }}
         <span v-if="identitiesStore.unseenUpdateCount" class="mode-count">{{ identitiesStore.unseenUpdateCount }}</span>
       </button>
-      <button :class="{ active: mode === 'existing' }" @click="mode = 'existing'">
-        {{ t('identities.modes.existing') }}
-      </button>
-      <!-- an identity that is not a token is new ground, so the way in is behind a user option -->
-      <button v-if="settingsStore.nonTokenIdentities" :class="{ active: mode === 'create' }" @click="mode = 'create'">
-        {{ t('identities.modes.create') }}
-      </button>
     </div>
-    <template v-if="mode === 'existing'">
-    <div class="section">
-      <div>
-        <b>{{ t('identities.add.lead') }}</b> {{ t('identities.add.label') }}
-        <InfoPopup>
-          <div v-for="state in ['held', 'watched']" :key="state" style="max-width: 300px;">
-            <b>{{ t(`identities.add.${state}Lead`) }}</b> {{ t(`identities.add.${state}`) }}
-          </div>
-        </InfoPopup>
-      </div>
-      <div class="input-with-button" style="margin-top: 12px;">
-        <input v-model="categoryInput" :placeholder="t('identities.add.placeholder')" @keyup.enter="addIdentity()">
-        <input
-          @click="addIdentity()"
-          type="button"
-          class="primaryButton"
-          :value="runningAction === 'add' ? t('identities.add.addingButton') : t('identities.add.button')"
-          :disabled="busy || !categoryInput"
-        >
-      </div>
-      <div class="description" style="margin-top: 6px;">
-        <b>{{ t('identities.add.authbaseLead') }}</b> {{ t('identities.add.authbase') }}
-        <InfoPopup>
-          <div style="max-width: 300px;">{{ t('identities.add.keyNote') }}</div>
-        </InfoPopup>
-      </div>
-    </div>
-    </template>
 
     <template v-if="mode === 'create'">
     <div class="section">
@@ -529,6 +537,19 @@
         <q-icon name="warning" size="20px" class="warning-box-icon" />
         <div>{{ t('identities.chaingraphNotConfigured', { network: store.network }) }}</div>
       </div>
+      <div v-if="mode === 'owned' && heldGroup" class="section notice-head">
+        <span class="notice-head-title">
+          <template v-if="heldGroup">
+            {{ t('identities.ownedCount', heldGroup.identities.length) }}
+            <InfoPopup v-if="heldAllFound">
+              <template #trigger>
+                <span class="identity-badge">{{ t('identities.detected.allFoundAutomatically') }}</span>
+              </template>
+              <div style="max-width: 300px;">{{ t('identities.detected.allFoundAutomaticallyHelp') }}</div>
+            </InfoPopup>
+          </template>
+        </span>
+      </div>
       <template v-if="mode === 'watched'">
         <div class="section notice-head">
           <span class="notice-head-title">
@@ -558,22 +579,21 @@
       </template>
       <div v-if="!identitiesStore.identities" class="description">{{ mode === 'owned' ? t('identities.resolvingOwned') : t('identities.resolvingWatched') }} <q-spinner-dots size="1.2em" /></div>
       <div v-else-if="tabEmpty" class="description">
-        <i18n-t :keypath="mode === 'owned' ? 'identities.emptyOwned' : 'identities.emptyWatched'" tag="span">
-          <template #link>
-            <span class="action-link" @click="mode = 'existing'">{{ t('identities.emptyLink') }}</span>
-          </template>
-        </i18n-t>
+        {{ mode === 'owned' ? t('identities.emptyOwned') : t('identities.emptyWatched') }}
       </div>
 
-      <template v-for="group in shownGroups" :key="group.key">
-      <div v-if="group.key === 'held'" class="section">
-        {{ t('identities.ownedCount', group.identities.length) }}
-        <InfoPopup v-if="group.key === 'held' && heldAllFound">
-          <template #trigger>
-            <span class="identity-badge">{{ t('identities.detected.allFoundAutomatically') }}</span>
-          </template>
-          <div style="max-width: 300px;">{{ t('identities.detected.allFoundAutomaticallyHelp') }}</div>
-        </InfoPopup>
+      <template v-for="group in listGroups" :key="group.key">
+      <!-- the tab's own list ends in the way to add to it; the followed list below is not added
+           to by hand -->
+      <div v-if="group.key === 'add'" class="section add-buttons">
+        <button type="button" @click="openAddDialog()">
+          <q-icon name="add" size="18px" />
+          {{ mode === 'owned' ? t('identities.add.missing') : t('identities.add.follow') }}
+        </button>
+        <!-- an identity that is not a token is new ground, so the way in is behind a user option -->
+        <button v-if="mode === 'owned' && settingsStore.nonTokenIdentities" type="button" @click="mode = 'create'">
+          {{ t('identities.modes.create') }}
+        </button>
       </div>
       <div v-else-if="group.key === 'tokens'" class="section">
         <div class="follow-option">
@@ -634,6 +654,30 @@
         </div>
       </div>
     </div>
+    <q-dialog v-model="addOpen" transition-show="scale" transition-hide="scale">
+      <q-card class="dialogCard">
+        <fieldset class="dialogFieldset add-dialog">
+          <legend>{{ mode === 'owned' ? t('identities.add.missing') : t('identities.add.follow') }}</legend>
+          <div>{{ mode === 'owned' ? t('identities.add.missingIntro') : t('identities.add.followIntro') }}</div>
+          <div class="input-with-button" style="margin-top: 12px;">
+            <input v-model="categoryInput" :placeholder="t('identities.add.placeholder')" @keyup.enter="addIdentity()">
+            <input
+              @click="addIdentity()"
+              type="button"
+              class="primaryButton"
+              :value="runningAction === 'add' ? t('identities.add.addingButton') : t('identities.add.button')"
+              :disabled="busy || !categoryInput"
+            >
+          </div>
+          <div class="description" style="margin-top: 6px;">
+            <b>{{ t('identities.add.authbaseLead') }}</b> {{ t('identities.add.authbase') }}
+            <InfoPopup>
+              <div style="max-width: 300px;">{{ t('identities.add.keyNote') }}</div>
+            </InfoPopup>
+          </div>
+        </fieldset>
+      </q-card>
+    </q-dialog>
   </fieldset>
 </template>
 
@@ -645,6 +689,28 @@
 }
 .notice-head-title {
   flex: 1;
+}
+/* adding is a small action at the end of a list, not one the full button size fits */
+.add-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.add-buttons button {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 0.9em;
+}
+.add-buttons .q-icon {
+  vertical-align: -0.25em;
+}
+.add-dialog {
+  padding: 2rem;
+  width: 550px;
+  max-width: 100%;
+}
+.add-dialog legend {
+  font-size: large;
 }
 .mode-count {
   margin-left: 4px;
