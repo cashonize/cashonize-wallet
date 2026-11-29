@@ -1875,7 +1875,9 @@
     "description": "As identidades que esta carteira controla ou segue.",
     "modes": {
       "owned": "Identidades que controla",
+      "ownedShort": "Controladas",
       "watched": "Identidades que segue",
+      "watchedShort": "Seguidas",
       "create": "Adicionar nova"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} identidade que esta carteira controla | {count} identidades que esta carteira controla",
     "watchPending": "A procurar onde {name} é tida",
-    "watchedHeader": "{count} identidade que escolheu seguir | {count} identidades que escolheu seguir",
+    "watchedHeader": "{count} identidade que segue, controlada noutro lado | {count} identidades que segue, controladas noutro lado",
     "follow": {
       "header": "{count} identidade seguida de um token desta carteira | {count} identidades seguidas de tokens desta carteira",
       "resolving": "A consultar as identidades dos tokens desta carteira",

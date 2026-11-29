@@ -442,11 +442,13 @@
 
     <div v-if="mode !== 'learn'" class="type-filter" style="margin-top: 12px;">
       <button type="button" :class="{ active: mode === 'watched' }" :aria-pressed="mode === 'watched'" @click="showTab('watched')">
-        {{ t('identities.modes.watched') }}
+        <span class="label-full">{{ t('identities.modes.watched') }}</span>
+        <span class="label-short">{{ t('identities.modes.watchedShort') }}</span>
         <span v-if="identitiesStore.unseenUpdateCount" class="mode-count">{{ identitiesStore.unseenUpdateCount }}</span>
       </button>
       <button type="button" :class="{ active: mode === 'owned' }" :aria-pressed="mode === 'owned'" @click="showTab('owned')">
-        {{ t('identities.modes.owned') }}
+        <span class="label-full">{{ t('identities.modes.owned') }}</span>
+        <span class="label-short">{{ t('identities.modes.ownedShort') }}</span>
       </button>
     </div>
 
@@ -679,6 +681,16 @@
   gap: 6px;
   white-space: nowrap;
 }
+/* on a phone the heading and the notices each take a line of their own, the heading first */
+@media only screen and (max-width: 500px) {
+  .list-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .notice-toggle {
+    align-self: flex-end;
+  }
+}
 /* the hint heads the panel, on a line of its own */
 .notice-hint {
   flex-basis: 100%;
@@ -718,10 +730,20 @@
   background: white;
   color: var(--color-primary);
 }
+/* the tabs say it in full where there is room, and in a word on a phone */
+.label-short {
+  display: none;
+}
 @media only screen and (max-width: 500px) {
   .type-filter button {
     padding: 4px 12px;
     font-size: 0.85em;
+  }
+  .label-full {
+    display: none;
+  }
+  .label-short {
+    display: inline;
   }
 }
 /* the count's gap from the spinner, the same in each place it shows */

@@ -1875,7 +1875,9 @@
     "description": "Die Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
     "modes": {
       "owned": "Identitäten, die du kontrollierst",
+      "ownedShort": "Kontrolliert",
       "watched": "Identitäten, denen du folgst",
+      "watchedShort": "Verfolgt",
       "create": "Neue hinzufügen"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} Identität, die dieses Wallet kontrolliert | {count} Identitäten, die dieses Wallet kontrolliert",
     "watchPending": "Es wird gesucht, wo {name} gehalten wird",
-    "watchedHeader": "{count} Identität, der du folgen wolltest | {count} Identitäten, denen du folgen wolltest",
+    "watchedHeader": "{count} Identität, der du folgst, woanders kontrolliert | {count} Identitäten, denen du folgst, woanders kontrolliert",
     "follow": {
       "header": "{count} verfolgte Identität eines Tokens in diesem Wallet | {count} verfolgte Identitäten von Tokens in diesem Wallet",
       "resolving": "Die Identitäten der Tokens in diesem Wallet werden nachgeschlagen",

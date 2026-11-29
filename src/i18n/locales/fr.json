@@ -1875,7 +1875,9 @@
     "description": "Les identités que ce portefeuille contrôle ou suit.",
     "modes": {
       "owned": "Identités que vous contrôlez",
+      "ownedShort": "Contrôlées",
       "watched": "Identités que vous suivez",
+      "watchedShort": "Suivies",
       "create": "Ajouter nouvelle"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} identité contrôlée par ce portefeuille | {count} identités contrôlées par ce portefeuille",
     "watchPending": "Recherche de l'endroit où {name} est détenue",
-    "watchedHeader": "{count} identité que vous avez choisi de suivre | {count} identités que vous avez choisi de suivre",
+    "watchedHeader": "{count} identité que vous suivez, contrôlée ailleurs | {count} identités que vous suivez, contrôlées ailleurs",
     "follow": {
       "header": "{count} identité suivie d'un token de ce portefeuille | {count} identités suivies de tokens de ce portefeuille",
       "resolving": "Recherche des identités des tokens de ce portefeuille",

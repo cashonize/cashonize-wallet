@@ -1875,7 +1875,9 @@
     "description": "The identities this wallet controls or follows.",
     "modes": {
       "owned": "Identities you control",
+      "ownedShort": "Controlled",
       "watched": "Identities you follow",
+      "watchedShort": "Followed",
       "create": "Add new"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} identity this wallet controls | {count} identities this wallet controls",
     "watchPending": "Looking up where {name} is held",
-    "watchedHeader": "{count} identity you chose to follow | {count} identities you chose to follow",
+    "watchedHeader": "{count} identity you follow, controlled elsewhere | {count} identities you follow, controlled elsewhere",
     "follow": {
       "header": "{count} followed identity of a token in this wallet | {count} followed identities of tokens in this wallet",
       "resolving": "Looking up the identities of the tokens in this wallet",

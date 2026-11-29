@@ -1875,7 +1875,9 @@
     "description": "Identitas yang dikendalikan atau diikuti dompet ini.",
     "modes": {
       "owned": "Identitas yang Anda kendalikan",
+      "ownedShort": "Dikendalikan",
       "watched": "Identitas yang Anda ikuti",
+      "watchedShort": "Diikuti",
       "create": "Tambah baru"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} identitas yang dikendalikan dompet ini | {count} identitas yang dikendalikan dompet ini",
     "watchPending": "Mencari di mana {name} dipegang",
-    "watchedHeader": "{count} identitas yang Anda pilih untuk diikuti | {count} identitas yang Anda pilih untuk diikuti",
+    "watchedHeader": "{count} identitas yang Anda ikuti, dikendalikan di tempat lain | {count} identitas yang Anda ikuti, dikendalikan di tempat lain",
     "follow": {
       "header": "{count} identitas yang diikuti dari token di dompet ini | {count} identitas yang diikuti dari token di dompet ini",
       "resolving": "Mencari identitas token di dompet ini",

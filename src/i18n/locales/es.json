@@ -1875,7 +1875,9 @@
     "description": "Las identidades que esta billetera controla o sigue.",
     "modes": {
       "owned": "Identidades que controlas",
+      "ownedShort": "Controladas",
       "watched": "Identidades que sigues",
+      "watchedShort": "Seguidas",
       "create": "Añadir nueva"
     },
     "learn": {
@@ -1910,7 +1912,7 @@
     },
     "ownedCount": "{count} identidad que esta billetera controla | {count} identidades que esta billetera controla",
     "watchPending": "Buscando dónde se tiene {name}",
-    "watchedHeader": "{count} identidad que elegiste seguir | {count} identidades que elegiste seguir",
+    "watchedHeader": "{count} identidad que sigues, controlada en otro lugar | {count} identidades que sigues, controladas en otro lugar",
     "follow": {
       "header": "{count} identidad seguida de un token de esta billetera | {count} identidades seguidas de tokens de esta billetera",
       "resolving": "Consultando las identidades de los tokens de esta billetera",
