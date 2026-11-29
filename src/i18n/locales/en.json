@@ -1993,6 +1993,7 @@
     "publication": {
       "title": "Latest metadata publication",
       "none": "This identity has never published metadata.",
+      "copyLocation": "Copy location",
       "checking": "checking...",
       "hash": "Published hash:",
       "driftedPrompt": "The registry at one of these locations no longer matches what was published. {link}",

@@ -1993,6 +1993,7 @@
     "publication": {
       "title": "Publikasi metadata terbaru",
       "none": "Identitas ini belum pernah memublikasikan metadata.",
+      "copyLocation": "Salin lokasi",
       "checking": "memeriksa...",
       "hash": "Hash yang dipublikasikan:",
       "driftedPrompt": "Registry di salah satu lokasi ini tidak lagi sesuai dengan yang dipublikasikan. {link}",

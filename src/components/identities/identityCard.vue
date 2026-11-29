@@ -42,6 +42,7 @@
     diffRegistries,
     fetchCandidateRegistry,
     fetchPublishedRegistry,
+    isSupportedLocation,
     registryUrlOf,
     summarizeRegistry,
     type PublicationUriStatus,
@@ -171,6 +172,26 @@
       : t('identities.publication.status.changed');
   }
 
+  // A location as a kind and a short form, the full one being the link: a CID read by no one in
+  // full, and the host being what says who serves an HTTPS file. Another scheme, which another
+  // wallet can publish, is shown as published.
+  function locationDisplay(uri: string) {
+    if (!isSupportedLocation(uri)) return { kind: undefined, shortUri: uri };
+    const kind = uri.startsWith('ipfs://') ? 'IPFS' : 'HTTPS';
+    const location = uri.replace(/^(ipfs|https):\/\//, '');
+    const slash = location.indexOf('/');
+    let head = location;
+    let tail = '';
+    if (slash !== -1) {
+      head = location.slice(0, slash);
+      tail = slash === location.length - 1 ? '/' : '/...';
+    }
+    // a malformed location's first part can be shorter than the truncated form
+    const shortHead = shortHash(head);
+    if (kind === 'IPFS' && shortHead.length < head.length) head = shortHead;
+    return { kind, shortUri: head + tail };
+  }
+
   // One row per published location: the location as published, where it is actually fetched from,
   // and what fetching it found once the check has run. A closed card shows the badges, an open one the rows.
   const publicationRows = computed(() => {
@@ -179,6 +200,7 @@
       const status = statuses?.[index];
       return {
         uri,
+        ...locationDisplay(uri),
         url: registryUrlOf(uri, settingsStore.ipfsGateway),
         status,
         statusText: status ? uriStatusText(uri, status) : undefined,
@@ -586,7 +608,14 @@
       <template v-else>
         <div class="publication-locations">
           <div v-for="row in publicationRows" :key="row.uri" class="publication-uri">
-            <a :href="row.url" target="_blank" class="mono">{{ row.uri }}</a>
+            <span v-if="row.kind" class="location-kind">{{ row.kind }}</span>
+            <!-- the link opens the location, so copying the full one shortened here is the icon's -->
+            <span>
+              <a :href="row.url" target="_blank" class="mono" :title="row.uri">{{ row.shortUri }}</a>
+              <button type="button" class="plain-button" :title="t('identities.publication.copyLocation')" :aria-label="t('identities.publication.copyLocation')" @click="copyToClipboard(row.uri)">
+                <img class="copyIcon" src="images/copyGrey.svg" alt="">
+              </button>
+            </span>
             <InfoPopup v-if="row.status">
               <template #trigger>
                 <span class="publication-badge" :class="badgeTone(row.status!)">{{ row.statusText }}</span>
@@ -613,38 +642,41 @@
       </template>
     </div>
 
+    <!-- the menu stays on the first line whatever the actions wrap to -->
     <div class="actionBar identity-action-row">
-      <template v-if="identity.authUtxo">
-        <span @click="toggleAction('publish')" style="white-space: nowrap;">
-          <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'">
-          {{ t('identities.publish.action') }}
+      <div class="identity-actions">
+        <template v-if="identity.authUtxo">
+          <span @click="toggleAction('publish')" style="white-space: nowrap;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'">
+            {{ t('identities.publish.action') }}
+          </span>
+          <!-- a reserve needs fungible supply, which the genesis decides, not what the wallet holds today -->
+          <span v-if="identity.fungibleSupply && reserve > 0n" @click="toggleAction('issue')" style="white-space: nowrap;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/minus-square-lightGrey.svg' : 'images/minus-square.svg'">
+            {{ t('identities.reserve.issue.action') }}
+          </span>
+          <span @click="toggleAction('transfer')" style="white-space: nowrap;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
+            {{ t('identities.transfer.action') }}
+          </span>
+        </template>
+        <template v-if="identity.status === 'heldViaKey' && CASHTOKENS_STUDIO_URL[store.network]">
+          <a :href="CASHTOKENS_STUDIO_URL[store.network]" target="_blank" style="white-space: nowrap;">
+            <!-- a material glyph is padded inside its 24 unit box, so it needs the larger size to
+                 draw level with the Feather icons beside it -->
+            <q-icon name="open_in_new" size="20px" />
+            {{ t('identities.key.manageOnStudio') }}
+          </a>
+          <span @click="toggleAction('transferKey')" style="white-space: nowrap;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
+            {{ t('identities.key.action') }}
+          </span>
+        </template>
+        <span @click="toggleHistory()" style="white-space: nowrap;">
+          <q-icon name="history" size="20px" />
+          {{ historyLabel }}
         </span>
-        <!-- a reserve needs fungible supply, which the genesis decides, not what the wallet holds today -->
-        <span v-if="identity.fungibleSupply && reserve > 0n" @click="toggleAction('issue')" style="white-space: nowrap;">
-          <img class="icon" :src="settingsStore.darkMode? 'images/minus-square-lightGrey.svg' : 'images/minus-square.svg'">
-          {{ t('identities.reserve.issue.action') }}
-        </span>
-        <span @click="toggleAction('transfer')" style="white-space: nowrap;">
-          <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
-          {{ t('identities.transfer.action') }}
-        </span>
-      </template>
-      <template v-if="identity.status === 'heldViaKey' && CASHTOKENS_STUDIO_URL[store.network]">
-        <a :href="CASHTOKENS_STUDIO_URL[store.network]" target="_blank" style="white-space: nowrap;">
-          <!-- a material glyph is padded inside its 24 unit box, so it needs the larger size to
-               draw level with the Feather icons beside it -->
-          <q-icon name="open_in_new" size="20px" />
-          {{ t('identities.key.manageOnStudio') }}
-        </a>
-        <span @click="toggleAction('transferKey')" style="white-space: nowrap;">
-          <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
-          {{ t('identities.key.action') }}
-        </span>
-      </template>
-      <span @click="toggleHistory()" style="white-space: nowrap;">
-        <q-icon name="history" size="20px" />
-        {{ historyLabel }}
-      </span>
+      </div>
       <q-icon name="more_vert" size="22px" class="identity-menu-trigger">
         <q-menu anchor="bottom right" self="top right">
           <q-list dense>
@@ -900,6 +932,12 @@
 .publication-uri a {
   overflow-wrap: anywhere;
 }
+/* the protocol, a label in front of the location rather than part of it */
+.location-kind {
+  font-size: 0.8em;
+  color: grey;
+  min-width: 3.6em;
+}
 .publication-badge {
   font-size: 0.85em;
   padding: 1px 8px;
@@ -929,20 +967,27 @@
 .publication-badge.muted {
   color: grey;
 }
+.identity-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
 /* the gap spaces the actions instead of the action bar's margins, so a wrapped row starts flush
    left like the first, and the rows sit apart enough to tap */
-.identity-action-row {
+.identity-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 20px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
-.identity-action-row > span,
-.identity-action-row > a {
+.identity-actions > span,
+.identity-actions > a {
   margin: 0;
 }
 @media only screen and (max-width: 570px) {
-  .identity-action-row {
+  .identity-actions {
     column-gap: 10px;
   }
 }
@@ -958,7 +1003,7 @@
 }
 .identity-menu-trigger {
   cursor: pointer;
-  margin-left: auto;
+  flex: none;
 }
 .issue-amount {
   display: flex;
