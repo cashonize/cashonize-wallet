@@ -352,7 +352,7 @@
       "type": "Type",
       "commitment": "Commitment",
       "viewIdentity": "Voir l'identité de ce jeton",
-      "watchIdentity": "Surveiller l'identité de ce jeton",
+      "watchIdentity": "Suivre l'identité de ce jeton",
       "identityNote": "Qui peut mettre à jour ses métadonnées, et chaque mise à jour jusqu'ici",
       "seeDetailsOnExplorer": "Voir sur TokenExplorer",
       "cauldronSection": "Cauldron DEX",
@@ -1872,7 +1872,7 @@
   },
   "identities": {
     "title": "Identités",
-    "description": "Les identités que ce portefeuille détient ou surveille.",
+    "description": "Les identités que ce portefeuille contrôle ou suit.",
     "modes": {
       "owned": "Identités que vous contrôlez",
       "watched": "Identités que vous suivez",
@@ -1887,7 +1887,7 @@
       "holdingLead": "Ce que signifie détenir une identité.",
       "holding": "Le contrôle d'une identité tient en un seul UTXO, pas en un compte : l'output 0 de la dernière transaction de l'identité, l'authhead. La chaîne de transactions avance depuis l'authbase, et l'id de transaction de l'authbase est l'id permanent de l'identité ; pour un token, c'est l'id de catégorie.",
       "custodyLead": "Ce que ce portefeuille fait d'une identité qu'il détient.",
-      "custody": "L'UTXO d'identité est gardé hors des envois ordinaires, avec toute réserve de tokens fongibles qu'il porte. Le dépenser volontairement est la façon de transférer l'identité ou de mettre à jour ses métadonnées ; les métadonnées elles-mêmes sont un fichier hébergé vers lequel la chaîne pointe par son hash. Une identité que ce portefeuille ne détient pas peut être ajoutée en surveillance seule : vous pouvez voir ses informations, mais pas les mettre à jour.",
+      "custody": "L'UTXO d'identité est gardé hors des envois ordinaires, avec toute réserve de tokens fongibles qu'il porte. Le dépenser volontairement est la façon de transférer l'identité ou de mettre à jour ses métadonnées ; les métadonnées elles-mêmes sont un fichier hébergé vers lequel la chaîne pointe par son hash. Une identité que ce portefeuille ne contrôle pas peut être suivie : vous voyez ses informations et ses mises à jour, sans pouvoir les modifier.",
       "readMoreLead": "Pour aller plus loin.",
       "readMore": "Le standard BCMR en entier : {registries}. Les identités gardées derrière une AuthKey suivent le standard AuthGuard, que {studio} implémente.",
       "registriesLink": "les registres de métadonnées sur cashtokens.org",
@@ -1900,6 +1900,7 @@
     "resolvingWatched": "Recherche des identités que vous suivez",
     "emptyOwned": "Ce portefeuille ne contrôle encore aucune identité. Celles qu'il a créées sont trouvées d'elles-mêmes.",
     "emptyWatched": "Vous ne suivez encore aucune identité. Suivez-en une par son authbase, ou activez ci-dessous le suivi des identités de vos jetons.",
+    "emptyWatchedFollowing": "Vous ne suivez encore aucune identité. Suivez-en une par son authbase.",
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
       "foundAutomaticallyHelp": "Les clés de ce portefeuille ont créé cette identité ou publié ses métadonnées, elle a donc été trouvée dans son propre historique et son UTXO est maintenant écarté de la sélection des pièces. Retirez-la de la liste si vous préférez qu'il n'en soit pas ainsi.",
@@ -1907,9 +1908,9 @@
       "allFoundAutomatically": "toutes trouvées automatiquement",
       "allFoundAutomaticallyHelp": "Les clés de ce portefeuille ont créé ces identités ou publié leurs métadonnées, ou ce portefeuille détient l'AuthKey qui les contrôle. Leurs UTXO d'identité, ou les AuthKeys qui les contrôlent, sont tenus à l'écart des envois ordinaires ; retirez-en une de la liste si vous préférez qu'il en soit autrement."
     },
-    "ownedCount": "{count} identité détenue et gérée par ce portefeuille | {count} identités détenues et gérées par ce portefeuille",
+    "ownedCount": "{count} identité contrôlée par ce portefeuille | {count} identités contrôlées par ce portefeuille",
     "watchPending": "Recherche de l'endroit où {name} est détenue",
-    "watchedHeader": "{count} identité seulement surveillée, non détenue par ce portefeuille | {count} identités seulement surveillées, non détenues par ce portefeuille",
+    "watchedHeader": "{count} identité que vous avez choisi de suivre | {count} identités que vous avez choisi de suivre",
     "follow": {
       "header": "{count} identité suivie d'un token de ce portefeuille | {count} identités suivies de tokens de ce portefeuille",
       "resolving": "Recherche des identités des tokens de ce portefeuille",
@@ -1921,15 +1922,15 @@
     "authheadLabel": "UTXO de l'identité :",
     "authheadAmount": "Contient {amount}",
     "status": {
-      "held": "Détenue par ce portefeuille",
-      "notHeld": "Surveillance seule",
+      "held": "Contrôlée par ce portefeuille",
+      "notHeld": "Contrôlée ailleurs",
       "unresolved": "Impossible de consulter cette identité",
-      "heldViaKey": "Détenue via une AuthKey",
+      "heldViaKey": "Contrôlée via une AuthKey",
       "burned": "Brûlée"
     },
     "statusHelp": {
       "held": "Ce portefeuille détient l'UTXO de cette identité, il peut donc en mettre à jour les métadonnées. L'UTXO est écarté de la sélection des pièces, aucun envoi ordinaire depuis cette application ne peut le dépenser, ni une application connectée sauf autorisation dans les options utilisateur. Un autre logiciel sur la même graine le peut toujours.",
-      "notHeld": "Cette identité n'est pas détenue par ce portefeuille, qui ne fait donc que la surveiller : sa publication est affichée, mais la mettre à jour revient à qui la détient.",
+      "notHeld": "Ce portefeuille ne contrôle pas cette identité, il la suit : sa publication et ses mises à jour sont affichées, mais les modifier revient à qui la contrôle.",
       "unresolved": "Impossible de consulter où se trouve cette identité, c'est donc inconnu pour le moment. Ce qui est retenu pour elle le reste jusqu'à ce qu'une réponse arrive.",
       "heldViaKey": "L'UTXO de cette identité est verrouillé dans un contrat, et ce portefeuille détient l'AuthKey qui l'ouvre. C'est le contrôle de l'identité sans l'UTXO, donc c'est l'AuthKey qui est tenue à l'écart de la sélection de pièces.",
       "burned": "La sortie 0 de cette identité est un OP_RETURN, que rien ne peut dépenser : qui la détenait y a mis fin. Sa dernière publication reste, et aucune mise à jour ne peut suivre."
@@ -2103,7 +2104,7 @@
       "missing": "Ajouter une manquante",
       "follow": "Suivre une identité",
       "missingIntro": "Les identités créées par ce portefeuille sont trouvées d'elles-mêmes, mais pas toutes celles qui lui parviennent, comme une identité qui vous a été transférée. Ajoutez une identité manquante par son authbase ; l'UTXO qui la contrôle est alors tenu à l'écart des envois ordinaires.",
-      "followIntro": "Suivez une identité détenue ailleurs pour voir ses métadonnées et chacune de leurs mises à jour. Ajoutez-la par son authbase.",
+      "followIntro": "Suivez une identité contrôlée ailleurs pour voir ses métadonnées et chacune de leurs mises à jour. Ajoutez-la par son authbase.",
       "placeholder": "Authbase ou identifiant du token",
       "button": "Ajouter l'identité",
       "addingButton": "Ajout...",
@@ -2111,9 +2112,9 @@
         "title": "Identité trouvée",
         "guarded": "{name} : conservée dans un covenant AuthGuard.",
         "held": "{name} : détenue par ce portefeuille. Son UTXO sera écarté des envois.",
-        "watched": "{name} : non détenue par ce portefeuille. Elle sera surveillée ; rien n'est retenu.",
+        "watched": "{name} : contrôlée ailleurs. Elle sera suivie ; rien n'est mis de côté.",
         "keyHeld": "L'AuthKey est dans ce portefeuille et sera retenue ; qui la détient contrôle ce qu'elle garde.",
-        "keyWatched": "L'AuthKey n'est pas dans ce portefeuille : suivie seulement.",
+        "keyWatched": "L'AuthKey n'est pas dans ce portefeuille : seulement suivie.",
         "button": "Ajouter"
       },
       "errors": {
@@ -2190,7 +2191,7 @@
     "unresolvedHint": "Rechargez, ou vérifiez le serveur Chaingraph dans les paramètres.",
     "found": {
       "title": "Identité de jeton trouvée dans ce portefeuille | Identités de jeton trouvées dans ce portefeuille",
-      "titleArrived": "Une identité de jeton que vous suiviez est arrivée | {count} identités de jeton que vous suiviez sont arrivées",
+      "titleArrived": "Une identité de jeton que vous suiviez est arrivée | {count} identités de jetons que vous suiviez sont arrivées",
       "capability": "Ce portefeuille peut mettre à jour le nom et l'icône du jeton. | Ce portefeuille peut mettre à jour leurs noms et icônes.",
       "capabilityWithSupply": "Ce portefeuille peut mettre à jour le nom, l'icône et l'offre non émise du jeton.",
       "mintingNft": "un NFT de frappe",
@@ -2207,8 +2208,8 @@
     "notices": {
       "on": "Avis de mises à jour activés",
       "off": "Avis de mises à jour désactivés",
-      "options": "Options des avis de mises à jour",
-      "hint": "À l'ouverture du portefeuille et à chaque visite de cette page, chaque identité détenue ailleurs est comparée à son état lors de votre dernier passage. Ce qui a changé est signalé sur sa carte jusqu'à ce que vous le marquiez comme vu. Rien de plus n'est envoyé : ce sont les requêtes que la page fait déjà.",
+      "lead": "Signaler ce qui a changé depuis votre dernier passage :",
+      "hint": "Vérifié à l'ouverture du portefeuille et à chaque visite de cette page, avec les requêtes qu'il fait déjà. Un signalement reste jusqu'à ce que vous le marquiez comme vu.",
       "types": {
         "metadata": "Mises à jour des métadonnées",
         "reserve": "Réserve",
@@ -2218,8 +2219,7 @@
         "metadata": "Une nouvelle publication de métadonnées sur la chaîne de l'identité : son nom, son icône ou d'autres détails ont pu changer. La carte indique quand elle a été publiée.",
         "reserve": "Des jetons émis depuis la réserve vers la circulation, ou placés dans celle-ci, et les changements du NFT conservé sur l'identité, comme l'abandon de son NFT de frappe.",
         "transfer": "L'identité a été déplacée vers une autre adresse : son détenteur contrôle désormais ses métadonnées et sa réserve. Un brûlage, qui met fin à l'identité, est aussi signalé ici."
-      },
-      "followed": "Inclure la liste des identités de jetons suivies ({count})"
+      }
     },
     "updates": {
       "badge": "{count} mise à jour | {count} mises à jour",

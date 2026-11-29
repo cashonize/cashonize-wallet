@@ -145,24 +145,28 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   every identity the key opens, since that is read off the resolved states rather than off
   the key's chain.
 
-The page has two tabs, the identities this wallet controls and the ones it follows, and opens
-on the one with something on it. Watched identities reserve nothing and are on the follow tab;
-the followed token identities are a collapsed group below them. Whenever the wallet holds
-something back the user did not ask it to, a coin found in its history, a key, a promotion, it
-says so in a dialog naming the token and why it is this wallet's. A watched identity whose
-authhead arrives is told as an arrival, across restarts: the resolve keeps which listed
-identities were held elsewhere last time.
+The page has two tabs, the identities this wallet follows and the ones it controls. It opens on
+the followed, where a token holder's are, and only on the controlled when it has just found
+some; it never moves the user afterwards. Watched identities reserve nothing and are on the
+follow tab; the followed token identities are a collapsed group below them. Whenever the wallet
+holds something back the user did not ask it to, a coin found in its history, a key, a
+promotion, it says so in a dialog naming the token and why it is this wallet's. A watched
+identity whose authhead arrives is told as an arrival, across restarts: the resolve keeps which
+listed identities were held elsewhere last time.
 
 **Update notices** for the identities held elsewhere are off until the user picks a kind on the
-follow tab: metadata updates, reserved supply, transfers (a burn among them), and the followed
-token identities on top of the watched ones if asked. Each resolve that runs anyway, at open and
-on the page's visit, compares an identity's authhead state with how it was last seen: who holds
-the identity output, the reserve and the NFT on it, the last publication's hash. What changed is
-marked on the card, counted on the tab and the menu row, until marked seen; nothing else is
-sent anywhere, and the hosting is not reached. It compares states rather than walking the links
-between them, so something done and undone between two looks is not seen; the identity's history
-has every link. A first sighting, and one made before the notices were last turned on, only
-record (`utils/tools/identityUpdates.ts`).
+follow tab: metadata updates, reserved supply, transfers (a burn among them); the followed
+token identities count too while following is on, from when it was last turned on. Each resolve
+that runs anyway, at open and on the page's visit, compares an identity's authhead state with
+how it was last seen: who holds the identity output, the reserve and the NFT on it, the last
+publication's hash. A move alone is a transfer; one that comes with a publication, a reserve or
+an NFT change is the holder's own operation, which an HD wallet sends to a fresh address of its
+own. An identity held here in between starts over, so this wallet's own operations are not told
+as news. What changed is marked on the card, counted on the tab and the menu row, until marked
+seen; nothing else is sent anywhere, and the hosting is not reached. It compares states rather
+than walking the links between them, so something done and undone between two looks is not
+seen; the identity's history has every link. A first sighting, and one made before the notices
+were last turned on, only record (`utils/tools/identityUpdates.ts`).
 
 ## Spec versus convention
 

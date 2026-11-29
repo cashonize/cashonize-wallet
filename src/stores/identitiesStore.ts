@@ -359,7 +359,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return [...resolved.filter(identity => !replaced.includes(identity.category)), ...corrected];
   }
 
-  // The followed list has its own switch, so its own start
+  // The followed tokens' identities count while following is on, from when it was last turned on
   function noticesSince(followed: boolean) {
     if (!followed) return settingsStore.identityNotificationsSince;
     return Math.max(settingsStore.identityNotificationsSince, settingsStore.identityNotificationsFollowedSince);
@@ -369,17 +369,22 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // The caller has checked the wallet did not switch.
   function trackIdentityUpdates(resolvedStates: IdentityState[], followed: boolean) {
     if (!settingsStore.identityNotificationTypes.length) return;
-    if (followed && !settingsStore.identityNotificationsFollowed) return;
+    if (followed && !settingsStore.followTokenIdentities) return;
     const since = noticesSince(followed);
     const now = Date.now();
     const stored = loadIdentityMap<IdentityBaseline>('baselines', ...walletKey());
-    const baselines: Record<string, IdentityBaseline> = {};
+    const baselines: Record<string, IdentityBaseline | undefined> = {};
     const found: Record<string, IdentityUpdate[]> = {};
     for (const identity of resolvedStates) {
       // removed while the pass ran
       if (!followed && !identityCategories.value.includes(identity.category)) continue;
       const current = baselineOf(identity, now);
-      if (!current) continue;
+      // one held here changes by this wallet's hand: once it is elsewhere again, it starts over
+      // rather than reporting this wallet's own operations as news
+      if (!current) {
+        if (heldStatuses.includes(identity.status) && stored[identity.category]) baselines[identity.category] = undefined;
+        continue;
+      }
       baselines[identity.category] = current;
       const before = stored[identity.category];
       if (!before || before.seenAt < since) continue;
@@ -395,7 +400,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
   const unseenUpdates = computed(() => {
     if (!settingsStore.identityNotificationTypes.length) return {};
     const shown = (identities.value ?? []).filter(isWatched).map(identity => ({ identity, followed: false }));
-    if (settingsStore.identityNotificationsFollowed) {
+    if (settingsStore.followTokenIdentities) {
       shown.push(...(followedTokenIdentities.value ?? []).map(identity => ({ identity, followed: true })));
     }
     const unseen: Record<string, IdentityUpdate[]> = {};
@@ -654,6 +659,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // page says they are running until they are done rather than showing the keys-only answer
   async function startFollowingTokenIdentities() {
     followedTokenIdentities.value = undefined;
+    // the update notices for these start over too, rather than reporting what happened while off
+    const since = Date.now();
+    localStorage.setItem("identityNotificationsFollowedSince", String(since));
+    settingsStore.identityNotificationsFollowedSince = since;
     try {
       // The held tokens are what is looked up, so a wallet still loading them is waited for:
       // asked now, it would answer that it holds none, and the page would show an empty result

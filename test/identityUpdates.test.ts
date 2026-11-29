@@ -35,17 +35,27 @@ describe('identity update notices', () => {
     expect(updatesBetween(before, after, watched('aa'.repeat(32)), 2)).toEqual([])
   })
 
-  it('tells a transfer, a reserve change and a new publication apart', () => {
-    const before = baselineOf(watched('aa'.repeat(32), {}, { amount: 500n }), 1)!
+  // an HD wallet sends its own operations to a fresh address, so a move that comes with a
+  // publication or a reserve change is not told as a transfer
+  it('tells a publication and a reserve change apart, the move they came with not a transfer', () => {
+    const before = baselineOf(watched('aa'.repeat(32), { publication: { hash: 'dd'.repeat(32), uris: [] } }, { amount: 500n }), 1)!
     const moved = watched('bb'.repeat(32), {
       identityOutput: { lockingBytecode: lockB, satoshis: 1000n, token: { category, amount: 300n } },
       publication: { hash: 'cc'.repeat(32), uris: ['example.com'], timestamp: 1700000000 },
     })
     const updates = updatesBetween(before, baselineOf(moved, 2)!, moved, 2)
-    expect(updates.map(update => update.kind)).toEqual(['metadata', 'reserve', 'transfer'])
-    expect(updates[0]).toMatchObject({ publishedAt: 1700000000 })
+    expect(updates.map(update => update.kind)).toEqual(['metadata', 'reserve'])
+    expect(updates[0]).toMatchObject({ publishedAt: 1700000000, from: 'dd'.repeat(32), to: 'cc'.repeat(32) })
     expect(updates[1]).toMatchObject({ from: '500', to: '300' })
-    expect(updates.map(updateTypeOf)).toEqual(['metadata', 'reserve', 'transfer'])
+    expect(updates.map(updateTypeOf)).toEqual(['metadata', 'reserve'])
+  })
+
+  it('tells a move and nothing else as a transfer', () => {
+    const before = baselineOf(watched('aa'.repeat(32), {}, { amount: 500n }), 1)!
+    const moved = watched('bb'.repeat(32), {
+      identityOutput: { lockingBytecode: lockB, satoshis: 1000n, token: { category, amount: 500n } },
+    })
+    expect(updatesBetween(before, baselineOf(moved, 2)!, moved, 2).map(update => update.kind)).toEqual(['transfer'])
   })
 
   it('reads a burn as the end of the identity, among the transfers', () => {

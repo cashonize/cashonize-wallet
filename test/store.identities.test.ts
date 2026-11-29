@@ -1176,8 +1176,8 @@ describe('update notices for watched identities', () => {
     setActivePinia(createPinia())
     localStorageMock.setItem('network', 'mainnet')
     mockSettings.identityNotificationTypes = []
-    mockSettings.identityNotificationsFollowed = false
     mockSettings.identityNotificationsSince = 0
+    mockSettings.identityNotificationsFollowedSince = 0
   })
 
   const lockFirst = '76a914' + '11'.repeat(20) + '88ac'
@@ -1190,22 +1190,45 @@ describe('update notices for watched identities', () => {
     nonfungible_token_capability: null,
     nonfungible_token_commitment: null,
   })
-  // the identity as first seen, then moved to another address with part of its reserve issued
-  async function watchThenMove(configure: (settings: typeof mockSettings) => void) {
+  // the identity as first seen, then moved to another address, by default with part of its
+  // reserve issued on the way
+  async function watchThenMove(configure: (settings: typeof mockSettings) => void, reserveAfter = '300') {
     listIdentities([categoryA])
     configure(mockSettings)
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: plainOutput(lockFirst, '500') })
     const { identitiesStore } = await startStore([])
     await identitiesStore.refreshIdentities()
-    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: plainOutput(lockMoved, '300') })
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: plainOutput(lockMoved, reserveAfter) })
     await identitiesStore.refreshIdentities()
     return identitiesStore
   }
 
   it('marks what changed since the identity was last seen', async () => {
     const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
-    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve', 'transfer'])
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
     identitiesStore.markUpdatesSeen(categoryA)
+    expect(identitiesStore.unseenUpdates).toEqual({})
+  })
+
+  it('tells a move and nothing else as a transfer', async () => {
+    const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer'] }, '500')
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['transfer'])
+  })
+
+  // once held here, its changes were this wallet's own: back elsewhere, it starts over
+  it('starts over for an identity that was held here in between', async () => {
+    listIdentities([categoryA])
+    mockSettings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: plainOutput(lockFirst, '500') })
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    store.walletUtxos = [utxo(movedAuthheadA, 0, { category: categoryA, amount: 300n })]
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: plainOutput(lockMoved, '300') })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    store.walletUtxos = []
+    stubAuthheadQueries({ [categoryA]: authheadB }, { [categoryA]: plainOutput(lockFirst, '100') })
+    await identitiesStore.refreshIdentities()
     expect(identitiesStore.unseenUpdates).toEqual({})
   })
 
@@ -1225,9 +1248,11 @@ describe('update notices for watched identities', () => {
   // what is shown follows the settings as they are now, not as they were when it was found
   it('hides the updates of a kind turned off, and those found before the notices were turned on again', async () => {
     const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
-    mockSettings.identityNotificationTypes = ['transfer']
-    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['transfer'])
     expect(identitiesStore.unseenUpdateCount).toBe(1)
+    mockSettings.identityNotificationTypes = ['transfer', 'metadata']
+    expect(identitiesStore.unseenUpdates).toEqual({})
+    mockSettings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
     mockSettings.identityNotificationsSince = Date.now() + 60_000
     expect(identitiesStore.unseenUpdates).toEqual({})
   })

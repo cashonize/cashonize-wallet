@@ -187,7 +187,6 @@ export const mockSettings = reactive({
   clearWalletSettings: mockClearWalletSettings,
   clearAutoApproveState: mockClearAutoApproveState,
   identityNotificationTypes: [] as string[],
-  identityNotificationsFollowed: false,
   identityNotificationsSince: 0,
   identityNotificationsFollowedSince: 0,
 })

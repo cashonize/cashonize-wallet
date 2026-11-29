@@ -589,16 +589,12 @@
 
     <div v-if="carriesLine">{{ carriesLine }}</div>
     <div v-if="issuedLine">{{ issuedLine }}</div>
-    <div v-if="!expanded && updates?.length" class="publication-badge-row">
-      <button type="button" class="plain-button publication-badge update-badge" @click="emit('toggle')">
+    <div v-if="!expanded && (updates?.length || publicationPending || publicationSummary)" class="publication-badge-row">
+      <button v-if="updates?.length" type="button" class="plain-button publication-badge update-badge" @click="emit('toggle')">
         {{ t('identities.updates.badge', updates.length) }}
       </button>
-    </div>
-    <div v-if="!expanded && publicationPending" class="publication-badge-row">
-      <span class="publication-badge muted checking">{{ t('identities.publication.checking') }}</span>
-    </div>
-    <div v-else-if="!expanded && publicationSummary" class="publication-badge-row">
-      <InfoPopup>
+      <span v-if="publicationPending" class="publication-badge muted checking">{{ t('identities.publication.checking') }}</span>
+      <InfoPopup v-else-if="publicationSummary">
         <template #trigger>
           <span class="publication-badge" :class="badgeTone(publicationSummary.status)">{{ publicationSummary.text }}</span>
         </template>
@@ -822,7 +818,7 @@
         <input v-model="issueAmount" inputmode="decimal" :placeholder="t('identities.reserve.issue.amountPlaceholder')">
         <button @click="issueAmount = reserveInput">{{ t('tokenItem.actions.max') }}</button>
       </div>
-      <div class="input-with-button">
+      <div class="issue-amount">
         <input v-model="issueDestination" :placeholder="t('identities.reserve.issue.destinationPlaceholder')">
         <button
           type="button"
@@ -831,7 +827,7 @@
           :aria-label="isHdWallet ? t('requestPayment.selectAddress') : t('identities.reserve.issue.ownAddress')"
           @click="pickIssueDestination()"
         >
-          <q-icon name="view_list" size="20px" />
+          <q-icon name="expand_more" size="20px" />
         </button>
       </div>
       <input
@@ -1011,8 +1007,11 @@
   border-radius: 10px;
   border: 1px solid currentColor;
 }
+/* filled, where the status pills are outlined: news to look at, not a state */
 .update-badge {
-  color: var(--color-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
   font-weight: 600;
   cursor: pointer;
 }

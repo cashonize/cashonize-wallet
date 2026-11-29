@@ -352,7 +352,7 @@
       "type": "Type",
       "commitment": "Commitment",
       "viewIdentity": "View this token's identity",
-      "watchIdentity": "Watch this token's identity",
+      "watchIdentity": "Follow this token's identity",
       "identityNote": "Who can update its metadata, and every update so far",
       "seeDetailsOnExplorer": "View on TokenExplorer",
       "cauldronSection": "Cauldron DEX",
@@ -1872,7 +1872,7 @@
   },
   "identities": {
     "title": "Identities",
-    "description": "The identities this wallet holds or watches.",
+    "description": "The identities this wallet controls or follows.",
     "modes": {
       "owned": "Identities you control",
       "watched": "Identities you follow",
@@ -1887,7 +1887,7 @@
       "holdingLead": "What holding an identity means.",
       "holding": "Control of an identity is a single UTXO, not an account: output 0 of the identity's latest transaction, the authhead. The chain of transactions runs forward from the authbase, and the authbase's transaction id is the identity's permanent id; for a token, that is the category id.",
       "custodyLead": "What this wallet does with an identity it holds.",
-      "custody": "The identity UTXO is kept out of ordinary sends, along with any reserve of fungible tokens held on it. Spending it on purpose is how the identity is transferred or its metadata updated; the metadata itself is a hosted file the chain points at by hash. An identity this wallet does not hold can be added as watch only: you can see its information, but not update it.",
+      "custody": "The identity UTXO is kept out of ordinary sends, along with any reserve of fungible tokens held on it. Spending it on purpose is how the identity is transferred or its metadata updated; the metadata itself is a hosted file the chain points at by hash. An identity this wallet does not control can be followed: you see its information and updates, but cannot change them.",
       "readMoreLead": "Read more.",
       "readMore": "The BCMR standard in full: {registries}. Identities kept behind an AuthKey follow the AuthGuard standard, which {studio} implements.",
       "registriesLink": "metadata registries on cashtokens.org",
@@ -1900,6 +1900,7 @@
     "resolvingWatched": "Looking up the identities you follow",
     "emptyOwned": "This wallet controls no identities yet. The ones it made are found by themselves.",
     "emptyWatched": "You don't follow any identities yet. Follow one by its authbase, or turn on following the identities of your tokens below.",
+    "emptyWatchedFollowing": "You don't follow any identities yet. Follow one by its authbase.",
     "detected": {
       "foundAutomatically": "found automatically",
       "foundAutomaticallyHelp": "This wallet's keys created this identity or published its metadata, so it was found in this wallet's own history and its UTXO is now held back from coin selection. Remove it from the list if you would rather it were not.",
@@ -1907,9 +1908,9 @@
       "allFoundAutomatically": "all found automatically",
       "allFoundAutomaticallyHelp": "This wallet's keys made these identities or published their metadata, or this wallet holds the AuthKey that controls them. Their identity UTXOs, or the AuthKeys that control them, are held back from ordinary sends; remove one from the list if you would rather it were not."
     },
-    "ownedCount": "{count} identity owned and managed by this wallet | {count} identities owned and managed by this wallet",
+    "ownedCount": "{count} identity this wallet controls | {count} identities this wallet controls",
     "watchPending": "Looking up where {name} is held",
-    "watchedHeader": "{count} identity watched only, not held by this wallet | {count} identities watched only, not held by this wallet",
+    "watchedHeader": "{count} identity you chose to follow | {count} identities you chose to follow",
     "follow": {
       "header": "{count} followed identity of a token in this wallet | {count} followed identities of tokens in this wallet",
       "resolving": "Looking up the identities of the tokens in this wallet",
@@ -1921,15 +1922,15 @@
     "authheadLabel": "Identity UTXO:",
     "authheadAmount": "Holds {amount}",
     "status": {
-      "held": "Held by this wallet",
-      "notHeld": "Watch only",
+      "held": "Controlled by this wallet",
+      "notHeld": "Controlled elsewhere",
       "unresolved": "Could not look up this identity",
-      "heldViaKey": "Held through an AuthKey",
+      "heldViaKey": "Controlled through an AuthKey",
       "burned": "Burned"
     },
     "statusHelp": {
       "held": "This wallet holds this identity's UTXO, so it can update the metadata. The UTXO is kept out of coin selection, so no ordinary send from this app can spend it, and a connected app cannot spend it either unless allowed under user options. Other software on the same seed still can.",
-      "notHeld": "This identity is not held by this wallet, so it only watches it: its publication is shown, but updating it takes whoever holds it.",
+      "notHeld": "This wallet does not control this identity, so it follows it: its publication and updates are shown, but changing them takes whoever controls it.",
       "unresolved": "Where this identity is held could not be looked up, so it is unknown right now. Anything held for it stays held until an answer comes back.",
       "heldViaKey": "This identity's UTXO is locked in a covenant, and this wallet holds the AuthKey that opens it. That is control of the identity without the UTXO, so the AuthKey is what is kept out of coin selection.",
       "burned": "This identity's output 0 is an OP_RETURN, which nothing can spend: whoever held the identity ended it. Its last publication stands and no update can follow."
@@ -2103,7 +2104,7 @@
       "missing": "Add missing",
       "follow": "Follow an identity",
       "missingIntro": "The identities this wallet made are found by themselves, but not every one that reaches it, such as one transferred to you. Add a missing one by its authbase; the UTXO that controls it is then kept out of ordinary sends.",
-      "followIntro": "Follow an identity held elsewhere to see its metadata and every update to it. Add it by its authbase.",
+      "followIntro": "Follow an identity controlled elsewhere to see its metadata and every update to it. Add it by its authbase.",
       "placeholder": "Authbase or token id",
       "button": "Add identity",
       "addingButton": "Adding...",
@@ -2111,9 +2112,9 @@
         "title": "Identity found",
         "guarded": "{name}: kept in an AuthGuard covenant.",
         "held": "{name}: held by this wallet. Its UTXO will be held back from sends.",
-        "watched": "{name}: not held by this wallet. It will be watched; nothing is held back.",
+        "watched": "{name}: controlled elsewhere. It will be followed; nothing is held back.",
         "keyHeld": "The AuthKey is in this wallet and will be held back; whoever holds it controls what it guards.",
-        "keyWatched": "The AuthKey is not in this wallet: watched only.",
+        "keyWatched": "The AuthKey is not in this wallet: followed only.",
         "button": "Add"
       },
       "errors": {
@@ -2190,7 +2191,7 @@
     "unresolvedHint": "Reload, or check the Chaingraph server in the settings.",
     "found": {
       "title": "Token identity found in this wallet | Token identities found in this wallet",
-      "titleArrived": "A token identity you watched has arrived | {count} token identities you watched have arrived",
+      "titleArrived": "A token identity you followed has arrived | {count} token identities you followed have arrived",
       "capability": "This wallet can update the token's name and icon. | This wallet can update their names and icons.",
       "capabilityWithSupply": "This wallet can update the token's name, icon and unissued supply.",
       "mintingNft": "a minting NFT",
@@ -2207,8 +2208,8 @@
     "notices": {
       "on": "Update notices on",
       "off": "Update notices off",
-      "options": "Update notice options",
-      "hint": "When the wallet opens and when you visit this page, each identity held elsewhere is compared with how it was when you last looked. What changed is marked on its card until you mark it seen. Nothing extra is sent anywhere: these are the lookups the page makes already.",
+      "lead": "Mark what changed since you last looked:",
+      "hint": "Checked when the wallet opens and when you visit this page, with the lookups it makes anyway. A mark stays until you mark it seen.",
       "types": {
         "metadata": "Metadata updates",
         "reserve": "Reserved supply",
@@ -2218,8 +2219,7 @@
         "metadata": "A new metadata publication on the identity's chain: its name, icon or other details may have changed. The card says when it was published.",
         "reserve": "Tokens issued from the reserve into circulation, or moved into it, and changes to the NFT kept on the identity, such as giving up its minting NFT.",
         "transfer": "The identity moved to another address, so whoever holds it now controls its metadata and reserve. A burn, which ends the identity, is told here too."
-      },
-      "followed": "Include the followed token identities list ({count})"
+      }
     },
     "updates": {
       "badge": "{count} update | {count} updates",

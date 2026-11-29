@@ -352,7 +352,7 @@
       "type": "Tipo",
       "commitment": "Commitment",
       "viewIdentity": "Ver la identidad de este token",
-      "watchIdentity": "Observar la identidad de este token",
+      "watchIdentity": "Seguir la identidad de este token",
       "identityNote": "Quién puede actualizar sus metadatos, y cada actualización hasta ahora",
       "seeDetailsOnExplorer": "Ver en TokenExplorer",
       "cauldronSection": "Cauldron DEX",
@@ -1872,7 +1872,7 @@
   },
   "identities": {
     "title": "Identidades",
-    "description": "Las identidades que esta billetera tiene o vigila.",
+    "description": "Las identidades que esta billetera controla o sigue.",
     "modes": {
       "owned": "Identidades que controlas",
       "watched": "Identidades que sigues",
@@ -1887,7 +1887,7 @@
       "holdingLead": "Qué significa tener una identidad.",
       "holding": "El control de una identidad es un solo UTXO, no una cuenta: el output 0 de la última transacción de la identidad, la authhead. La cadena de transacciones avanza desde la authbase, y el id de transacción de la authbase es el id permanente de la identidad; para un token, ese es el id de categoría.",
       "custodyLead": "Qué hace esta wallet con una identidad que tiene.",
-      "custody": "El UTXO de identidad se mantiene fuera de los envíos ordinarios, junto con cualquier reserva de tokens fungibles que lleve. Gastarlo a propósito es como se transfiere la identidad o se actualizan sus metadatos; los metadatos en sí son un archivo alojado al que la cadena apunta por su hash. Una identidad que esta wallet no tiene se puede añadir solo observada: puedes ver su información, pero no actualizarla.",
+      "custody": "El UTXO de identidad se mantiene fuera de los envíos ordinarios, junto con cualquier reserva de tokens fungibles que lleve. Gastarlo a propósito es como se transfiere la identidad o se actualizan sus metadatos; los metadatos en sí son un archivo alojado al que la cadena apunta por su hash. Una identidad que esta billetera no controla se puede seguir: ves su información y sus cambios, pero no puedes cambiarlos.",
       "readMoreLead": "Leer más.",
       "readMore": "El estándar BCMR completo: {registries}. Las identidades guardadas tras una AuthKey siguen el estándar AuthGuard, que {studio} implementa.",
       "registriesLink": "registros de metadatos en cashtokens.org",
@@ -1900,6 +1900,7 @@
     "resolvingWatched": "Buscando las identidades que sigues",
     "emptyOwned": "Esta billetera aún no controla ninguna identidad. Las que creó se encuentran solas.",
     "emptyWatched": "Aún no sigues ninguna identidad. Sigue una por su authbase, o activa abajo el seguimiento de las identidades de tus tokens.",
+    "emptyWatchedFollowing": "Aún no sigues ninguna identidad. Sigue una por su authbase.",
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
       "foundAutomaticallyHelp": "Las claves de esta billetera crearon esta identidad o publicaron sus metadatos, así que se encontró en el propio historial de la billetera y su UTXO ahora queda fuera de la selección de monedas. Quítala de la lista si prefieres que no sea así.",
@@ -1907,9 +1908,9 @@
       "allFoundAutomatically": "todas encontradas automáticamente",
       "allFoundAutomaticallyHelp": "Las claves de esta billetera crearon estas identidades o publicaron sus metadatos, o esta billetera tiene la AuthKey que las controla. Sus UTXO de identidad, o las AuthKeys que los controlan, quedan fuera de los envíos ordinarios; quita una de la lista si prefieres que no sea así."
     },
-    "ownedCount": "{count} identidad que esta billetera posee y gestiona | {count} identidades que esta billetera posee y gestiona",
+    "ownedCount": "{count} identidad que esta billetera controla | {count} identidades que esta billetera controla",
     "watchPending": "Buscando dónde se tiene {name}",
-    "watchedHeader": "{count} identidad solo observada, no la tiene esta billetera | {count} identidades solo observadas, no las tiene esta billetera",
+    "watchedHeader": "{count} identidad que elegiste seguir | {count} identidades que elegiste seguir",
     "follow": {
       "header": "{count} identidad seguida de un token de esta billetera | {count} identidades seguidas de tokens de esta billetera",
       "resolving": "Consultando las identidades de los tokens de esta billetera",
@@ -1921,15 +1922,15 @@
     "authheadLabel": "UTXO de la identidad:",
     "authheadAmount": "Contiene {amount}",
     "status": {
-      "held": "En esta billetera",
-      "notHeld": "Solo observada",
+      "held": "Controlada por esta billetera",
+      "notHeld": "Controlada en otro lugar",
       "unresolved": "No se pudo consultar esta identidad",
-      "heldViaKey": "A través de una AuthKey",
+      "heldViaKey": "Controlada mediante un AuthKey",
       "burned": "Quemada"
     },
     "statusHelp": {
       "held": "Esta billetera tiene el UTXO de esta identidad, así que puede actualizar sus metadatos. El UTXO queda fuera de la selección de monedas, ningún envío normal desde esta app puede gastarlo, y una app conectada tampoco, salvo que se permita en las opciones de usuario. Otro software con la misma semilla todavía puede.",
-      "notHeld": "Esta billetera no tiene esta identidad, así que solo la observa: se muestra su publicación, pero actualizarla depende de quien la tenga.",
+      "notHeld": "Esta billetera no controla esta identidad, así que la sigue: se muestran su publicación y sus cambios, pero cambiarlos le toca a quien la controla.",
       "unresolved": "No se pudo consultar dónde está esta identidad, así que ahora mismo se desconoce. Lo que se retiene por ella sigue retenido hasta que llegue una respuesta.",
       "heldViaKey": "El UTXO de esta identidad está bloqueado en un contrato, y esta billetera tiene la AuthKey que lo abre. Eso es control de la identidad sin el UTXO, así que lo que queda fuera de la selección de monedas es la AuthKey.",
       "burned": "La salida 0 de esta identidad es un OP_RETURN, que nada puede gastar: quien la tenía la dio por terminada. Su última publicación queda, y ninguna actualización puede seguirla."
@@ -2103,7 +2104,7 @@
       "missing": "Añadir una que falta",
       "follow": "Seguir una identidad",
       "missingIntro": "Las identidades que creó esta billetera se encuentran solas, pero no todas las que le llegan, como una que te transfirieron. Añade una que falte por su authbase; el UTXO que la controla queda entonces fuera de los envíos normales.",
-      "followIntro": "Sigue una identidad que se tiene en otro lugar para ver sus metadatos y cada cambio en ellos. Añádela por su authbase.",
+      "followIntro": "Sigue una identidad controlada en otro lugar para ver sus metadatos y cada cambio en ellos. Añádela por su authbase.",
       "placeholder": "Authbase o id del token",
       "button": "Añadir identidad",
       "addingButton": "Añadiendo...",
@@ -2111,9 +2112,9 @@
         "title": "Identidad encontrada",
         "guarded": "{name}: guardada en un covenant AuthGuard.",
         "held": "{name}: la tiene esta billetera. Su UTXO quedará fuera de los envíos.",
-        "watched": "{name}: no la tiene esta billetera. Se vigilará; nada queda retenido.",
+        "watched": "{name}: controlada en otro lugar. Se seguirá; no se retiene nada.",
         "keyHeld": "La AuthKey está en esta billetera y quedará retenida; quien la tenga controla lo que guarda.",
-        "keyWatched": "La AuthKey no está en esta billetera: solo se vigila.",
+        "keyWatched": "El AuthKey no está en esta billetera: solo se sigue.",
         "button": "Añadir"
       },
       "errors": {
@@ -2207,8 +2208,8 @@
     "notices": {
       "on": "Avisos de cambios activados",
       "off": "Avisos de cambios desactivados",
-      "options": "Opciones de avisos de cambios",
-      "hint": "Al abrir la billetera y cada vez que visitas esta página, cada identidad que se tiene en otro lugar se compara con cómo estaba la última vez que miraste. Lo que cambió se marca en su tarjeta hasta que lo marques como visto. No se envía nada más: son las consultas que la página ya hace.",
+      "lead": "Marcar lo que cambió desde la última vez que miraste:",
+      "hint": "Se comprueba al abrir la billetera y al visitar esta página, con las consultas que ya hace. Una marca queda hasta que la marques como vista.",
       "types": {
         "metadata": "Cambios de metadatos",
         "reserve": "Suministro reservado",
@@ -2218,8 +2219,7 @@
         "metadata": "Una nueva publicación de metadatos en la cadena de la identidad: su nombre, icono u otros datos pueden haber cambiado. La tarjeta indica cuándo se publicó.",
         "reserve": "Tokens emitidos desde la reserva a la circulación, o movidos a ella, y cambios en el NFT que guarda la identidad, como renunciar a su NFT de acuñación.",
         "transfer": "La identidad se movió a otra dirección, así que quien la tiene ahora controla sus metadatos y su reserva. También se avisa aquí de una quema, que pone fin a la identidad."
-      },
-      "followed": "Incluir la lista de identidades de tokens seguidas ({count})"
+      }
     },
     "updates": {
       "badge": "{count} cambio | {count} cambios",

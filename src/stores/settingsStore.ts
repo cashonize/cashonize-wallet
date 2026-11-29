@@ -161,7 +161,6 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   // The identities page's update notices, read here since the resolve at wallet open needs them.
   // No kind chosen is the notices off; a sighting recorded before `since` is a new start.
   const identityNotificationTypes = ref<IdentityUpdateType[]>([]);
-  const identityNotificationsFollowed = ref(false);
   const identityNotificationsFollowedSince = ref(0);
   const identityNotificationsSince = ref(0);
   // developer settings
@@ -429,7 +428,6 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   localStorage.removeItem("authchains");
   const readAllowDappIdentitySpends = localStorage.getItem("allowDappIdentitySpends");
   if (readAllowDappIdentitySpends) allowDappIdentitySpends.value = readAllowDappIdentitySpends == "true";
-  identityNotificationsFollowed.value = localStorage.getItem("identityNotificationsFollowed") == "true";
   identityNotificationsSince.value = Number(localStorage.getItem("identityNotificationsSince") ?? 0) || 0;
   identityNotificationsFollowedSince.value = Number(localStorage.getItem("identityNotificationsFollowedSince") ?? 0) || 0;
   const readIdentityNotificationTypes = localStorage.getItem("identityNotificationTypes");
@@ -740,7 +738,6 @@ export const useSettingsStore = defineStore('settingsStore', () => {
     followTokenIdentities,
     allowDappIdentitySpends,
     identityNotificationTypes,
-    identityNotificationsFollowed,
     identityNotificationsSince,
     identityNotificationsFollowedSince,
     nonTokenIdentities,

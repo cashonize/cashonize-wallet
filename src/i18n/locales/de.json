@@ -352,7 +352,7 @@
       "type": "Typ",
       "commitment": "Commitment",
       "viewIdentity": "Identität dieses Tokens ansehen",
-      "watchIdentity": "Identität dieses Tokens beobachten",
+      "watchIdentity": "Der Identität dieses Tokens folgen",
       "identityNote": "Wer seine Metadaten aktualisieren kann, und jede bisherige Aktualisierung",
       "seeDetailsOnExplorer": "Auf TokenExplorer ansehen",
       "cauldronSection": "Cauldron DEX",
@@ -1872,7 +1872,7 @@
   },
   "identities": {
     "title": "Identitäten",
-    "description": "Die Identitäten, die dieses Wallet hält oder beobachtet.",
+    "description": "Die Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
     "modes": {
       "owned": "Identitäten, die du kontrollierst",
       "watched": "Identitäten, denen du folgst",
@@ -1887,7 +1887,7 @@
       "holdingLead": "Was es bedeutet, eine Identität zu halten.",
       "holding": "Die Kontrolle über eine Identität ist ein einziger UTXO, kein Konto: Output 0 der letzten Transaktion der Identität, der Authhead. Die Transaktionskette läuft von der Authbase vorwärts, und die Transaktions-Id der Authbase ist die dauerhafte Id der Identität; bei einem Token ist das die Kategorie-Id.",
       "custodyLead": "Was diese Wallet mit einer Identität macht, die sie hält.",
-      "custody": "Der Identitäts-UTXO wird aus gewöhnlichen Sendungen herausgehalten, samt jeder Reserve fungibler Token, die darauf liegt. Ihn absichtlich auszugeben ist, wie die Identität übertragen oder ihre Metadaten aktualisiert werden; die Metadaten selbst sind eine gehostete Datei, auf die die Chain per Hash verweist. Eine Identität, die diese Wallet nicht hält, kann nur beobachtet hinzugefügt werden: du siehst ihre Informationen, kannst sie aber nicht aktualisieren.",
+      "custody": "Der Identitäts-UTXO wird aus gewöhnlichen Sendungen herausgehalten, samt jeder Reserve fungibler Token, die darauf liegt. Ihn absichtlich auszugeben ist, wie die Identität übertragen oder ihre Metadaten aktualisiert werden; die Metadaten selbst sind eine gehostete Datei, auf die die Chain per Hash verweist. Einer Identität, die dieses Wallet nicht kontrolliert, kannst du folgen: du siehst ihre Informationen und Änderungen, kannst sie aber nicht ändern.",
       "readMoreLead": "Mehr lesen.",
       "readMore": "Der BCMR-Standard vollständig: {registries}. Identitäten hinter einem AuthKey folgen dem AuthGuard-Standard, den {studio} umsetzt.",
       "registriesLink": "Metadata Registries auf cashtokens.org",
@@ -1900,6 +1900,7 @@
     "resolvingWatched": "Suche die Identitäten, denen du folgst",
     "emptyOwned": "Dieses Wallet kontrolliert noch keine Identitäten. Die, die es erstellt hat, werden von selbst gefunden.",
     "emptyWatched": "Du folgst noch keinen Identitäten. Folge einer über ihre Authbase, oder schalte unten das Verfolgen der Identitäten deiner Token ein.",
+    "emptyWatchedFollowing": "Du folgst noch keinen Identitäten. Folge einer über ihre Authbase.",
     "detected": {
       "foundAutomatically": "automatisch gefunden",
       "foundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identität erstellt oder ihre Metadaten veröffentlicht, sie wurde also in der eigenen Historie gefunden und ihr UTXO ist jetzt von der Münzauswahl ausgenommen. Nimm sie von der Liste, wenn dir das lieber ist.",
@@ -1907,9 +1908,9 @@
       "allFoundAutomatically": "alle automatisch gefunden",
       "allFoundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identitäten erstellt oder ihre Metadaten veröffentlicht, oder dieses Wallet hält den AuthKey, der sie kontrolliert. Ihre Identitäts-UTXOs, oder die AuthKeys, die sie kontrollieren, sind von gewöhnlichen Sendungen ausgenommen; nimm eine von der Liste, wenn dir das lieber ist."
     },
-    "ownedCount": "{count} Identität, die dieses Wallet besitzt und verwaltet | {count} Identitäten, die dieses Wallet besitzt und verwaltet",
+    "ownedCount": "{count} Identität, die dieses Wallet kontrolliert | {count} Identitäten, die dieses Wallet kontrolliert",
     "watchPending": "Es wird gesucht, wo {name} gehalten wird",
-    "watchedHeader": "{count} Identität nur beobachtet, nicht von diesem Wallet gehalten | {count} Identitäten nur beobachtet, nicht von diesem Wallet gehalten",
+    "watchedHeader": "{count} Identität, der du folgen wolltest | {count} Identitäten, denen du folgen wolltest",
     "follow": {
       "header": "{count} verfolgte Identität eines Tokens in diesem Wallet | {count} verfolgte Identitäten von Tokens in diesem Wallet",
       "resolving": "Die Identitäten der Tokens in diesem Wallet werden nachgeschlagen",
@@ -1921,15 +1922,15 @@
     "authheadLabel": "Identitäts-UTXO:",
     "authheadAmount": "Enthält {amount}",
     "status": {
-      "held": "In diesem Wallet gehalten",
-      "notHeld": "Nur beobachtet",
+      "held": "Von diesem Wallet kontrolliert",
+      "notHeld": "Woanders kontrolliert",
       "unresolved": "Konnte nicht abgefragt werden",
-      "heldViaKey": "Über einen AuthKey gehalten",
+      "heldViaKey": "Über einen AuthKey kontrolliert",
       "burned": "Verbrannt"
     },
     "statusHelp": {
       "held": "Dieses Wallet hält den UTXO dieser Identität und kann die Metadaten also aktualisieren. Der UTXO ist von der Münzauswahl ausgenommen, kein gewöhnlicher Versand aus dieser App kann ihn ausgeben, und eine verbundene App auch nicht, sofern es nicht in den Benutzeroptionen erlaubt ist. Andere Software mit demselben Seed kann es weiterhin.",
-      "notHeld": "Diese Identität wird nicht von diesem Wallet gehalten, das sie deshalb nur beobachtet: ihre Veröffentlichung wird gezeigt, aktualisieren kann sie nur, wer sie hält.",
+      "notHeld": "Dieses Wallet kontrolliert diese Identität nicht, es verfolgt sie nur: Ihre Veröffentlichung und Änderungen werden angezeigt, aber ändern kann sie nur, wer sie kontrolliert.",
       "unresolved": "Wo diese Identität liegt, konnte nicht abgefragt werden, es ist gerade unbekannt. Was für sie zurückgehalten wird, bleibt es, bis eine Antwort kommt.",
       "heldViaKey": "Der UTXO dieser Identität liegt in einem Contract, und dieses Wallet hält den AuthKey dazu. Das ist Kontrolle über die Identität ohne den UTXO, also ist der AuthKey das, was von der Münzauswahl ausgenommen wird.",
       "burned": "Der Ausgang 0 dieser Identität ist ein OP_RETURN, den nichts ausgeben kann: wer die Identität hielt, hat sie beendet. Ihre letzte Veröffentlichung bleibt, eine Aktualisierung kann nicht mehr folgen."
@@ -2103,7 +2104,7 @@
       "missing": "Fehlende hinzufügen",
       "follow": "Einer Identität folgen",
       "missingIntro": "Die Identitäten, die dieses Wallet erstellt hat, werden von selbst gefunden, aber nicht jede, die es erreicht, etwa eine, die dir übertragen wurde. Füge eine fehlende über ihre Authbase hinzu; das UTXO, das sie kontrolliert, wird dann von normalen Zahlungen ausgenommen.",
-      "followIntro": "Folge einer woanders gehaltenen Identität, um ihre Metadaten und jede Änderung daran zu sehen. Füge sie über ihre Authbase hinzu.",
+      "followIntro": "Folge einer woanders kontrollierten Identität, um ihre Metadaten und jede Änderung daran zu sehen. Füge sie über ihre Authbase hinzu.",
       "placeholder": "Authbase oder Token-Id",
       "button": "Identität hinzufügen",
       "addingButton": "Wird hinzugefügt...",
@@ -2111,9 +2112,9 @@
         "title": "Identität gefunden",
         "guarded": "{name}: in einem AuthGuard-Covenant gehalten.",
         "held": "{name}: von diesem Wallet gehalten. Sein UTXO wird von Sendungen zurückgehalten.",
-        "watched": "{name}: nicht von diesem Wallet gehalten. Sie wird beobachtet; nichts wird zurückgehalten.",
+        "watched": "{name}: woanders kontrolliert. Sie wird verfolgt; nichts wird zurückgehalten.",
         "keyHeld": "Der AuthKey ist in diesem Wallet und wird zurückgehalten; wer ihn hält, kontrolliert, was er bewacht.",
-        "keyWatched": "Der AuthKey ist nicht in diesem Wallet: nur beobachtet.",
+        "keyWatched": "Der AuthKey ist nicht in diesem Wallet: nur verfolgt.",
         "button": "Hinzufügen"
       },
       "errors": {
@@ -2190,7 +2191,7 @@
     "unresolvedHint": "Lade neu oder prüfe den Chaingraph-Server in den Einstellungen.",
     "found": {
       "title": "Token-Identität in diesem Wallet gefunden | Token-Identitäten in diesem Wallet gefunden",
-      "titleArrived": "Eine beobachtete Token-Identität ist angekommen | {count} beobachtete Token-Identitäten sind angekommen",
+      "titleArrived": "Eine Token-Identität, der du gefolgt bist, ist angekommen | {count} Token-Identitäten, denen du gefolgt bist, sind angekommen",
       "capability": "Dieses Wallet kann Name und Icon des Tokens ändern. | Dieses Wallet kann deren Namen und Icons ändern.",
       "capabilityWithSupply": "Dieses Wallet kann Name, Icon und nicht ausgegebene Menge des Tokens ändern.",
       "mintingNft": "ein Minting-NFT",
@@ -2207,8 +2208,8 @@
     "notices": {
       "on": "Update-Hinweise an",
       "off": "Update-Hinweise aus",
-      "options": "Optionen für Update-Hinweise",
-      "hint": "Beim Öffnen des Wallets und bei jedem Besuch dieser Seite wird jede woanders gehaltene Identität mit ihrem Stand beim letzten Mal verglichen. Was sich geändert hat, wird auf ihrer Karte markiert, bis du es als gesehen markierst. Dafür wird nichts zusätzlich gesendet: Es sind die Abfragen, die die Seite ohnehin macht.",
+      "lead": "Markieren, was sich seit deinem letzten Blick geändert hat:",
+      "hint": "Geprüft beim Öffnen des Wallets und beim Besuch dieser Seite, mit den Abfragen, die ohnehin laufen. Eine Markierung bleibt, bis du sie als gesehen markierst.",
       "types": {
         "metadata": "Metadaten-Updates",
         "reserve": "Reservierter Vorrat",
@@ -2218,8 +2219,7 @@
         "metadata": "Eine neue Metadaten-Veröffentlichung in der Kette der Identität: Name, Symbol oder andere Angaben können sich geändert haben. Die Karte zeigt, wann sie veröffentlicht wurde.",
         "reserve": "Token, die aus der Reserve in Umlauf gebracht oder in sie verschoben wurden, und Änderungen am NFT auf der Identität, etwa die Aufgabe ihres Minting-NFTs.",
         "transfer": "Die Identität wurde an eine andere Adresse verschoben, also bestimmt jetzt deren Inhaber über Metadaten und Reserve. Auch ein Verbrennen, das die Identität beendet, wird hier gemeldet."
-      },
-      "followed": "Die Liste der verfolgten Token-Identitäten einbeziehen ({count})"
+      }
     },
     "updates": {
       "badge": "{count} Update | {count} Updates",

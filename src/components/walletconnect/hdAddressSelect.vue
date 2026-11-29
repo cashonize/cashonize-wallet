@@ -163,7 +163,7 @@
       </button>
     </div>
 
-    <div v-if="showOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+    <div v-if="showOptions" class="options-panel">
       <div class="option-item">
         {{ t('hdAddresses.hideZeroBalances') }} <q-toggle v-model="hideZeroBalances" dense />
       </div>
@@ -266,27 +266,6 @@
 
 .options-toggle .q-icon {
   vertical-align: middle;
-}
-
-.options-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px 25px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background-color: var(--color-background-soft);
-  border-radius: 6px;
-}
-
-.options-panel.dark {
-  background-color: #232326;
-}
-
-.option-item {
-  margin-top: -5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .filter-row {

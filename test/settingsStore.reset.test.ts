@@ -17,8 +17,7 @@ const keptKeys = [
   "locale",
   "walletMetadata", "walletBackupStatus", "seedBackedUp",
   "featuredTokens", "hiddenTokens", "tokenDisplayFilter", "fiatValueHistory", "showBalanceInHistory",
-  "identityNotificationTypes", "identityNotificationsFollowed", "identityNotificationsSince",
-  "identityNotificationsFollowedSince",
+  "identityNotificationTypes", "identityNotificationsSince", "identityNotificationsFollowedSince",
   "qrScannerCameraId", "pwaInstalled", "hideBalances",
   "hideBalanceColumn", "chaingraph", "authchains", "enableAddressMarking",
 ]

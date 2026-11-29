@@ -352,7 +352,7 @@
       "type": "Jenis",
       "commitment": "Commitment",
       "viewIdentity": "Lihat identitas token ini",
-      "watchIdentity": "Pantau identitas token ini",
+      "watchIdentity": "Ikuti identitas token ini",
       "identityNote": "Siapa yang dapat memperbarui metadatanya, dan setiap pembaruan sejauh ini",
       "seeDetailsOnExplorer": "Lihat di TokenExplorer",
       "cauldronSection": "Cauldron DEX",
@@ -1872,7 +1872,7 @@
   },
   "identities": {
     "title": "Identitas",
-    "description": "Identitas yang dipegang atau dipantau dompet ini.",
+    "description": "Identitas yang dikendalikan atau diikuti dompet ini.",
     "modes": {
       "owned": "Identitas yang Anda kendalikan",
       "watched": "Identitas yang Anda ikuti",
@@ -1887,7 +1887,7 @@
       "holdingLead": "Apa artinya memegang identitas.",
       "holding": "Kendali atas identitas adalah satu UTXO, bukan akun: output 0 dari transaksi terbaru identitas tersebut, yaitu authhead. Rantai transaksi berjalan maju dari authbase, dan id transaksi authbase adalah id permanen identitas; untuk token, itu adalah id kategori.",
       "custodyLead": "Apa yang dilakukan dompet ini dengan identitas yang dipegangnya.",
-      "custody": "UTXO identitas dijauhkan dari pengiriman biasa, beserta cadangan token fungible yang ada di dalamnya. Membelanjakannya dengan sengaja adalah cara identitas dipindahkan atau metadatanya diperbarui; metadata itu sendiri adalah file yang di-hosting dan dirujuk rantai melalui hash. Identitas yang tidak dipegang dompet ini dapat ditambahkan sebagai pantauan saja: Anda dapat melihat informasinya, tetapi tidak dapat memperbaruinya.",
+      "custody": "UTXO identitas dijauhkan dari pengiriman biasa, beserta cadangan token fungible yang ada di dalamnya. Membelanjakannya dengan sengaja adalah cara identitas dipindahkan atau metadatanya diperbarui; metadata itu sendiri adalah file yang di-hosting dan dirujuk rantai melalui hash. Identitas yang tidak dikendalikan dompet ini dapat diikuti: Anda melihat informasi dan pembaruannya, tetapi tidak dapat mengubahnya.",
       "readMoreLead": "Baca selengkapnya.",
       "readMore": "Standar BCMR selengkapnya: {registries}. Identitas yang disimpan di balik AuthKey mengikuti standar AuthGuard, yang diterapkan oleh {studio}.",
       "registriesLink": "metadata registries di cashtokens.org",
@@ -1900,6 +1900,7 @@
     "resolvingWatched": "Mencari identitas yang Anda ikuti",
     "emptyOwned": "Dompet ini belum mengendalikan identitas apa pun. Identitas yang dibuatnya ditemukan dengan sendirinya.",
     "emptyWatched": "Anda belum mengikuti identitas apa pun. Ikuti satu melalui authbase-nya, atau aktifkan pengikutan identitas token Anda di bawah.",
+    "emptyWatchedFollowing": "Anda belum mengikuti identitas apa pun. Ikuti satu melalui authbase-nya.",
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
       "foundAutomaticallyHelp": "Kunci dompet ini membuat identitas ini atau memublikasikan metadatanya, sehingga identitas ini ditemukan di riwayat dompet ini sendiri dan UTXO-nya kini ditahan dari pemilihan koin. Hapus dari daftar jika Anda tidak menginginkannya.",
@@ -1907,9 +1908,9 @@
       "allFoundAutomatically": "semua ditemukan otomatis",
       "allFoundAutomaticallyHelp": "Kunci dompet ini membuat identitas-identitas ini atau memublikasikan metadatanya, atau dompet ini memegang AuthKey yang mengendalikannya. UTXO identitasnya, atau AuthKey yang mengendalikannya, ditahan dari pengiriman biasa; hapus salah satunya dari daftar jika Anda tidak menginginkannya."
     },
-    "ownedCount": "{count} identitas dimiliki dan dikelola oleh dompet ini | {count} identitas dimiliki dan dikelola oleh dompet ini",
+    "ownedCount": "{count} identitas yang dikendalikan dompet ini | {count} identitas yang dikendalikan dompet ini",
     "watchPending": "Mencari di mana {name} dipegang",
-    "watchedHeader": "{count} identitas hanya dipantau, tidak dipegang oleh dompet ini | {count} identitas hanya dipantau, tidak dipegang oleh dompet ini",
+    "watchedHeader": "{count} identitas yang Anda pilih untuk diikuti | {count} identitas yang Anda pilih untuk diikuti",
     "follow": {
       "header": "{count} identitas yang diikuti dari token di dompet ini | {count} identitas yang diikuti dari token di dompet ini",
       "resolving": "Mencari identitas token di dompet ini",
@@ -1921,15 +1922,15 @@
     "authheadLabel": "UTXO identitas:",
     "authheadAmount": "Berisi {amount}",
     "status": {
-      "held": "Dipegang oleh dompet ini",
-      "notHeld": "Hanya dipantau",
+      "held": "Dikendalikan dompet ini",
+      "notHeld": "Dikendalikan di tempat lain",
       "unresolved": "Tidak dapat mencari identitas ini",
-      "heldViaKey": "Dipegang melalui AuthKey",
+      "heldViaKey": "Dikendalikan melalui AuthKey",
       "burned": "Dibakar"
     },
     "statusHelp": {
       "held": "Dompet ini memegang UTXO identitas ini, sehingga dapat memperbarui metadatanya. UTXO dijauhkan dari pemilihan koin, sehingga tidak ada pengiriman biasa dari aplikasi ini yang dapat membelanjakannya, dan aplikasi yang terhubung juga tidak dapat membelanjakannya kecuali diizinkan di opsi pengguna. Perangkat lunak lain dengan seed yang sama masih bisa.",
-      "notHeld": "Identitas ini tidak dipegang oleh dompet ini, jadi dompet hanya memantaunya: publikasinya ditampilkan, tetapi untuk memperbaruinya diperlukan pihak yang memegangnya.",
+      "notHeld": "Dompet ini tidak mengendalikan identitas ini, jadi hanya mengikutinya: publikasi dan pembaruannya ditampilkan, tetapi mengubahnya hanya bisa dilakukan oleh yang mengendalikannya.",
       "unresolved": "Lokasi identitas ini dipegang tidak dapat dicari, jadi saat ini tidak diketahui. Apa pun yang ditahan untuknya tetap ditahan sampai ada jawaban.",
       "heldViaKey": "UTXO identitas ini dikunci dalam covenant, dan dompet ini memegang AuthKey yang membukanya. Itu adalah kendali atas identitas tanpa UTXO-nya, jadi AuthKey-lah yang dijauhkan dari pemilihan koin.",
       "burned": "Output 0 identitas ini adalah OP_RETURN, yang tidak dapat dibelanjakan oleh apa pun: siapa pun yang memegang identitas ini telah mengakhirinya. Publikasi terakhirnya tetap berlaku dan tidak ada pembaruan yang dapat menyusul."
@@ -2103,7 +2104,7 @@
       "missing": "Tambah yang belum ada",
       "follow": "Ikuti identitas",
       "missingIntro": "Identitas yang dibuat dompet ini ditemukan dengan sendirinya, tetapi tidak setiap identitas yang sampai ke dompet ini, misalnya yang ditransfer kepada Anda. Tambahkan yang belum ada melalui authbase-nya; UTXO yang mengendalikannya lalu dikecualikan dari pengiriman biasa.",
-      "followIntro": "Ikuti identitas yang dipegang di tempat lain untuk melihat metadatanya dan setiap pembaruannya. Tambahkan melalui authbase-nya.",
+      "followIntro": "Ikuti identitas yang dikendalikan di tempat lain untuk melihat metadatanya dan setiap pembaruannya. Tambahkan melalui authbase-nya.",
       "placeholder": "Authbase atau id token",
       "button": "Tambah identitas",
       "addingButton": "Menambahkan...",
@@ -2111,9 +2112,9 @@
         "title": "Identitas ditemukan",
         "guarded": "{name}: disimpan dalam covenant AuthGuard.",
         "held": "{name}: dipegang oleh dompet ini. UTXO-nya akan ditahan dari pengiriman.",
-        "watched": "{name}: tidak dipegang oleh dompet ini. Identitas ini akan dipantau; tidak ada yang ditahan.",
+        "watched": "{name}: dikendalikan di tempat lain. Identitas ini akan diikuti; tidak ada yang ditahan.",
         "keyHeld": "AuthKey ada di dompet ini dan akan ditahan; siapa pun yang memegangnya mengendalikan apa yang dijaganya.",
-        "keyWatched": "AuthKey tidak ada di dompet ini: hanya dipantau.",
+        "keyWatched": "AuthKey tidak ada di dompet ini: hanya diikuti.",
         "button": "Tambah"
       },
       "errors": {
@@ -2190,7 +2191,7 @@
     "unresolvedHint": "Muat ulang, atau periksa server Chaingraph di pengaturan.",
     "found": {
       "title": "Identitas token ditemukan di dompet ini | Identitas token ditemukan di dompet ini",
-      "titleArrived": "Identitas token yang Anda pantau telah tiba | {count} identitas token yang Anda pantau telah tiba",
+      "titleArrived": "Identitas token yang Anda ikuti telah tiba | {count} identitas token yang Anda ikuti telah tiba",
       "capability": "Dompet ini dapat memperbarui nama dan ikon token. | Dompet ini dapat memperbarui nama dan ikonnya.",
       "capabilityWithSupply": "Dompet ini dapat memperbarui nama, ikon, dan pasokan yang belum diterbitkan dari token.",
       "mintingNft": "NFT minting",
@@ -2207,8 +2208,8 @@
     "notices": {
       "on": "Pemberitahuan pembaruan aktif",
       "off": "Pemberitahuan pembaruan nonaktif",
-      "options": "Opsi pemberitahuan pembaruan",
-      "hint": "Saat dompet dibuka dan setiap kali Anda membuka halaman ini, setiap identitas yang dipegang di tempat lain dibandingkan dengan keadaannya saat terakhir Anda melihat. Yang berubah ditandai pada kartunya sampai Anda menandainya sudah dilihat. Tidak ada yang dikirim tambahan: ini adalah pencarian yang memang sudah dilakukan halaman ini.",
+      "lead": "Tandai yang berubah sejak terakhir Anda melihat:",
+      "hint": "Diperiksa saat dompet dibuka dan saat Anda membuka halaman ini, dengan pencarian yang memang sudah dilakukan. Tanda tetap ada sampai Anda menandainya sudah dilihat.",
       "types": {
         "metadata": "Pembaruan metadata",
         "reserve": "Pasokan cadangan",
@@ -2218,8 +2219,7 @@
         "metadata": "Publikasi metadata baru pada rantai identitas: nama, ikon, atau detail lainnya mungkin berubah. Kartu menunjukkan kapan diterbitkan.",
         "reserve": "Token yang diterbitkan dari cadangan ke peredaran, atau dipindahkan ke dalamnya, dan perubahan pada NFT yang disimpan pada identitas, seperti melepas NFT pencetakannya.",
         "transfer": "Identitas dipindahkan ke alamat lain, sehingga pemegangnya sekarang mengendalikan metadata dan cadangannya. Pembakaran, yang mengakhiri identitas, juga diberitahukan di sini."
-      },
-      "followed": "Sertakan daftar identitas token yang diikuti ({count})"
+      }
     },
     "updates": {
       "badge": "{count} pembaruan | {count} pembaruan",

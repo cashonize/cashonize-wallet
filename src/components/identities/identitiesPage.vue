@@ -28,17 +28,12 @@
   // Two things happen on this page: looking after the identities that are here, and getting one
   // onto it. Only the first is why anyone opens it, so adding waits behind a button at a list's end.
   type Mode = 'owned' | 'watched' | 'create' | 'learn';
-  const mode = ref<Mode>('owned');
+  const mode = ref<Mode>('watched');
   const listMode = computed(() => mode.value === 'owned' || mode.value === 'watched');
   // adding by authbase is one form for both tabs: the lookup says which tab the identity is for
   const addOpen = ref(false);
-  // The page opens on the tab with something on it: the identities this wallet controls, else the
-  // ones it follows, since a holder of tokens is rarely a controller of any. Settled once the
-  // lists have loaded, or once the user acts, so it never moves the user afterwards.
-  const tabPicked = ref(false);
   function showTab(tab: 'owned' | 'watched') {
     mode.value = tab;
-    tabPicked.value = true;
     addOpen.value = false;
   }
 
@@ -106,27 +101,18 @@
     const followed = shownGroups.value.filter(group => group.key === 'tokens');
     return [...own, add, ...followed];
   });
-  const defaultTab = computed(() => {
-    if (identities.value.some(identity => !identitiesStore.isWatched(identity))) return 'owned';
-    const following = settingsStore.followTokenIdentities && !!identitiesStore.followedTokenIdentities?.length;
-    if (identities.value.length || following) return 'watched';
-    return 'owned';
-  });
-  const listsLoaded = computed(() => identitiesStore.identities !== undefined
-    && (!settingsStore.followTokenIdentities || identitiesStore.followedTokenIdentities !== undefined));
-  watch([defaultTab, listsLoaded], ([tab, loaded]) => {
-    if (tabPicked.value || !listMode.value) return;
-    mode.value = tab;
-    if (loaded) tabPicked.value = true;
+  // Learn more and Add new return to the tab they were opened from
+  const lastTab = ref<'owned' | 'watched'>('watched');
+  watch(mode, (current) => {
+    if (current === 'owned' || current === 'watched') lastTab.value = current;
   });
   function openAddDialog() {
-    tabPicked.value = true;
     addOpen.value = true;
   }
-  const tabEmpty = computed(() => {
-    if (mode.value === 'owned') return !shownGroups.value.length;
-    return !shownGroups.value.some(group => group.key === 'watched');
-  });
+  const tabEmpty = computed(() => !shownGroups.value.length);
+  // the followed group is folded, so its updates are counted on its heading
+  const followedUpdateCount = computed(() => (identitiesStore.followedTokenIdentities ?? [])
+    .reduce((total, identity) => total + (identitiesStore.unseenUpdates[identity.category]?.length ?? 0), 0));
 
   const showNoticeOptions = ref(false);
   const noticesOn = computed(() => settingsStore.identityNotificationTypes.length > 0);
@@ -140,15 +126,6 @@
     const since = Date.now();
     localStorage.setItem("identityNotificationsSince", String(since));
     settingsStore.identityNotificationsSince = since;
-    identitiesStore.recordIdentityStates();
-  }
-  function setNoticesFollowed(on: boolean) {
-    localStorage.setItem("identityNotificationsFollowed", on ? "true" : "false");
-    settingsStore.identityNotificationsFollowed = on;
-    if (!on) return;
-    const since = Date.now();
-    localStorage.setItem("identityNotificationsFollowedSince", String(since));
-    settingsStore.identityNotificationsFollowedSince = since;
     identitiesStore.recordIdentityStates();
   }
 
@@ -230,11 +207,15 @@
   onActivated(() => {
     // every way in leads here to look at an identity, including the notification trail; the
     // found dialog's Learn more leads to the learn text, and the token list to one card
-    // a visit to lists already loaded opens on its tab for good; a first one settles when they load
-    tabPicked.value = listsLoaded.value;
+    // The page opens on the identities followed, where a token holder's are, and never moves on its
+    // own once shown; only what the wallet just found for itself, which it controls, opens the other
     addOpen.value = false;
-    mode.value = identitiesStore.takeLearnRequest() ? 'learn' : defaultTab.value;
     foundAutomatically.value = identitiesStore.markIdentitiesSeen();
+    mode.value = 'watched';
+    if (foundAutomatically.value.length) mode.value = 'owned';
+    // the watch on the mode sees only the last of these, so the way back is set here
+    lastTab.value = mode.value;
+    if (identitiesStore.takeLearnRequest()) mode.value = 'learn';
     const requested = identitiesStore.takeCardRequest();
     if (requested) openRequestedCard(requested.category, requested.action as CardAction | undefined);
     void reloadIdentities();
@@ -381,8 +362,8 @@
 
     <div class="page-head">
       <div>{{ t('identities.description') }}</div>
-      <span v-if="mode !== 'learn'" class="page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</span>
-      <span v-else class="page-nav" @click="mode = defaultTab">← {{ t('identities.learn.back') }}</span>
+      <button v-if="listMode" type="button" class="plain-button page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</button>
+      <button v-else type="button" class="plain-button page-nav" @click="mode = lastTab">← {{ t('identities.learn.back') }}</button>
     </div>
 
     <template v-if="mode === 'learn'">
@@ -393,10 +374,10 @@
       </div>
       <!-- The chain itself, the picture of the paragraph above, which used to spell it out link by
            link. Its terms are the spec's and stand untranslated, as they do in the rest of this page. -->
-      <div class="chain-head" @click="showChain = !showChain">
+      <button type="button" class="plain-button chain-head" :aria-expanded="showChain" @click="showChain = !showChain">
         <span>{{ t('identities.learn.chainToggle') }}</span>
         <q-icon name="expand_more" class="chevron" :class="{ open: showChain }" />
-      </div>
+      </button>
       <figure v-if="showChain" class="chain-figure">
         <svg viewBox="0 0 560 132" role="img" :aria-label="t('identities.learn.chainCaption')">
           <!-- the transactions, and the outputs of each that are not the identity's -->
@@ -460,12 +441,12 @@
     </template>
 
     <div v-if="mode !== 'learn'" class="type-filter" style="margin-top: 12px;">
-      <button :class="{ active: mode === 'owned' }" @click="showTab('owned')">
-        {{ t('identities.modes.owned') }}
-      </button>
-      <button :class="{ active: mode === 'watched' }" @click="showTab('watched')">
+      <button type="button" :class="{ active: mode === 'watched' }" :aria-pressed="mode === 'watched'" @click="showTab('watched')">
         {{ t('identities.modes.watched') }}
         <span v-if="identitiesStore.unseenUpdateCount" class="mode-count">{{ identitiesStore.unseenUpdateCount }}</span>
+      </button>
+      <button type="button" :class="{ active: mode === 'owned' }" :aria-pressed="mode === 'owned'" @click="showTab('owned')">
+        {{ t('identities.modes.owned') }}
       </button>
     </div>
 
@@ -537,33 +518,34 @@
         <q-icon name="warning" size="20px" class="warning-box-icon" />
         <div>{{ t('identities.chaingraphNotConfigured', { network: store.network }) }}</div>
       </div>
-      <div v-if="mode === 'owned' && heldGroup" class="section notice-head">
-        <span class="notice-head-title">
-          <template v-if="heldGroup">
-            {{ t('identities.ownedCount', heldGroup.identities.length) }}
-            <InfoPopup v-if="heldAllFound">
-              <template #trigger>
-                <span class="identity-badge">{{ t('identities.detected.allFoundAutomatically') }}</span>
-              </template>
-              <div style="max-width: 300px;">{{ t('identities.detected.allFoundAutomaticallyHelp') }}</div>
-            </InfoPopup>
+      <div v-if="mode === 'owned' && heldGroup" class="section">
+        {{ t('identities.ownedCount', heldGroup.identities.length) }}
+        <InfoPopup v-if="heldAllFound">
+          <template #trigger>
+            <span class="identity-badge">{{ t('identities.detected.allFoundAutomatically') }}</span>
           </template>
-        </span>
+          <div style="max-width: 300px;">{{ t('identities.detected.allFoundAutomaticallyHelp') }}</div>
+        </InfoPopup>
       </div>
       <template v-if="mode === 'watched'">
-        <div class="section notice-head">
-          <span class="notice-head-title">
+        <!-- the tab's heading shares its line with the options of its update notices -->
+        <div class="section list-head">
+          <span class="list-head-title">
             <template v-if="watchedGroup">{{ t('identities.watchedHeader', watchedCount(watchedGroup.identities.length)) }}</template>
           </span>
-          <span>{{ noticesOn ? t('identities.notices.on') : t('identities.notices.off') }}</span>
-          <InfoPopup>
-            <div style="max-width: 300px;">{{ t('identities.notices.hint') }}</div>
-          </InfoPopup>
-          <button type="button" class="options-toggle plain-button" :class="{ active: showNoticeOptions }" :title="t('identities.notices.options')" :aria-label="t('identities.notices.options')" :aria-expanded="showNoticeOptions" @click="showNoticeOptions = !showNoticeOptions">
+          <!-- the notices' state is the way to their options, at the end of the line -->
+          <button type="button" class="options-toggle plain-button notice-toggle" :class="{ active: showNoticeOptions }" :aria-expanded="showNoticeOptions" @click="showNoticeOptions = !showNoticeOptions">
+            {{ noticesOn ? t('identities.notices.on') : t('identities.notices.off') }}
             <q-icon name="tune" size="22px" />
           </button>
         </div>
-        <div v-if="showNoticeOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+        <div v-if="showNoticeOptions" class="options-panel">
+          <div class="notice-hint">
+            {{ t('identities.notices.lead') }}
+            <InfoPopup>
+              <div style="max-width: 300px;">{{ t('identities.notices.hint') }}</div>
+            </InfoPopup>
+          </div>
           <div v-for="type in identityUpdateTypes" :key="type" class="option-item">
             {{ t(`identities.notices.types.${type}`) }}
             <InfoPopup>
@@ -571,15 +553,13 @@
             </InfoPopup>
             <q-toggle :model-value="settingsStore.identityNotificationTypes.includes(type)" @update:model-value="(on: boolean) => setNoticeType(type, on)" dense />
           </div>
-          <div v-if="noticesOn && settingsStore.followTokenIdentities" class="option-item">
-            {{ t('identities.notices.followed', { count: identitiesStore.followedTokenIdentities?.length ?? 0 }) }}
-            <q-toggle :model-value="settingsStore.identityNotificationsFollowed" @update:model-value="setNoticesFollowed" dense />
-          </div>
         </div>
       </template>
       <div v-if="!identitiesStore.identities" class="description">{{ mode === 'owned' ? t('identities.resolvingOwned') : t('identities.resolvingWatched') }} <q-spinner-dots size="1.2em" /></div>
       <div v-else-if="tabEmpty" class="description">
-        {{ mode === 'owned' ? t('identities.emptyOwned') : t('identities.emptyWatched') }}
+        <template v-if="mode === 'owned'">{{ t('identities.emptyOwned') }}</template>
+        <template v-else-if="settingsStore.followTokenIdentities">{{ t('identities.emptyWatchedFollowing') }}</template>
+        <template v-else>{{ t('identities.emptyWatched') }}</template>
       </div>
 
       <template v-for="group in listGroups" :key="group.key">
@@ -592,6 +572,7 @@
         </button>
         <!-- an identity that is not a token is new ground, so the way in is behind a user option -->
         <button v-if="mode === 'owned' && settingsStore.nonTokenIdentities" type="button" @click="mode = 'create'">
+          <q-icon name="add" size="18px" />
           {{ t('identities.modes.create') }}
         </button>
       </div>
@@ -606,11 +587,12 @@
         <!-- a list the open's lookup left short waits for the visit's rather than showing a count still growing -->
         <div v-if="identitiesStore.followedTokenIdentities === undefined || (reloading && identitiesStore.followedPartial)" class="description">{{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span></div>
         <div v-else class="follow-row">
-          <div class="follow-head" @click="showTokenIdentities = !showTokenIdentities">
+          <button type="button" class="plain-button follow-head" :aria-expanded="showTokenIdentities" @click="showTokenIdentities = !showTokenIdentities">
             <span>{{ t('identities.follow.header', group.identities.length) }}</span>
+            <span v-if="followedUpdateCount" class="mode-count">{{ followedUpdateCount }}</span>
             <q-icon name="expand_more" class="chevron" :class="{ open: showTokenIdentities }" />
             <q-spinner-dots v-if="lookingUpFollowed" size="1.2em" style="margin-left: 6px;" />
-          </div>
+          </button>
           <input
             v-if="showTokenIdentities && group.identities.length > followSearchFrom"
             v-model="followSearch" class="follow-search" :placeholder="t('identities.follow.searchPlaceholder')"
@@ -682,13 +664,24 @@
 </template>
 
 <style scoped>
-.notice-head {
+.list-head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.notice-head-title {
+.list-head-title {
   flex: 1;
+  min-width: 0;
+}
+.notice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+/* the hint heads the panel, on a line of its own */
+.notice-hint {
+  flex-basis: 100%;
 }
 /* adding is a small action at the end of a list, not one the full button size fits */
 .add-buttons {
@@ -720,22 +713,16 @@
   color: white;
   font-size: 0.8em;
 }
-.options-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 25px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background-color: var(--color-background-soft);
-  border-radius: 6px;
+/* on the active tab, which is the brand colour itself */
+.type-filter button.active .mode-count {
+  background: white;
+  color: var(--color-primary);
 }
-.options-panel.dark {
-  background-color: #232326;
-}
-.option-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+@media only screen and (max-width: 500px) {
+  .type-filter button {
+    padding: 4px 12px;
+    font-size: 0.85em;
+  }
 }
 /* the count's gap from the spinner, the same in each place it shows */
 .follow-progress {
@@ -838,18 +825,5 @@
 }
 .chevron.open {
   transform: rotate(180deg);
-}
-.identity-status {
-  color: grey;
-}
-.identity-links {
-  margin-top: 12px;
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-.remove-identity {
-  cursor: pointer;
-  color: grey;
 }
 </style>

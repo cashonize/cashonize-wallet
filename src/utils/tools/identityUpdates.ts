@@ -20,7 +20,7 @@ export interface IdentityBaseline {
 export interface IdentityUpdate {
   kind: 'transfer' | 'burned' | 'reserve' | 'nft' | 'metadata';
   detectedAt: number;
-  from?: string; // the reserve or the NFT capability before, for those two
+  from?: string; // before: the reserve, the NFT capability, or the publication hash
   to?: string;
   publishedAt?: number; // when the new publication was mined, for metadata
 }
@@ -62,7 +62,11 @@ export function updatesBetween(
   const updates: IdentityUpdate[] = [];
   if (after.publication && before.publication !== after.publication) {
     const publishedAt = identity.publication?.timestamp;
-    updates.push({ kind: 'metadata', detectedAt: now, ...(publishedAt !== undefined ? { publishedAt } : {}) });
+    updates.push({
+      kind: 'metadata', detectedAt: now, to: after.publication,
+      ...(before.publication ? { from: before.publication } : {}),
+      ...(publishedAt !== undefined ? { publishedAt } : {}),
+    });
   }
   if (before.reserve !== after.reserve) {
     updates.push({ kind: 'reserve', detectedAt: now, from: before.reserve, to: after.reserve });
@@ -71,8 +75,12 @@ export function updatesBetween(
     // no NFT at all is '', apart from an immutable one, whose capability is 'none'
     updates.push({ kind: 'nft', detectedAt: now, from: before.nft ?? '', to: after.nft ?? '' });
   }
-  if (before.lock !== after.lock) {
-    updates.push({ kind: identity.status === 'burned' ? 'burned' : 'transfer', detectedAt: now });
+  // A move that also published or changed the reserve or its NFT is its holder's own operation,
+  // which an HD wallet sends to a fresh address of its own; a move alone is what a transfer is
+  if (identity.status === 'burned' && before.lock !== after.lock) {
+    updates.push({ kind: 'burned', detectedAt: now });
+  } else if (before.lock !== after.lock && !updates.length) {
+    updates.push({ kind: 'transfer', detectedAt: now });
   }
   return updates;
 }
