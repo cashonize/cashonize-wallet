@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import BackRow from 'src/components/general/BackRow.vue'
-  import { computed, onActivated, ref, watch } from 'vue'
+  import { computed, onActivated, provide, ref, watch } from 'vue'
   import type { Utxo } from '@cashonize/bch-wallet-lib'
   import { useStore } from 'src/stores/store'
   import { useIdentitiesStore } from 'src/stores/identitiesStore'
@@ -10,7 +10,7 @@
   import TokenIcon from 'src/components/general/TokenIcon.vue'
   import genesisInputPicker from './genesisInputPicker.vue'
   import identityCard from './identityCard.vue'
-  import { runIdentityAction, type CardAction, type OpenAction, type Outcome } from './identityActions'
+  import { identityActionStateKey, runIdentityAction, type CardAction, type OpenAction, type Outcome } from './identityActions'
   import { preparedUtxoValue, stepLabel } from 'src/utils/tools/tokenCreation'
   import { formatBch, truncateHash } from 'src/utils/utils'
   import { displayAndLogError } from 'src/utils/errorHandling'
@@ -46,6 +46,7 @@
   // the page's own actions included; the cards read and write both
   const openAction = ref<OpenAction | undefined>(undefined);
   const runningAction = ref<string | undefined>(undefined);
+  provide(identityActionStateKey, { openAction, runningAction });
   const busy = computed(() => runningAction.value !== undefined);
   async function runAction(action: 'add' | 'addUtxo' | 'remove', operate: () => Promise<Outcome | void>) {
     await runIdentityAction(runningAction, action, operate);
@@ -609,8 +610,6 @@
         :found-automatically="showsFoundPill(group.key, identity.category)"
         :checking-publication="reloading || identitiesStore.publicationChecksRunning"
         :updates="identitiesStore.unseenUpdates[identity.category]"
-        v-model:open-action="openAction"
-        v-model:running-action="runningAction"
         @toggle="toggleCard(identity.category)"
       />
       <div v-if="group.key === 'watched' && pendingWatch" class="pending-watch">

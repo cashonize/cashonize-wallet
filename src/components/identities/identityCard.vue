@@ -2,8 +2,8 @@
   // One identity: what it is, where it lives, what it published, and the operations on it, all of
   // them the same spend of the authhead. Closed, it shows its states; open, the details and the
   // actions. Which form is open and what is running are the page's, handed to every card.
-  import { computed, ref, watch } from 'vue'
-  import { runIdentityAction, type CardAction, type OpenAction, type Outcome } from './identityActions'
+  import { computed, inject, ref, watch } from 'vue'
+  import { identityActionStateKey, runIdentityAction, type CardAction, type Outcome } from './identityActions'
   import identityHistory from './identityHistory.vue'
   import { useStore } from 'src/stores/store'
   import { useIdentitiesStore } from 'src/stores/identitiesStore'
@@ -67,8 +67,9 @@
     updates?: IdentityUpdate[] | undefined, // what changed since last seen, while the update notices are on
   }>()
   const emit = defineEmits<{ toggle: [] }>()
-  const openAction = defineModel<OpenAction | undefined>('openAction', { required: true })
-  const runningAction = defineModel<string | undefined>('runningAction', { required: true })
+  const actionState = inject(identityActionStateKey)
+  if (!actionState) throw new Error('identityCard is used outside the identities page')
+  const { openAction, runningAction } = actionState
 
   const store = useStore()
   const identitiesStore = useIdentitiesStore()
