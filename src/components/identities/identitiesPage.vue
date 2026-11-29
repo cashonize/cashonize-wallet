@@ -612,7 +612,7 @@
       <div v-if="!identitiesStore.identities" class="description">{{ mode === 'owned' ? t('identities.resolvingOwned') : t('identities.resolvingWatched') }} <q-spinner-dots size="1.2em" /></div>
       <div v-else-if="tabEmpty" class="description">
         <template v-if="mode === 'owned'">{{ t('identities.emptyOwned') }}</template>
-        <template v-else-if="settingsStore.followTokenIdentities">{{ t('identities.emptyWatchedFollowing') }}</template>
+        <!-- the same whether following is on or not: what the switch below does is said below it -->
         <template v-else>{{ t('identities.emptyWatched') }}</template>
       </div>
 
@@ -687,6 +687,9 @@
         <!-- a lookup that found none last time runs again on the visit, with no group to show it -->
         <div v-if="settingsStore.followTokenIdentities && lookingUpFollowed" class="description">
           {{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span>
+        </div>
+        <div v-else-if="settingsStore.followTokenIdentities && identitiesStore.followedTokenIdentities?.length === 0" class="description">
+          {{ store.tokenList?.length ? t('identities.follow.none') : t('identities.follow.noTokens') }}
         </div>
       </div>
     </div>

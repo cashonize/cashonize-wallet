@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Looking up the identities you control",
     "resolvingWatched": "Looking up the identities you follow",
     "emptyOwned": "This wallet controls no identities yet. The ones it made are found by themselves.",
-    "emptyWatched": "Every token has an identity, which sets its name, icon and supply. Follow the identities of the tokens in this wallet to see who controls them and every change they make.",
-    "emptyWatchedFollowing": "None of the tokens in this wallet has an identity to follow yet. To follow any other one, use Follow an identity below.",
+    "emptyWatched": "Every token has an identity, which sets its name, icon and supply. Following them shows who controls them and every change they make.",
     "detected": {
       "foundAutomatically": "found automatically",
       "foundAutomaticallyHelp": "This wallet's keys created this identity or published its metadata, so it was found in this wallet's own history and its UTXO is now held back from coin selection. Remove it from the list if you would rather it were not.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} followed identity of a token in this wallet | {count} followed identities of tokens in this wallet",
       "resolving": "Looking up the identities of the tokens in this wallet",
+      "none": "None of the tokens in this wallet has an identity to follow yet.",
+      "noTokens": "This wallet holds no tokens yet, so there are no token identities to follow.",
       "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Search identities...",
       "noMatch": "No identities match your search"

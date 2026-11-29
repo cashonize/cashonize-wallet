@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Procurando as identidades que controla",
     "resolvingWatched": "Procurando as identidades que segue",
     "emptyOwned": "Esta carteira ainda não controla nenhuma identidade. As que criou encontram-se sozinhas.",
-    "emptyWatched": "Cada token tem uma identidade, que define o seu nome, ícone e fornecimento. Siga as identidades dos tokens desta carteira para ver quem os controla e cada alteração feita.",
-    "emptyWatchedFollowing": "Nenhum token desta carteira tem ainda uma identidade para seguir. Para seguir qualquer outra, use Seguir uma identidade abaixo.",
+    "emptyWatched": "Cada token tem uma identidade, que define o seu nome, ícone e fornecimento. Segui-las mostra quem os controla e cada alteração feita.",
     "detected": {
       "foundAutomatically": "encontrada automaticamente",
       "foundAutomaticallyHelp": "As chaves desta carteira criaram esta identidade ou publicaram os seus metadados, portanto ela foi encontrada no próprio histórico da carteira e o seu UTXO agora fica de fora da seleção de moedas. Tire-a da lista se preferir que não seja assim.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} identidade seguida de um token desta carteira | {count} identidades seguidas de tokens desta carteira",
       "resolving": "A consultar as identidades dos tokens desta carteira",
+      "none": "Nenhum token desta carteira tem ainda uma identidade para seguir.",
+      "noTokens": "Esta carteira ainda não tem tokens, por isso não há identidades de tokens para seguir.",
       "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Pesquisar identidades...",
       "noMatch": "Nenhuma identidade corresponde à pesquisa"

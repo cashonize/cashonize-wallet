@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Mencari identitas yang Anda kendalikan",
     "resolvingWatched": "Mencari identitas yang Anda ikuti",
     "emptyOwned": "Dompet ini belum mengendalikan identitas apa pun. Identitas yang dibuatnya ditemukan dengan sendirinya.",
-    "emptyWatched": "Setiap token memiliki identitas, yang menentukan nama, ikon, dan pasokannya. Ikuti identitas token di dompet ini untuk melihat siapa yang mengendalikannya dan setiap perubahan yang dibuat.",
-    "emptyWatchedFollowing": "Belum ada token di dompet ini yang memiliki identitas untuk diikuti. Untuk mengikuti identitas lain, gunakan Ikuti identitas di bawah.",
+    "emptyWatched": "Setiap token memiliki identitas, yang menentukan nama, ikon, dan pasokannya. Mengikutinya menunjukkan siapa yang mengendalikannya dan setiap perubahan yang dibuat.",
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
       "foundAutomaticallyHelp": "Kunci dompet ini membuat identitas ini atau memublikasikan metadatanya, sehingga identitas ini ditemukan di riwayat dompet ini sendiri dan UTXO-nya kini ditahan dari pemilihan koin. Hapus dari daftar jika Anda tidak menginginkannya.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} identitas yang diikuti dari token di dompet ini | {count} identitas yang diikuti dari token di dompet ini",
       "resolving": "Mencari identitas token di dompet ini",
+      "none": "Belum ada token di dompet ini yang memiliki identitas untuk diikuti.",
+      "noTokens": "Dompet ini belum menyimpan token, jadi belum ada identitas token untuk diikuti.",
       "progress": "{done}/{total} token",
       "searchPlaceholder": "Cari identitas...",
       "noMatch": "Tidak ada identitas yang cocok dengan pencarian"

@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Suche die Identitäten, die du kontrollierst",
     "resolvingWatched": "Suche die Identitäten, denen du folgst",
     "emptyOwned": "Dieses Wallet kontrolliert noch keine Identitäten. Die, die es erstellt hat, werden von selbst gefunden.",
-    "emptyWatched": "Jeder Token hat eine Identität, die seinen Namen, sein Symbol und seinen Vorrat festlegt. Verfolge die Identitäten der Token in diesem Wallet, um zu sehen, wer sie kontrolliert und jede Änderung, die vorgenommen wird.",
-    "emptyWatchedFollowing": "Noch keiner der Token in diesem Wallet hat eine Identität, der du folgen kannst. Um einer anderen zu folgen, nutze unten Einer Identität folgen.",
+    "emptyWatched": "Jeder Token hat eine Identität, die seinen Namen, sein Symbol und seinen Vorrat festlegt. Wenn du ihnen folgst, siehst du, wer sie kontrolliert, und jede Änderung, die vorgenommen wird.",
     "detected": {
       "foundAutomatically": "automatisch gefunden",
       "foundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identität erstellt oder ihre Metadaten veröffentlicht, sie wurde also in der eigenen Historie gefunden und ihr UTXO ist jetzt von der Münzauswahl ausgenommen. Nimm sie von der Liste, wenn dir das lieber ist.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} verfolgte Identität eines Tokens in diesem Wallet | {count} verfolgte Identitäten von Tokens in diesem Wallet",
       "resolving": "Die Identitäten der Tokens in diesem Wallet werden nachgeschlagen",
+      "none": "Noch keiner der Token in diesem Wallet hat eine Identität, der du folgen kannst.",
+      "noTokens": "Dieses Wallet hält noch keine Token, also gibt es keine Token-Identitäten zu verfolgen.",
       "progress": "{done}/{total} Token",
       "searchPlaceholder": "Identitäten suchen...",
       "noMatch": "Keine Identitäten passen zur Suche"

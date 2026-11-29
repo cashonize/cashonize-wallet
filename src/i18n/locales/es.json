@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Buscando las identidades que controlas",
     "resolvingWatched": "Buscando las identidades que sigues",
     "emptyOwned": "Esta billetera aún no controla ninguna identidad. Las que creó se encuentran solas.",
-    "emptyWatched": "Cada token tiene una identidad, que fija su nombre, su icono y su suministro. Sigue las identidades de los tokens de esta billetera para ver quién los controla y cada cambio que hace.",
-    "emptyWatchedFollowing": "Ningún token de esta billetera tiene aún una identidad que seguir. Para seguir cualquier otra, usa Seguir una identidad abajo.",
+    "emptyWatched": "Cada token tiene una identidad, que fija su nombre, su icono y su suministro. Seguirlas muestra quién los controla y cada cambio que hace.",
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
       "foundAutomaticallyHelp": "Las claves de esta billetera crearon esta identidad o publicaron sus metadatos, así que se encontró en el propio historial de la billetera y su UTXO ahora queda fuera de la selección de monedas. Quítala de la lista si prefieres que no sea así.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} identidad seguida de un token de esta billetera | {count} identidades seguidas de tokens de esta billetera",
       "resolving": "Consultando las identidades de los tokens de esta billetera",
+      "none": "Ningún token de esta billetera tiene aún una identidad que seguir.",
+      "noTokens": "Esta billetera aún no tiene tokens, así que no hay identidades de tokens que seguir.",
       "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Buscar identidades...",
       "noMatch": "Ninguna identidad coincide con la búsqueda"

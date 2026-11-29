@@ -1905,8 +1905,7 @@
     "resolvingOwned": "Recherche des identités que vous contrôlez",
     "resolvingWatched": "Recherche des identités que vous suivez",
     "emptyOwned": "Ce portefeuille ne contrôle encore aucune identité. Celles qu'il a créées sont trouvées d'elles-mêmes.",
-    "emptyWatched": "Chaque jeton a une identité, qui fixe son nom, son icône et son offre. Suivez les identités des jetons de ce portefeuille pour voir qui les contrôle et chaque changement apporté.",
-    "emptyWatchedFollowing": "Aucun jeton de ce portefeuille n'a encore d'identité à suivre. Pour en suivre une autre, utilisez Suivre une identité ci-dessous.",
+    "emptyWatched": "Chaque jeton a une identité, qui fixe son nom, son icône et son offre. Les suivre montre qui les contrôle et chaque changement apporté.",
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
       "foundAutomaticallyHelp": "Les clés de ce portefeuille ont créé cette identité ou publié ses métadonnées, elle a donc été trouvée dans son propre historique et son UTXO est maintenant écarté de la sélection des pièces. Retirez-la de la liste si vous préférez qu'il n'en soit pas ainsi.",
@@ -1920,6 +1919,8 @@
     "follow": {
       "header": "{count} identité suivie d'un token de ce portefeuille | {count} identités suivies de tokens de ce portefeuille",
       "resolving": "Recherche des identités des tokens de ce portefeuille",
+      "none": "Aucun jeton de ce portefeuille n'a encore d'identité à suivre.",
+      "noTokens": "Ce portefeuille ne détient encore aucun jeton, il n'y a donc pas d'identités de jetons à suivre.",
       "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Rechercher des identités...",
       "noMatch": "Aucune identité ne correspond à la recherche"
