@@ -1897,7 +1897,8 @@
       "chainToggle": "Comment la chaîne fonctionne"
     },
     "authbaseLabel": "Authbase / identifiant du token :",
-    "resolving": "Recherche de vos identités détenues et surveillées",
+    "resolvingOwned": "Recherche de vos identités détenues",
+    "resolvingWatched": "Recherche de vos identités surveillées",
     "emptyOwned": "Aucune identité gérée par ce portefeuille pour l'instant. Une identité créée par ce portefeuille est trouvée d'elle-même ; une que vous détenez s'ajoute par son authbase sous {link}.",
     "emptyWatched": "Aucune identité surveillée pour l'instant. Une identité que vous voulez suivre s'ajoute par son authbase sous {link}.",
     "emptyLink": "Ajouter existante",

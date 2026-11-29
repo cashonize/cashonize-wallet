@@ -1897,7 +1897,8 @@
       "chainToggle": "Cara kerja rantai"
     },
     "authbaseLabel": "Authbase / id token:",
-    "resolving": "Mencari identitas yang Anda miliki dan pantau",
+    "resolvingOwned": "Mencari identitas yang Anda miliki",
+    "resolvingWatched": "Mencari identitas yang Anda pantau",
     "emptyOwned": "Belum ada identitas yang dikelola dompet ini. Identitas yang dibuat dompet ini ditemukan dengan sendirinya; identitas yang Anda pegang ditambahkan melalui authbase-nya di {link}.",
     "emptyWatched": "Belum ada identitas yang dipantau. Identitas yang ingin Anda ikuti ditambahkan melalui authbase-nya di {link}.",
     "emptyLink": "Tambah yang ada",

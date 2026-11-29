@@ -1897,7 +1897,8 @@
       "chainToggle": "Wie die Kette funktioniert"
     },
     "authbaseLabel": "Authbase / Token-Id:",
-    "resolving": "Suche deine besessenen und beobachteten Identitäten",
+    "resolvingOwned": "Suche deine besessenen Identitäten",
+    "resolvingWatched": "Suche deine beobachteten Identitäten",
     "emptyOwned": "Noch keine Identitäten, die dieses Wallet verwaltet. Eine, die dieses Wallet gemacht hat, wird von selbst gefunden; eine, die du hältst, fügst du unter {link} über ihre Authbase hinzu.",
     "emptyWatched": "Noch keine beobachteten Identitäten. Eine, die du verfolgen willst, fügst du unter {link} über ihre Authbase hinzu.",
     "emptyLink": "Bestehende hinzufügen",

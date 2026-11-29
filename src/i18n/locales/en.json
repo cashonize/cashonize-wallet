@@ -1897,7 +1897,8 @@
       "chainToggle": "How the chain works"
     },
     "authbaseLabel": "Authbase / token id:",
-    "resolving": "Looking up your owned and watched identities",
+    "resolvingOwned": "Looking up your owned identities",
+    "resolvingWatched": "Looking up your watched identities",
     "emptyOwned": "No identities managed by this wallet yet. One this wallet made is found on its own; one you hold is added by its authbase under {link}.",
     "emptyWatched": "No watched identities yet. One you want to follow is added by its authbase under {link}.",
     "emptyLink": "Add existing",

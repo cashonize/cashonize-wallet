@@ -552,7 +552,7 @@
           </div>
         </div>
       </template>
-      <div v-if="!identitiesStore.identities" class="description">{{ t('identities.resolving') }} <q-spinner-dots size="1.2em" /></div>
+      <div v-if="!identitiesStore.identities" class="description">{{ mode === 'owned' ? t('identities.resolvingOwned') : t('identities.resolvingWatched') }} <q-spinner-dots size="1.2em" /></div>
       <div v-else-if="tabEmpty" class="description">
         <i18n-t :keypath="mode === 'owned' ? 'identities.emptyOwned' : 'identities.emptyWatched'" tag="span">
           <template #link>
