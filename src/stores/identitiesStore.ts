@@ -26,7 +26,10 @@ import {
   removeFromIdentityList,
   saveIdentityList,
   clearIdentityList,
+  loadIdentityMap,
+  updateIdentityMap,
 } from "src/utils/tools/identityLists"
+import { baselineOf, updatesBetween, updateTypeOf, type IdentityBaseline, type IdentityUpdate } from "src/utils/tools/identityUpdates"
 import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, type PublicationUriStatus } from "src/utils/tools/registryFile"
 import { contractStateIdentities, detectIdentities, type DetectedIdentity } from "src/utils/tools/identityDetection"
 import { checkReservedInputs, frozenAddressInputs, type SignedInput, type SignedOutput, type SignedSourceOutput } from "src/utils/dapp/reservedInputs"
@@ -65,6 +68,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // the history can tell a metadata update from the wallet's other identity operations
   const identityPublicationTxids = ref([] as string[]);
   const identities = ref(undefined as (IdentityState[] | undefined));
+  // what changed per identity held elsewhere since last seen, until marked seen
+  const identityUpdates = ref({} as Record<string, IdentityUpdate[]>);
   // The identity of every token this wallet holds, followed passively: not listed, not reserved,
   // never news. What it is for is noticing an authhead arriving here, which promotes the identity
   // to the list.
@@ -111,6 +116,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     dismissedIdentities.value = loadIdentityList('dismissed', network, walletName);
     unseenIdentities.value = loadIdentityList('unseen', network, walletName);
     watchedIdentities.value = loadIdentityList('watched', network, walletName);
+    identityUpdates.value = loadIdentityMap<IdentityUpdate[]>('updates', network, walletName);
     identities.value = undefined;
     followedTokenIdentities.value = undefined;
     followProgress.value = undefined;
@@ -353,6 +359,72 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return [...resolved.filter(identity => !replaced.includes(identity.category)), ...corrected];
   }
 
+  // The followed list has its own switch, so its own start
+  function noticesSince(followed: boolean) {
+    if (!followed) return settingsStore.identityNotificationsSince;
+    return Math.max(settingsStore.identityNotificationsSince, settingsStore.identityNotificationsFollowedSince);
+  }
+
+  // A first sighting, or one recorded before the notices were last turned on, is only recorded.
+  // The caller has checked the wallet did not switch.
+  function trackIdentityUpdates(resolvedStates: IdentityState[], followed: boolean) {
+    if (!settingsStore.identityNotificationTypes.length) return;
+    if (followed && !settingsStore.identityNotificationsFollowed) return;
+    const since = noticesSince(followed);
+    const now = Date.now();
+    const stored = loadIdentityMap<IdentityBaseline>('baselines', ...walletKey());
+    const baselines: Record<string, IdentityBaseline> = {};
+    const found: Record<string, IdentityUpdate[]> = {};
+    for (const identity of resolvedStates) {
+      // removed while the pass ran
+      if (!followed && !identityCategories.value.includes(identity.category)) continue;
+      const current = baselineOf(identity, now);
+      if (!current) continue;
+      baselines[identity.category] = current;
+      const before = stored[identity.category];
+      if (!before || before.seenAt < since) continue;
+      const updates = updatesBetween(before, current, identity, now)
+        .filter(update => settingsStore.identityNotificationTypes.includes(updateTypeOf(update)));
+      if (updates.length) found[identity.category] = [...(identityUpdates.value[identity.category] ?? []), ...updates];
+    }
+    if (Object.keys(baselines).length) updateIdentityMap('baselines', ...walletKey(), baselines);
+    if (Object.keys(found).length) identityUpdates.value = updateIdentityMap('updates', ...walletKey(), found);
+  }
+
+  // Only what the current settings ask for: the kinds chosen, found since the notices were turned on
+  const unseenUpdates = computed(() => {
+    if (!settingsStore.identityNotificationTypes.length) return {};
+    const shown = (identities.value ?? []).filter(isWatched).map(identity => ({ identity, followed: false }));
+    if (settingsStore.identityNotificationsFollowed) {
+      shown.push(...(followedTokenIdentities.value ?? []).map(identity => ({ identity, followed: true })));
+    }
+    const unseen: Record<string, IdentityUpdate[]> = {};
+    for (const { identity, followed } of shown) {
+      const since = noticesSince(followed);
+      const updates = (identityUpdates.value[identity.category] ?? []).filter(update =>
+        update.detectedAt >= since && settingsStore.identityNotificationTypes.includes(updateTypeOf(update)));
+      if (updates.length) unseen[identity.category] = updates;
+    }
+    return unseen;
+  });
+  const unseenUpdateCount = computed(() => Object.values(unseenUpdates.value).reduce((total, updates) => total + updates.length, 0));
+
+  // Held elsewhere, or burned; one that did not resolve this time stays where the last complete
+  // resolve put it, so an outage does not move the watched ones among the owned
+  function isWatched(identity: IdentityState) {
+    if (identity.status === 'unresolved') return watchedIdentities.value.includes(identity.category);
+    return identity.status === 'notHeld' || identity.status === 'burned';
+  }
+
+  function markUpdatesSeen(category: string) {
+    identityUpdates.value = updateIdentityMap<IdentityUpdate[]>('updates', ...walletKey(), { [category]: undefined });
+  }
+
+  function recordIdentityStates() {
+    trackIdentityUpdates(identities.value ?? [], false);
+    trackIdentityUpdates(followedTokenIdentities.value ?? [], true);
+  }
+
   // Re-resolved rather than restored: an authhead moves to a new outpoint whenever the metadata is
   // updated elsewhere. One owner for both the list and the 'auth' reservations rewritten from it.
   // Returns the identities that were watched at the last complete resolve and are now held here,
@@ -377,6 +449,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     if (mainStore.walletSwitchedSince(started)) return newlyHeldIdentities;
     resolved = await relistAuthKeysAsIdentities(resolved);
     if (mainStore.walletSwitchedSince(started)) return newlyHeldIdentities;
+    trackIdentityUpdates(resolved, false);
     if (!resolved.some(identity => identity.status === 'unresolved')) {
       for (const identity of resolved) {
         if (heldStatuses.includes(identity.status) && watchedIdentities.value.includes(identity.category)) newlyHeldIdentities.push(identity.category);
@@ -564,6 +637,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
       const answeredAt = Date.now();
       for (const category of answeredCategories) followedAnsweredAt.set(category, answeredAt);
+      if (scope !== 'keys') trackIdentityUpdates(resolved.filter(identity => next.includes(identity)), true);
       const foundTokenIdentities = Object.keys(foundTokenIdentitiesMap);
       if (!foundTokenIdentities.length) return;
       unseenIdentities.value = addToIdentityList('unseen', ...walletKey(), foundTokenIdentities);
@@ -781,6 +855,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
     const removed = identities.value?.find(identity => identity.category === category);
     identityCategories.value = removeFromIdentityList('categories', ...walletKey(), category);
     identities.value = identities.value?.filter(identity => identity.category !== category);
+    identityUpdates.value = updateIdentityMap<IdentityUpdate[]>('updates', ...walletKey(), { [category]: undefined });
+    updateIdentityMap<IdentityBaseline>('baselines', ...walletKey(), { [category]: undefined });
     // the coin the authority rode on is released with the identity: the output, or an AuthKey that no
     // other listed identity is still opened by
     const identityOrAuthKeyUtxo = removed?.authUtxo ?? removed?.authKeyUtxo;
@@ -793,6 +869,11 @@ export const useIdentitiesStore = defineStore('identities', () => {
 
   return {
     identityCategories,
+    unseenUpdates,
+    unseenUpdateCount,
+    isWatched,
+    markUpdatesSeen,
+    recordIdentityStates,
     unseenIdentities,
     announcement,
     takeAnnouncement,

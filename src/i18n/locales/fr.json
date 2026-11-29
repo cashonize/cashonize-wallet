@@ -1643,6 +1643,7 @@
       "identities": "Identités",
       "identitiesDescription": "Les identités de métadonnées que ce portefeuille détient ou suit",
       "newCount": "({count} nouvelle) | ({count} nouvelles)",
+      "updatesCount": "({count} mise à jour) | ({count} mises à jour)",
       "tokenCreation": "Identités & création de tokens"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identités",
     "description": "Les identités que ce portefeuille détient ou surveille.",
     "modes": {
-      "identities": "Identités",
+      "owned": "Identités détenues",
+      "watched": "Identités surveillées",
       "existing": "Ajouter existante",
       "create": "Ajouter nouvelle"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / identifiant du token :",
     "resolving": "Recherche de vos identités détenues et surveillées",
-    "empty": "Aucune identité listée pour l'instant. Une identité créée par ce portefeuille est trouvée d'elle-même ; une que vous détenez ou voulez suivre s'ajoute par son authbase sous {link}.",
+    "emptyOwned": "Aucune identité gérée par ce portefeuille pour l'instant. Une identité créée par ce portefeuille est trouvée d'elle-même ; une que vous détenez s'ajoute par son authbase sous {link}.",
+    "emptyWatched": "Aucune identité surveillée pour l'instant. Une identité que vous voulez suivre s'ajoute par son authbase sous {link}.",
     "emptyLink": "Ajouter existante",
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
@@ -1946,6 +1949,8 @@
         "hint": "Sortez des jetons de la réserve vers la circulation. La réserve contient {amount}.",
         "amountPlaceholder": "Montant à émettre",
         "destinationPlaceholder": "Adresse de jetons destinataire",
+        "ownAddress": "Utiliser l'adresse de jetons de ce portefeuille",
+        "selectAddressHint": "Choisissez l'adresse de ce portefeuille vers laquelle émettre",
         "button": "Émettre",
         "issuingButton": "Émission...",
         "confirmTitle": "Émettre depuis la réserve ?",
@@ -2201,7 +2206,36 @@
       "authKey": "une AuthKey"
     },
     "locationLabel": "À l'adresse :",
-    "locationScriptLabel": "Verrouillé par script :"
+    "locationScriptLabel": "Verrouillé par script :",
+    "notices": {
+      "on": "Avis de mises à jour activés",
+      "off": "Avis de mises à jour désactivés",
+      "options": "Options des avis de mises à jour",
+      "hint": "À l'ouverture du portefeuille et à chaque visite de cette page, chaque identité détenue ailleurs est comparée à son état lors de votre dernier passage. Ce qui a changé est signalé sur sa carte jusqu'à ce que vous le marquiez comme vu. Rien de plus n'est envoyé : ce sont les requêtes que la page fait déjà.",
+      "types": {
+        "transfer": "Transferts",
+        "reserve": "Réserve",
+        "metadata": "Mises à jour des métadonnées"
+      },
+      "followed": "Inclure la liste des identités de jetons suivies ({count})"
+    },
+    "updates": {
+      "badge": "{count} mise à jour | {count} mises à jour",
+      "title": "Changé depuis votre dernier passage :",
+      "transfer": "Déplacée vers une autre adresse",
+      "burned": "Brûlée : l'identité a pris fin",
+      "reserve": "Réserve {from} → {to}",
+      "nft": "NFT sur l'identité : {from} → {to}",
+      "nftKind": {
+        "absent": "aucun",
+        "none": "un NFT immuable",
+        "mutable": "un NFT modifiable",
+        "minting": "un NFT de frappe"
+      },
+      "metadata": "Nouvelles métadonnées publiées le {date}",
+      "metadataUnconfirmed": "Nouvelles métadonnées publiées, pas encore confirmées",
+      "markSeen": "Marquer comme vu"
+    }
   },
   "dappActivity": {
     "title": "Activité dApp",

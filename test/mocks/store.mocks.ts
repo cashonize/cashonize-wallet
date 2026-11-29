@@ -11,6 +11,7 @@ import type * as ErrorHandling from 'src/utils/errorHandling'
 import type * as Utils from 'src/utils/utils'
 import type * as CacheUtils from 'src/utils/cacheUtils'
 import { vi } from 'vitest'
+import { reactive } from 'vue'
 
 // Mock wallet instances
 export const mockMainnetWallet = {
@@ -167,24 +168,31 @@ vi.mock('src/utils/wallet/dbUtils', () => ({
 export const mockClearWalletSettings = vi.fn()
 export const mockClearAutoApproveState = vi.fn()
 
+// one reactive object for every caller, like the store, so a test can change a setting the
+// stores read; the update notice settings are the ones tests change, and reset
+export const mockSettings = reactive({
+  currency: 'usd',
+  bchUnit: 'bch',
+  explorer: { mainnet: 'https://blockchair.com', chipnet: 'https://chipnet.chaingraph.cash', testnet4: 'https://tbch4.loping.net/tx' },
+  electrumServer: { mainnet: 'electrum.imaginary.cash', chipnet: 'chipnet.bch.ninja', testnet4: 'testnet4.imaginary.cash' },
+  electrumMode: { mainnet: 'single', chipnet: 'single', testnet4: 'single' },
+  tokenMetadataIndexer: { mainnet: 'https://bcmr.paytaca.com/api', chipnet: 'https://bcmr-chipnet.paytaca.com/api', testnet4: '' },
+  chaingraph: { mainnet: 'https://chaingraph.example.com/v1/graphql', chipnet: '', testnet4: '' },
+  ipfsGateway: 'https://ipfs.io/ipfs/',
+  followTokenIdentities: true,
+  featuredTokens: [],
+  getWalletType: vi.fn().mockReturnValue('single'),
+  getWalletMetadata: vi.fn().mockReturnValue({ walletType: 'single' }),
+  setWalletType: vi.fn(),
+  clearWalletSettings: mockClearWalletSettings,
+  clearAutoApproveState: mockClearAutoApproveState,
+  identityNotificationTypes: [] as string[],
+  identityNotificationsFollowed: false,
+  identityNotificationsSince: 0,
+  identityNotificationsFollowedSince: 0,
+})
 vi.mock('src/stores/settingsStore', () => ({
-  useSettingsStore: vi.fn(() => ({
-    currency: 'usd',
-    bchUnit: 'bch',
-    explorer: { mainnet: 'https://blockchair.com', chipnet: 'https://chipnet.chaingraph.cash', testnet4: 'https://tbch4.loping.net/tx' },
-    electrumServer: { mainnet: 'electrum.imaginary.cash', chipnet: 'chipnet.bch.ninja', testnet4: 'testnet4.imaginary.cash' },
-    electrumMode: { mainnet: 'single', chipnet: 'single', testnet4: 'single' },
-    tokenMetadataIndexer: { mainnet: 'https://bcmr.paytaca.com/api', chipnet: 'https://bcmr-chipnet.paytaca.com/api', testnet4: '' },
-    chaingraph: { mainnet: 'https://chaingraph.example.com/v1/graphql', chipnet: '', testnet4: '' },
-    ipfsGateway: 'https://ipfs.io/ipfs/',
-    followTokenIdentities: true,
-    featuredTokens: [],
-    getWalletType: vi.fn().mockReturnValue('single'),
-    getWalletMetadata: vi.fn().mockReturnValue({ walletType: 'single' }),
-    setWalletType: vi.fn(),
-    clearWalletSettings: mockClearWalletSettings,
-    clearAutoApproveState: mockClearAutoApproveState,
-  })),
+  useSettingsStore: vi.fn(() => mockSettings),
 }))
 
 // Mock walletconnectStore

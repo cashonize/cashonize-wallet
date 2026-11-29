@@ -1643,6 +1643,7 @@
       "identities": "Identidades",
       "identitiesDescription": "Las identidades de metadatos que esta billetera tiene o sigue",
       "newCount": "({count} nueva) | ({count} nuevas)",
+      "updatesCount": "({count} cambio) | ({count} cambios)",
       "tokenCreation": "Identidades y creación de tokens"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identidades",
     "description": "Las identidades que esta billetera tiene o vigila.",
     "modes": {
-      "identities": "Identidades",
+      "owned": "Identidades propias",
+      "watched": "Identidades observadas",
       "existing": "Añadir existente",
       "create": "Añadir nueva"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / id del token:",
     "resolving": "Buscando tus identidades poseídas y observadas",
-    "empty": "Todavía no hay identidades en la lista. Una que esta billetera hizo se encuentra sola; una que tienes o quieres seguir se añade por su authbase en {link}.",
+    "emptyOwned": "Todavía no hay identidades gestionadas por esta billetera. Una que esta billetera hizo se encuentra sola; una que tienes se añade por su authbase en {link}.",
+    "emptyWatched": "Todavía no hay identidades observadas. Una que quieres seguir se añade por su authbase en {link}.",
     "emptyLink": "Añadir existente",
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
@@ -1946,6 +1949,8 @@
         "hint": "Saca tokens de la reserva hacia la circulación. La reserva tiene {amount}.",
         "amountPlaceholder": "Cantidad a emitir",
         "destinationPlaceholder": "Dirección de token de destino",
+        "ownAddress": "Usar la dirección de tokens de esta billetera",
+        "selectAddressHint": "Elige a qué dirección de esta billetera emitir",
         "button": "Emitir",
         "issuingButton": "Emitiendo...",
         "confirmTitle": "¿Emitir de la reserva?",
@@ -2201,7 +2206,36 @@
       "authKey": "una AuthKey"
     },
     "locationLabel": "En la dirección:",
-    "locationScriptLabel": "Bloqueado por script:"
+    "locationScriptLabel": "Bloqueado por script:",
+    "notices": {
+      "on": "Avisos de cambios activados",
+      "off": "Avisos de cambios desactivados",
+      "options": "Opciones de avisos de cambios",
+      "hint": "Al abrir la billetera y cada vez que visitas esta página, cada identidad que se tiene en otro lugar se compara con cómo estaba la última vez que miraste. Lo que cambió se marca en su tarjeta hasta que lo marques como visto. No se envía nada más: son las consultas que la página ya hace.",
+      "types": {
+        "transfer": "Transferencias",
+        "reserve": "Suministro reservado",
+        "metadata": "Cambios de metadatos"
+      },
+      "followed": "Incluir la lista de identidades de tokens seguidas ({count})"
+    },
+    "updates": {
+      "badge": "{count} cambio | {count} cambios",
+      "title": "Cambió desde la última vez que miraste:",
+      "transfer": "Movida a otra dirección",
+      "burned": "Quemada: la identidad ha terminado",
+      "reserve": "Suministro reservado {from} → {to}",
+      "nft": "NFT en la identidad: {from} → {to}",
+      "nftKind": {
+        "absent": "ninguno",
+        "none": "un NFT inmutable",
+        "mutable": "un NFT mutable",
+        "minting": "un NFT de acuñación"
+      },
+      "metadata": "Nuevos metadatos publicados el {date}",
+      "metadataUnconfirmed": "Nuevos metadatos publicados, aún sin confirmar",
+      "markSeen": "Marcar como visto"
+    }
   },
   "dappActivity": {
     "title": "Actividad de dApps",

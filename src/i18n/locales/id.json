@@ -1643,6 +1643,7 @@
       "identities": "Identitas",
       "identitiesDescription": "Identitas metadata yang dipegang atau diikuti dompet ini",
       "newCount": "({count} baru) | ({count} baru)",
+      "updatesCount": "({count} pembaruan) | ({count} pembaruan)",
       "tokenCreation": "Identitas & pembuatan token"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identitas",
     "description": "Identitas yang dipegang atau dipantau dompet ini.",
     "modes": {
-      "identities": "Identitas",
+      "owned": "Identitas milik Anda",
+      "watched": "Identitas yang dipantau",
       "existing": "Tambah yang ada",
       "create": "Tambah baru"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / id token:",
     "resolving": "Mencari identitas yang Anda miliki dan pantau",
-    "empty": "Belum ada identitas yang terdaftar. Identitas yang dibuat dompet ini ditemukan dengan sendirinya; identitas yang Anda pegang atau ingin diikuti ditambahkan melalui authbase-nya di {link}.",
+    "emptyOwned": "Belum ada identitas yang dikelola dompet ini. Identitas yang dibuat dompet ini ditemukan dengan sendirinya; identitas yang Anda pegang ditambahkan melalui authbase-nya di {link}.",
+    "emptyWatched": "Belum ada identitas yang dipantau. Identitas yang ingin Anda ikuti ditambahkan melalui authbase-nya di {link}.",
     "emptyLink": "Tambah yang ada",
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
@@ -1946,6 +1949,8 @@
         "hint": "Pindahkan token dari cadangan ke peredaran. Cadangan berisi {amount}.",
         "amountPlaceholder": "Jumlah yang diterbitkan",
         "destinationPlaceholder": "Alamat token tujuan penerbitan",
+        "ownAddress": "Gunakan alamat token dompet ini",
+        "selectAddressHint": "Pilih alamat dompet ini yang akan menerima penerbitan",
         "button": "Terbitkan",
         "issuingButton": "Menerbitkan...",
         "confirmTitle": "Terbitkan dari cadangan?",
@@ -2201,7 +2206,36 @@
       "authKey": "AuthKey"
     },
     "locationLabel": "Di alamat:",
-    "locationScriptLabel": "Dikunci oleh script:"
+    "locationScriptLabel": "Dikunci oleh script:",
+    "notices": {
+      "on": "Pemberitahuan pembaruan aktif",
+      "off": "Pemberitahuan pembaruan nonaktif",
+      "options": "Opsi pemberitahuan pembaruan",
+      "hint": "Saat dompet dibuka dan setiap kali Anda membuka halaman ini, setiap identitas yang dipegang di tempat lain dibandingkan dengan keadaannya saat terakhir Anda melihat. Yang berubah ditandai pada kartunya sampai Anda menandainya sudah dilihat. Tidak ada yang dikirim tambahan: ini adalah pencarian yang memang sudah dilakukan halaman ini.",
+      "types": {
+        "transfer": "Transfer",
+        "reserve": "Pasokan cadangan",
+        "metadata": "Pembaruan metadata"
+      },
+      "followed": "Sertakan daftar identitas token yang diikuti ({count})"
+    },
+    "updates": {
+      "badge": "{count} pembaruan | {count} pembaruan",
+      "title": "Berubah sejak terakhir Anda melihat:",
+      "transfer": "Dipindahkan ke alamat lain",
+      "burned": "Dibakar: identitas telah berakhir",
+      "reserve": "Pasokan cadangan {from} → {to}",
+      "nft": "NFT pada identitas: {from} → {to}",
+      "nftKind": {
+        "absent": "tidak ada",
+        "none": "NFT tetap",
+        "mutable": "NFT yang dapat diubah",
+        "minting": "NFT pencetakan"
+      },
+      "metadata": "Metadata baru diterbitkan pada {date}",
+      "metadataUnconfirmed": "Metadata baru diterbitkan, belum dikonfirmasi",
+      "markSeen": "Tandai sudah dilihat"
+    }
   },
   "dappActivity": {
     "title": "Aktivitas dApp",

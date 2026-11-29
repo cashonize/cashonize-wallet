@@ -1643,6 +1643,7 @@
       "identities": "Identidades",
       "identitiesDescription": "As identidades de metadados que esta carteira tem ou segue",
       "newCount": "({count} nova) | ({count} novas)",
+      "updatesCount": "({count} alteração) | ({count} alterações)",
       "tokenCreation": "Identidades e criação de tokens"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identidades",
     "description": "As identidades que esta carteira tem ou vigia.",
     "modes": {
-      "identities": "Identidades",
+      "owned": "Identidades próprias",
+      "watched": "Identidades observadas",
       "existing": "Adicionar existente",
       "create": "Adicionar nova"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / id do token:",
     "resolving": "Procurando as suas identidades possuídas e observadas",
-    "empty": "Ainda não há identidades na lista. Uma que esta carteira fez encontra-se sozinha; uma que tem ou quer seguir adiciona-se pela sua authbase em {link}.",
+    "emptyOwned": "Ainda não há identidades geridas por esta carteira. Uma que esta carteira fez encontra-se sozinha; uma que tem adiciona-se pela sua authbase em {link}.",
+    "emptyWatched": "Ainda não há identidades observadas. Uma que quer seguir adiciona-se pela sua authbase em {link}.",
     "emptyLink": "Adicionar existente",
     "detected": {
       "foundAutomatically": "encontrada automaticamente",
@@ -1946,6 +1949,8 @@
         "hint": "Tire tokens da reserva para a circulação. A reserva tem {amount}.",
         "amountPlaceholder": "Valor a emitir",
         "destinationPlaceholder": "Endereço de token de destino",
+        "ownAddress": "Usar o endereço de tokens desta carteira",
+        "selectAddressHint": "Escolha para que endereço desta carteira emitir",
         "button": "Emitir",
         "issuingButton": "Emitindo...",
         "confirmTitle": "Emitir da reserva?",
@@ -2201,7 +2206,36 @@
       "authKey": "uma AuthKey"
     },
     "locationLabel": "No endereço:",
-    "locationScriptLabel": "Bloqueado por script:"
+    "locationScriptLabel": "Bloqueado por script:",
+    "notices": {
+      "on": "Avisos de alterações ativados",
+      "off": "Avisos de alterações desativados",
+      "options": "Opções dos avisos de alterações",
+      "hint": "Ao abrir a carteira e sempre que visita esta página, cada identidade detida noutro lado é comparada com o seu estado da última vez que olhou. O que mudou fica marcado no seu cartão até o marcar como visto. Nada mais é enviado: são as consultas que a página já faz.",
+      "types": {
+        "transfer": "Transferências",
+        "reserve": "Fornecimento reservado",
+        "metadata": "Alterações de metadados"
+      },
+      "followed": "Incluir a lista de identidades de tokens seguidas ({count})"
+    },
+    "updates": {
+      "badge": "{count} alteração | {count} alterações",
+      "title": "Mudou desde a última vez que olhou:",
+      "transfer": "Movida para outro endereço",
+      "burned": "Queimada: a identidade terminou",
+      "reserve": "Fornecimento reservado {from} → {to}",
+      "nft": "NFT na identidade: {from} → {to}",
+      "nftKind": {
+        "absent": "nenhum",
+        "none": "um NFT imutável",
+        "mutable": "um NFT mutável",
+        "minting": "um NFT de cunhagem"
+      },
+      "metadata": "Novos metadados publicados a {date}",
+      "metadataUnconfirmed": "Novos metadados publicados, ainda não confirmados",
+      "markSeen": "Marcar como visto"
+    }
   },
   "dappActivity": {
     "title": "Atividade de dApps",

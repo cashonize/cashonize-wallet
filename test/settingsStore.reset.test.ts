@@ -11,12 +11,14 @@ vi.mock('src/utils/composables', () => ({
 // Read by the store but left by a reset. The language is an option, but kept so the user can
 // still read the app afterwards. The rest are not options on the settings pages: removing
 // walletMetadata would make an HD wallet load as single-address, walletBackupStatus would bring
-// the backup reminder back, and the rest are the token list's and history's own view state,
+// the backup reminder back, and the rest are the token list's, history's and identities page's own state,
 // device facts and migrated old keys.
 const keptKeys = [
   "locale",
   "walletMetadata", "walletBackupStatus", "seedBackedUp",
   "featuredTokens", "hiddenTokens", "tokenDisplayFilter", "fiatValueHistory", "showBalanceInHistory",
+  "identityNotificationTypes", "identityNotificationsFollowed", "identityNotificationsSince",
+  "identityNotificationsFollowedSince",
   "qrScannerCameraId", "pwaInstalled", "hideBalances",
   "hideBalanceColumn", "chaingraph", "authchains", "enableAddressMarking",
 ]

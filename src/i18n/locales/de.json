@@ -1643,6 +1643,7 @@
       "identities": "Identitäten",
       "identitiesDescription": "Die Metadaten-Identitäten, die dieses Wallet hält oder verfolgt",
       "newCount": "({count} neu) | ({count} neu)",
+      "updatesCount": "({count} Update) | ({count} Updates)",
       "tokenCreation": "Identitäten & Token-Erstellung"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identitäten",
     "description": "Die Identitäten, die dieses Wallet hält oder beobachtet.",
     "modes": {
-      "identities": "Identitäten",
+      "owned": "Eigene Identitäten",
+      "watched": "Beobachtete Identitäten",
       "existing": "Bestehende hinzufügen",
       "create": "Neue hinzufügen"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / Token-Id:",
     "resolving": "Suche deine besessenen und beobachteten Identitäten",
-    "empty": "Noch keine Identitäten gelistet. Eine, die dieses Wallet gemacht hat, wird von selbst gefunden; eine, die du hältst oder verfolgen willst, fügst du unter {link} über ihre Authbase hinzu.",
+    "emptyOwned": "Noch keine Identitäten, die dieses Wallet verwaltet. Eine, die dieses Wallet gemacht hat, wird von selbst gefunden; eine, die du hältst, fügst du unter {link} über ihre Authbase hinzu.",
+    "emptyWatched": "Noch keine beobachteten Identitäten. Eine, die du verfolgen willst, fügst du unter {link} über ihre Authbase hinzu.",
     "emptyLink": "Bestehende hinzufügen",
     "detected": {
       "foundAutomatically": "automatisch gefunden",
@@ -1946,6 +1949,8 @@
         "hint": "Bringe Tokens aus der Reserve in Umlauf. Die Reserve enthält {amount}.",
         "amountPlaceholder": "Auszugebender Betrag",
         "destinationPlaceholder": "Ziel-Token-Adresse",
+        "ownAddress": "Die Token-Adresse dieses Wallets verwenden",
+        "selectAddressHint": "Wähle, an welche Adresse dieses Wallets ausgegeben wird",
         "button": "Ausgeben",
         "issuingButton": "Wird ausgegeben...",
         "confirmTitle": "Aus der Reserve ausgeben?",
@@ -2201,7 +2206,36 @@
       "authKey": "ein AuthKey"
     },
     "locationLabel": "An Adresse:",
-    "locationScriptLabel": "Durch Skript gesperrt:"
+    "locationScriptLabel": "Durch Skript gesperrt:",
+    "notices": {
+      "on": "Update-Hinweise an",
+      "off": "Update-Hinweise aus",
+      "options": "Optionen für Update-Hinweise",
+      "hint": "Beim Öffnen des Wallets und bei jedem Besuch dieser Seite wird jede woanders gehaltene Identität mit ihrem Stand beim letzten Mal verglichen. Was sich geändert hat, wird auf ihrer Karte markiert, bis du es als gesehen markierst. Dafür wird nichts zusätzlich gesendet: Es sind die Abfragen, die die Seite ohnehin macht.",
+      "types": {
+        "transfer": "Übertragungen",
+        "reserve": "Reservierter Vorrat",
+        "metadata": "Metadaten-Updates"
+      },
+      "followed": "Die Liste der verfolgten Token-Identitäten einbeziehen ({count})"
+    },
+    "updates": {
+      "badge": "{count} Update | {count} Updates",
+      "title": "Geändert seit deinem letzten Blick:",
+      "transfer": "An eine andere Adresse verschoben",
+      "burned": "Verbrannt: die Identität ist beendet",
+      "reserve": "Reservierter Vorrat {from} → {to}",
+      "nft": "NFT auf der Identität: {from} → {to}",
+      "nftKind": {
+        "absent": "keins",
+        "none": "ein unveränderliches NFT",
+        "mutable": "ein veränderliches NFT",
+        "minting": "ein Minting-NFT"
+      },
+      "metadata": "Neue Metadaten veröffentlicht am {date}",
+      "metadataUnconfirmed": "Neue Metadaten veröffentlicht, noch nicht bestätigt",
+      "markSeen": "Als gesehen markieren"
+    }
   },
   "dappActivity": {
     "title": "dApp-Aktivität",

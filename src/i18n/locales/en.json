@@ -1643,6 +1643,7 @@
       "identities": "Identities",
       "identitiesDescription": "The metadata identities this wallet holds or follows",
       "newCount": "({count} new) | ({count} new)",
+      "updatesCount": "({count} update) | ({count} updates)",
       "tokenCreation": "Identities & token creation"
     },
     "localization": {
@@ -1873,7 +1874,8 @@
     "title": "Identities",
     "description": "The identities this wallet holds or watches.",
     "modes": {
-      "identities": "Identities",
+      "owned": "Owned identities",
+      "watched": "Watched identities",
       "existing": "Add existing",
       "create": "Add new"
     },
@@ -1896,7 +1898,8 @@
     },
     "authbaseLabel": "Authbase / token id:",
     "resolving": "Looking up your owned and watched identities",
-    "empty": "No identities listed yet. One this wallet made is found on its own; one you hold or want to follow is added by its authbase under {link}.",
+    "emptyOwned": "No identities managed by this wallet yet. One this wallet made is found on its own; one you hold is added by its authbase under {link}.",
+    "emptyWatched": "No watched identities yet. One you want to follow is added by its authbase under {link}.",
     "emptyLink": "Add existing",
     "detected": {
       "foundAutomatically": "found automatically",
@@ -1946,6 +1949,8 @@
         "hint": "Move tokens out of the reserve into circulation. The reserve holds {amount}.",
         "amountPlaceholder": "Amount to issue",
         "destinationPlaceholder": "Token address to issue to",
+        "ownAddress": "Use this wallet's token address",
+        "selectAddressHint": "Choose which address of this wallet to issue to",
         "button": "Issue",
         "issuingButton": "Issuing...",
         "confirmTitle": "Issue from the reserve?",
@@ -2201,7 +2206,36 @@
       "authKey": "an AuthKey"
     },
     "locationLabel": "At address:",
-    "locationScriptLabel": "Locked by script:"
+    "locationScriptLabel": "Locked by script:",
+    "notices": {
+      "on": "Update notices on",
+      "off": "Update notices off",
+      "options": "Update notice options",
+      "hint": "When the wallet opens and when you visit this page, each identity held elsewhere is compared with how it was when you last looked. What changed is marked on its card until you mark it seen. Nothing extra is sent anywhere: these are the lookups the page makes already.",
+      "types": {
+        "transfer": "Transfers",
+        "reserve": "Reserved supply",
+        "metadata": "Metadata updates"
+      },
+      "followed": "Include the followed token identities list ({count})"
+    },
+    "updates": {
+      "badge": "{count} update | {count} updates",
+      "title": "Changed since you last looked:",
+      "transfer": "Moved to another address",
+      "burned": "Burned: the identity has ended",
+      "reserve": "Reserved supply {from} → {to}",
+      "nft": "NFT on the identity: {from} → {to}",
+      "nftKind": {
+        "absent": "none",
+        "none": "an immutable NFT",
+        "mutable": "a mutable NFT",
+        "minting": "a minting NFT"
+      },
+      "metadata": "New metadata published on {date}",
+      "metadataUnconfirmed": "New metadata published, not yet confirmed",
+      "markSeen": "Mark as seen"
+    }
   },
   "dappActivity": {
     "title": "dApp activity",

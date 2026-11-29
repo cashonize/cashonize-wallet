@@ -15,7 +15,8 @@
   import { formatBch, truncateHash } from 'src/utils/utils'
   import { displayAndLogError } from 'src/utils/errorHandling'
   import { confirmDialog } from 'src/utils/txHelpers'
-  import { CASHTOKENS_STUDIO_URL, type IdentityStatus } from 'src/utils/tools/authchainIdentity'
+  import { CASHTOKENS_STUDIO_URL } from 'src/utils/tools/authchainIdentity'
+  import { identityUpdateTypes, type IdentityUpdateType } from 'src/utils/tools/identityUpdates'
   import { BCMR_GENERATOR_URL, BCMR_SCHEMA_URL, BCMR_EXAMPLES_URL, BCMR_DOCS_URL } from 'src/utils/tools/registryFile'
   import { Notify } from 'quasar'
 
@@ -26,7 +27,9 @@
 
   // Two things happen on this page: looking after the identities that are here, and getting one
   // onto it. Only the first is why anyone opens it, so the acquisition paths wait behind a pill.
-  const mode = ref<'identities' | 'existing' | 'create' | 'learn'>('identities');
+  type Mode = 'owned' | 'watched' | 'existing' | 'create' | 'learn';
+  const mode = ref<Mode>('owned');
+  const listMode = computed(() => mode.value === 'owned' || mode.value === 'watched');
 
   const categoryInput = ref("");
   // What the wallet listed on its own and the user has not seen. Taken on opening the page and
@@ -72,15 +75,45 @@
   const pendingWatch = ref<string | undefined>(undefined);
   const watchedCount = (listed: number) => listed + (pendingWatch.value ? 1 : 0);
   // a burned identity is nobody's now, so it is listed with the watched ones
-  const notOwnedStatuses: IdentityStatus[] = ['notHeld', 'burned'];
   const identityGroups = computed(() => [
-    { key: 'held' as const, identities: identities.value.filter(identity => !notOwnedStatuses.includes(identity.status)) },
-    { key: 'watched' as const, identities: identities.value.filter(identity => notOwnedStatuses.includes(identity.status)) },
+    { key: 'held' as const, identities: identities.value.filter(identity => !identitiesStore.isWatched(identity)) },
+    { key: 'watched' as const, identities: identities.value.filter(identity => identitiesStore.isWatched(identity)) },
     { key: 'tokens' as const, identities: identitiesStore.followedTokenIdentities ?? [] },
   ].filter((group) => {
     if (group.key === 'tokens') return tokenGroupShown.value;
     return group.identities.length > 0 || (group.key === 'watched' && !!pendingWatch.value);
   }));
+  const shownGroups = computed(() => identityGroups.value.filter(group => (group.key === 'held') === (mode.value === 'owned')));
+  const watchedGroup = computed(() => shownGroups.value.find(group => group.key === 'watched'));
+  const tabEmpty = computed(() => {
+    if (mode.value === 'owned') return !shownGroups.value.length;
+    return !shownGroups.value.some(group => group.key === 'watched');
+  });
+
+  const showNoticeOptions = ref(false);
+  const noticesOn = computed(() => settingsStore.identityNotificationTypes.length > 0);
+  function setNoticeType(type: IdentityUpdateType, on: boolean) {
+    const turningOn = !noticesOn.value && on;
+    const types = identityUpdateTypes.filter(known => known === type ? on : settingsStore.identityNotificationTypes.includes(known));
+    localStorage.setItem("identityNotificationTypes", JSON.stringify(types));
+    settingsStore.identityNotificationTypes = types;
+    // turned on, they start from the identities as they are now, not from the next resolve
+    if (!turningOn) return;
+    const since = Date.now();
+    localStorage.setItem("identityNotificationsSince", String(since));
+    settingsStore.identityNotificationsSince = since;
+    identitiesStore.recordIdentityStates();
+  }
+  function setNoticesFollowed(on: boolean) {
+    localStorage.setItem("identityNotificationsFollowed", on ? "true" : "false");
+    settingsStore.identityNotificationsFollowed = on;
+    if (!on) return;
+    const since = Date.now();
+    localStorage.setItem("identityNotificationsFollowedSince", String(since));
+    settingsStore.identityNotificationsFollowedSince = since;
+    identitiesStore.recordIdentityStates();
+  }
+
   // A wallet opening on a dozen identities it found for itself would carry the same pill a dozen
   // times, so the group says it once instead. The pills stay for a mixed group, where they are
   // the only thing saying which ones are new.
@@ -159,7 +192,7 @@
   onActivated(() => {
     // every way in leads here to look at an identity, including the notification trail; the
     // found dialog's Learn more leads to the learn text, and the token list to one card
-    mode.value = identitiesStore.takeLearnRequest() ? 'learn' : 'identities';
+    mode.value = identitiesStore.takeLearnRequest() ? 'learn' : 'owned';
     foundAutomatically.value = identitiesStore.markIdentitiesSeen();
     const requested = identitiesStore.takeCardRequest();
     if (requested) openRequestedCard(requested.category, requested.action as CardAction | undefined);
@@ -271,7 +304,11 @@
   // unfolded group, and any other is looked up to be watched
   function openRequestedCard(category: string, action?: CardAction) {
     const card = identitiesStore.identityCardFor(category);
-    if (!card) return void addIdentity(category);
+    // its pending row stands on the watched tab until the lookup says where it belongs
+    if (!card) {
+      mode.value = 'watched';
+      return void addIdentity(category);
+    }
     if (card.followed) {
       showTokenIdentities.value = true;
       followSearch.value = '';
@@ -282,10 +319,11 @@
   // Lands on one card with one of its forms open, for a hand-over to what comes next; a card that
   // did not resolve has no form to open and is shown as it is
   function openCard(category: string, action?: CardAction) {
-    mode.value = 'identities';
+    const identity = identities.value.find(listed => listed.category === category);
+    const watched = !identity || identitiesStore.isWatched(identity);
+    mode.value = watched ? 'watched' : 'owned';
     expandedIdentity.value = category;
     if (!action) return;
-    const identity = identities.value.find(listed => listed.category === category);
     const opens = action === 'transferKey' ? identity?.authKeyUtxo : identity?.authUtxo;
     if (opens) openAction.value = { category, action };
   }
@@ -300,7 +338,7 @@
     <div class="page-head">
       <div>{{ t('identities.description') }}</div>
       <span v-if="mode !== 'learn'" class="page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</span>
-      <span v-else class="page-nav" @click="mode = 'identities'">← {{ t('identities.learn.back') }}</span>
+      <span v-else class="page-nav" @click="mode = 'owned'">← {{ t('identities.learn.back') }}</span>
     </div>
 
     <template v-if="mode === 'learn'">
@@ -378,8 +416,12 @@
     </template>
 
     <div v-if="mode !== 'learn'" class="type-filter" style="margin-top: 12px;">
-      <button :class="{ active: mode === 'identities' }" @click="mode = 'identities'">
-        {{ t('identities.modes.identities') }}
+      <button :class="{ active: mode === 'owned' }" @click="mode = 'owned'">
+        {{ t('identities.modes.owned') }}
+      </button>
+      <button :class="{ active: mode === 'watched' }" @click="mode = 'watched'">
+        {{ t('identities.modes.watched') }}
+        <span v-if="identitiesStore.unseenUpdateCount" class="mode-count">{{ identitiesStore.unseenUpdateCount }}</span>
       </button>
       <button :class="{ active: mode === 'existing' }" @click="mode = 'existing'">
         {{ t('identities.modes.existing') }}
@@ -477,7 +519,7 @@
     </div>
     </template>
 
-    <div v-if="mode === 'identities'" class="section">
+    <div v-if="listMode" class="section">
       <div v-if="identitiesStore.openCheckError" class="warning-box" style="margin-bottom: 10px;">
         <q-icon name="warning" size="20px" class="warning-box-icon" />
         <div>{{ t('identities.openCheckFailed', { reason: identitiesStore.openCheckError }) }}</div>
@@ -486,18 +528,42 @@
         <q-icon name="warning" size="20px" class="warning-box-icon" />
         <div>{{ t('identities.chaingraphNotConfigured', { network: store.network }) }}</div>
       </div>
+      <template v-if="mode === 'watched'">
+        <div class="section notice-head">
+          <span class="notice-head-title">
+            <template v-if="watchedGroup">{{ t('identities.watchedHeader', watchedCount(watchedGroup.identities.length)) }}</template>
+          </span>
+          <span>{{ noticesOn ? t('identities.notices.on') : t('identities.notices.off') }}</span>
+          <InfoPopup>
+            <div style="max-width: 300px;">{{ t('identities.notices.hint') }}</div>
+          </InfoPopup>
+          <button type="button" class="options-toggle plain-button" :class="{ active: showNoticeOptions }" :title="t('identities.notices.options')" :aria-label="t('identities.notices.options')" :aria-expanded="showNoticeOptions" @click="showNoticeOptions = !showNoticeOptions">
+            <q-icon name="tune" size="22px" />
+          </button>
+        </div>
+        <div v-if="showNoticeOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+          <div v-for="type in identityUpdateTypes" :key="type" class="option-item">
+            {{ t(`identities.notices.types.${type}`) }}
+            <q-toggle :model-value="settingsStore.identityNotificationTypes.includes(type)" @update:model-value="(on: boolean) => setNoticeType(type, on)" dense />
+          </div>
+          <div v-if="noticesOn && settingsStore.followTokenIdentities" class="option-item">
+            {{ t('identities.notices.followed', { count: identitiesStore.followedTokenIdentities?.length ?? 0 }) }}
+            <q-toggle :model-value="settingsStore.identityNotificationsFollowed" @update:model-value="setNoticesFollowed" dense />
+          </div>
+        </div>
+      </template>
       <div v-if="!identitiesStore.identities" class="description">{{ t('identities.resolving') }} <q-spinner-dots size="1.2em" /></div>
-      <div v-else-if="!identities.length && !pendingWatch" class="description">
-        <i18n-t keypath="identities.empty" tag="span">
+      <div v-else-if="tabEmpty" class="description">
+        <i18n-t :keypath="mode === 'owned' ? 'identities.emptyOwned' : 'identities.emptyWatched'" tag="span">
           <template #link>
             <span class="action-link" @click="mode = 'existing'">{{ t('identities.emptyLink') }}</span>
           </template>
         </i18n-t>
       </div>
 
-      <template v-for="group in identityGroups" :key="group.key">
-      <div v-if="group.key !== 'tokens'" class="section">
-        {{ group.key === 'held' ? t('identities.ownedCount', group.identities.length) : t('identities.watchedHeader', watchedCount(group.identities.length)) }}
+      <template v-for="group in shownGroups" :key="group.key">
+      <div v-if="group.key === 'held'" class="section">
+        {{ t('identities.ownedCount', group.identities.length) }}
         <InfoPopup v-if="group.key === 'held' && heldAllFound">
           <template #trigger>
             <span class="identity-badge">{{ t('identities.detected.allFoundAutomatically') }}</span>
@@ -505,7 +571,7 @@
           <div style="max-width: 300px;">{{ t('identities.detected.allFoundAutomaticallyHelp') }}</div>
         </InfoPopup>
       </div>
-      <div v-else class="section">
+      <div v-else-if="group.key === 'tokens'" class="section">
         <div class="follow-option">
           {{ t('settings.userOptions.followTokenIdentities') }}
           <InfoPopup style="margin-right: 6px;">
@@ -539,6 +605,7 @@
         :expanded="expandedIdentity === identity.category"
         :found-automatically="showsFoundPill(group.key, identity.category)"
         :checking-publication="reloading || identitiesStore.publicationChecksRunning"
+        :updates="identitiesStore.unseenUpdates[identity.category]"
         v-model:open-action="openAction"
         v-model:running-action="runningAction"
         @toggle="toggleCard(identity.category)"
@@ -551,7 +618,7 @@
       </template>
       <!-- The option sits where its list shows: above the followed identities once there are
            any, and here while there are none or the following is off -->
-      <div v-if="!tokenGroupShown" class="section">
+      <div v-if="mode === 'watched' && !tokenGroupShown" class="section">
         <div class="follow-option">
           {{ t('settings.userOptions.followTokenIdentities') }}
           <InfoPopup style="margin-right: 6px;">
@@ -569,6 +636,39 @@
 </template>
 
 <style scoped>
+.notice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notice-head-title {
+  flex: 1;
+}
+.mode-count {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 0.8em;
+}
+.options-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background-color: var(--color-background-soft);
+  border-radius: 6px;
+}
+.options-panel.dark {
+  background-color: #232326;
+}
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 /* the count's gap from the spinner, the same in each place it shows */
 .follow-progress {
   margin-left: 6px;
