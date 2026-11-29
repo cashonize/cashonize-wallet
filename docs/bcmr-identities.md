@@ -118,11 +118,13 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   that never published, or whose file no location serves, is listed by the user adding its
   authbase.
 - **Followed as a held token's identity.** The identity of every token the wallet holds is
-  followed passively, in batches of forward lookups at open and on the page's visit: not
-  listed, not reserved, never news, until its identity output turns out to be here, when it
-  is promoted to the list, held back and announced. A setting turns the following on; it
-  is off by default, and the developer option that resolved authchains before this page
-  existed carries over, since the people who used it are the ones the following serves.
+  followed passively, in batches of forward lookups: the first hundred held categories at
+  open, every one of them on the page's visit, less what a lookup answered since the visit
+  began. Not listed, not reserved, never news, until its identity output turns out to be
+  here, when it is promoted to the list, held back and announced. A setting turns the
+  following on; it is off by default, and the developer option that resolved authchains
+  before this page existed carries over, since the people who used it are the ones the
+  following serves.
 - **Added by id.** Any authbase, a token's or not, an identity kept in a guard included.
   The confirm says where the identity is held before listing it: here, and held back, or
   in a covenant this wallet has the key to, or elsewhere, and only watched.
@@ -237,22 +239,27 @@ identities were held elsewhere last time, and that is the one thing it keeps.
   publisher chose.
 - **The token metadata indexer** indexes token identities only, keyed by category. That is
   why the identities page resolves and verifies registries itself, and why a non-token
-  identity's name comes from its registry, not the indexer.
+  identity's card shows no name yet: that would come from its registry, which nothing reads
+  for display today (see the future items). What it is for is the size of a
+  registry: it answers per category and per NFT commitment, while a collection's registry
+  file describes every NFT and runs to megabytes (about 2 to 10 MB for several collections
+  on mainnet), all of which a wallet holding one of its NFTs would download and parse for a
+  name and an icon. A hash verifies only the whole file, so verifying cannot be done in parts.
+- **Two indexers, not cross-checked.** What a card shows of an identity, its name, symbol,
+  decimals and icon, comes from the token metadata indexer, which follows the authchain and
+  fetches the registry by itself; where the chain is and what it last published comes from
+  Chaingraph, and the publication pill from the wallet's own fetch of the published file. The
+  two can disagree: the indexer lagging behind a new publication, picking a different one, or
+  holding a file that no longer matches. Nothing compares them today, so a card can show the
+  indexer's name above a publication marked "metadata in sync" whose file says otherwise; the
+  pill speaks for the hosted file against the chain, not for what the card shows. The
+  indexer's answer does not say which publication it indexed, so lag and a different file
+  cannot be told apart from it.
 - **The reserve** is the BCMR spec's reserved supply: the fungible supply held on the
   identity output, which moves with the identity and is issued from the identities page.
   The CashTokens CHIP defines reserved supply by capability instead, and the two
   definitions have not been reconciled; that is tracked upstream in
   [chip-bcmr issue #19](https://github.com/bitjson/chip-bcmr/issues/19).
-
-## The mainnet-js bcmr package
-
-mainnet-js ships `@mainnet-cash/bcmr`, a resolver of the same authchains, evaluated at
-version 3.1.9 in September 2026 and not used. It answers a different question: it walks a
-chain for its publication outputs and returns the latest registry, where the wallet needs
-the authhead itself, its output, its holder and the genesis facts. Its electrum walk is the
-shape of the wallet's own without the safeguards, and it verifies less than the wallet
-does. Look again if the wallet ever wants a metadata-only resolve for tokens it does not
-hold, or if the package grows the identity answer, when the wallet's own walk could retire.
 
 ## Electrum has no spender lookup
 
@@ -311,21 +318,32 @@ What the standard enables that the wallet does not do yet:
 - **Token metadata from the authchain, without the indexer.** The wallet can follow every
   held token's authchain and read the last publication on it; fetching that registry and
   hashing it against the chain gives a held token's name, symbol, decimals and icon
-  verified rather than served. That makes the token metadata indexer an optional trusted
-  dependency, a cache in front of what the wallet can check, and removes the indexer's
-  limit to token identities. The following is off by default for now, because resolving
-  the held tokens' chains is a batched Chaingraph request that costs the instance two to
-  three seconds at every wallet open whatever the count, and what it buys today is
-  noticing an identity never listed here whose UTXO reaches this wallet; a key that reaches
-  it is recognised by its shape whatever the setting says. It is a realistic
-  goal over time: a registry cached by the hash the chain committed to is fetched once per
+  verified rather than served. For a fungible token's registry, a few KB, that makes the
+  token metadata indexer an optional trusted dependency, a cache in front of what the wallet
+  can check, and removes the indexer's limit to token identities. A collection's registry
+  stays the indexer's, since verifying it means downloading all of it (see the indexer
+  above). The following is off by default for now, because resolving the held tokens'
+  chains costs the instance a Chaingraph request per 25 categories at every wallet open, up
+  to four in a row for the hundred an open asks, each a few seconds of the instance's time,
+  and what it buys today is noticing an identity never listed here whose UTXO reaches this
+  wallet; a key that reaches it is recognised by its shape whatever the setting says. It is
+  a realistic goal over time: a registry cached by the hash the chain committed to is fetched once per
   publication, not per open, so what remains is the resolve, which is what noticing a
   change costs.
 - **Change notices for held tokens.** The spec asks clients to surface a change to a held
-  token's name, symbol, decimals or icon, and a burned identity. The followed tier, when it
-  is on, resolves every held token's identity already; a notice needs the last seen
-  publication hash and the four shown fields persisted per category, and a comparison on
-  the next resolve.
+  token's name, symbol, decimals or icon, and a burned identity. A notice rests on the chain,
+  so it can say what happened there: a new publication, its date and a way into the
+  identity's history, where the user sees how metadata updates work. The followed tier, when
+  it is on, resolves every held token's identity already; a notice needs the last seen
+  publication hash and the four shown fields persisted per category, and a comparison on the
+  next resolve. The new fields come from the verified file, or from the indexer for a
+  collection's registry too large to fetch, said as such. A publication can be noticed at
+  open, but the hosting is reached only on the page's visit, as for every other fetch.
+- **Cross-checking the indexer.** For a listed identity the page's publication check
+  downloads what every location serves already, hashes it and keeps only a status. Keeping
+  the verified file and comparing its current snapshot's name, symbol, decimals and icon
+  with the indexer's answer, saying so on the card when they differ, costs parsing but no
+  request.
 - **Readers for identities that are not tokens.** The wallet makes, holds, watches and
   publishes for the spec's dapp, contract-system and organization identities already;
   nothing reads them yet.
