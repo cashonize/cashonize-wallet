@@ -1641,10 +1641,10 @@
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Berjanji mendanai kampanye urun dana",
       "identities": "Identitas",
-      "identitiesDescription": "Identitas metadata yang dipegang atau diikuti dompet ini",
+      "tokenIdentities": "Identitas token",
+      "identitiesDescription": "Ikuti pembaruan metadata token, dan kelola identitas yang Anda kendalikan",
       "newCount": "({count} baru) | ({count} baru)",
-      "updatesCount": "({count} pembaruan) | ({count} pembaruan)",
-      "tokenCreation": "Identitas & pembuatan token"
+      "updatesCount": "({count} pembaruan) | ({count} pembaruan)"
     },
     "localization": {
       "language": "Bahasa:",
@@ -1872,7 +1872,9 @@
   },
   "identities": {
     "title": "Identitas",
+    "tokenTitle": "Identitas token",
     "description": "Identitas yang dikendalikan atau diikuti dompet ini.",
+    "tokenDescription": "Identitas token yang dikendalikan atau diikuti dompet ini.",
     "modes": {
       "owned": "Identitas yang Anda kendalikan",
       "ownedShort": "Dikendalikan",
@@ -1890,6 +1892,8 @@
       "holding": "Kendali atas identitas adalah satu UTXO, bukan akun: output 0 dari transaksi terbaru identitas tersebut, yaitu authhead. Rantai transaksi berjalan maju dari authbase, dan id transaksi authbase adalah id permanen identitas; untuk token, itu adalah id kategori.",
       "custodyLead": "Apa yang dilakukan dompet ini dengan identitas yang dipegangnya.",
       "custody": "UTXO identitas dijauhkan dari pengiriman biasa, beserta cadangan token fungible yang ada di dalamnya. Membelanjakannya dengan sengaja adalah cara identitas dipindahkan atau metadatanya diperbarui; metadata itu sendiri adalah file yang di-hosting dan dirujuk rantai melalui hash. Identitas yang tidak dikendalikan dompet ini dapat diikuti: Anda melihat informasi dan pembaruannya, tetapi tidak dapat mengubahnya.",
+      "exampleToggle": "Dalam praktik: identitas sebuah token dari waktu ke waktu",
+      "exampleIntro": "Token rekaan, XAMPL, seperti yang ditunjukkan kartunya saat Anda mengikutinya:",
       "readMoreLead": "Baca selengkapnya.",
       "readMore": "Standar BCMR selengkapnya: {registries}. Identitas yang disimpan di balik AuthKey mengikuti standar AuthGuard, yang diterapkan oleh {studio}.",
       "registriesLink": "metadata registries di cashtokens.org",
@@ -1901,8 +1905,8 @@
     "resolvingOwned": "Mencari identitas yang Anda kendalikan",
     "resolvingWatched": "Mencari identitas yang Anda ikuti",
     "emptyOwned": "Dompet ini belum mengendalikan identitas apa pun. Identitas yang dibuatnya ditemukan dengan sendirinya.",
-    "emptyWatched": "Anda belum mengikuti identitas apa pun. Ikuti satu melalui authbase-nya, atau aktifkan pengikutan identitas token Anda di bawah.",
-    "emptyWatchedFollowing": "Anda belum mengikuti identitas apa pun. Ikuti satu melalui authbase-nya.",
+    "emptyWatched": "Setiap token memiliki identitas, yang menentukan nama, ikon, dan pasokannya. Ikuti identitas token di dompet ini untuk melihat siapa yang mengendalikannya dan setiap perubahan yang dibuat.",
+    "emptyWatchedFollowing": "Belum ada token di dompet ini yang memiliki identitas untuk diikuti. Untuk mengikuti identitas lain, gunakan Ikuti identitas di bawah.",
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
       "foundAutomaticallyHelp": "Kunci dompet ini membuat identitas ini atau memublikasikan metadatanya, sehingga identitas ini ditemukan di riwayat dompet ini sendiri dan UTXO-nya kini ditahan dari pemilihan koin. Hapus dari daftar jika Anda tidak menginginkannya.",

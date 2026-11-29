@@ -1641,10 +1641,10 @@
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Einer Crowdfunding-Kampagne einen Betrag zusagen",
       "identities": "Identitäten",
-      "identitiesDescription": "Die Metadaten-Identitäten, die dieses Wallet hält oder verfolgt",
+      "tokenIdentities": "Token-Identitäten",
+      "identitiesDescription": "Änderungen an den Metadaten von Token verfolgen und die Identitäten verwalten, die du kontrollierst",
       "newCount": "({count} neu) | ({count} neu)",
-      "updatesCount": "({count} Update) | ({count} Updates)",
-      "tokenCreation": "Identitäten & Token-Erstellung"
+      "updatesCount": "({count} Update) | ({count} Updates)"
     },
     "localization": {
       "language": "Sprache:",
@@ -1872,7 +1872,9 @@
   },
   "identities": {
     "title": "Identitäten",
+    "tokenTitle": "Token-Identitäten",
     "description": "Die Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
+    "tokenDescription": "Die Token-Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
     "modes": {
       "owned": "Identitäten, die du kontrollierst",
       "ownedShort": "Kontrolliert",
@@ -1890,6 +1892,8 @@
       "holding": "Die Kontrolle über eine Identität ist ein einziger UTXO, kein Konto: Output 0 der letzten Transaktion der Identität, der Authhead. Die Transaktionskette läuft von der Authbase vorwärts, und die Transaktions-Id der Authbase ist die dauerhafte Id der Identität; bei einem Token ist das die Kategorie-Id.",
       "custodyLead": "Was diese Wallet mit einer Identität macht, die sie hält.",
       "custody": "Der Identitäts-UTXO wird aus gewöhnlichen Sendungen herausgehalten, samt jeder Reserve fungibler Token, die darauf liegt. Ihn absichtlich auszugeben ist, wie die Identität übertragen oder ihre Metadaten aktualisiert werden; die Metadaten selbst sind eine gehostete Datei, auf die die Chain per Hash verweist. Einer Identität, die dieses Wallet nicht kontrolliert, kannst du folgen: du siehst ihre Informationen und Änderungen, kannst sie aber nicht ändern.",
+      "exampleToggle": "In der Praxis: die Identität eines Tokens im Lauf der Zeit",
+      "exampleIntro": "Ein erfundener Token, XAMPL, wie seine Karte ihn zeigt, wenn du ihm folgst:",
       "readMoreLead": "Mehr lesen.",
       "readMore": "Der BCMR-Standard vollständig: {registries}. Identitäten hinter einem AuthKey folgen dem AuthGuard-Standard, den {studio} umsetzt.",
       "registriesLink": "Metadata Registries auf cashtokens.org",
@@ -1901,8 +1905,8 @@
     "resolvingOwned": "Suche die Identitäten, die du kontrollierst",
     "resolvingWatched": "Suche die Identitäten, denen du folgst",
     "emptyOwned": "Dieses Wallet kontrolliert noch keine Identitäten. Die, die es erstellt hat, werden von selbst gefunden.",
-    "emptyWatched": "Du folgst noch keinen Identitäten. Folge einer über ihre Authbase, oder schalte unten das Verfolgen der Identitäten deiner Token ein.",
-    "emptyWatchedFollowing": "Du folgst noch keinen Identitäten. Folge einer über ihre Authbase.",
+    "emptyWatched": "Jeder Token hat eine Identität, die seinen Namen, sein Symbol und seinen Vorrat festlegt. Verfolge die Identitäten der Token in diesem Wallet, um zu sehen, wer sie kontrolliert und jede Änderung, die vorgenommen wird.",
+    "emptyWatchedFollowing": "Noch keiner der Token in diesem Wallet hat eine Identität, der du folgen kannst. Um einer anderen zu folgen, nutze unten Einer Identität folgen.",
     "detected": {
       "foundAutomatically": "automatisch gefunden",
       "foundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identität erstellt oder ihre Metadaten veröffentlicht, sie wurde also in der eigenen Historie gefunden und ihr UTXO ist jetzt von der Münzauswahl ausgenommen. Nimm sie von der Liste, wenn dir das lieber ist.",

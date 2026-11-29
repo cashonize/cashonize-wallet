@@ -406,6 +406,101 @@ body.dark .options-panel {
   gap: 8px;
 }
 
+/* The kinds of an identity's chain links, as its history and the identities page's example show
+   them: a palette of their own, tinted per kind the way a block explorer does it. The events
+   holders notice get a colour, the bookkeeping stays neutral. Each tone is a text colour with its
+   own tint behind it, lightened on the dark surface. */
+/* the bookkeeping kinds read as muted text on their tint; the coloured kinds carry the weight */
+.chain-kind {
+  font-size: 0.85em;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--color-grey);
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--color-grey);
+  white-space: nowrap;
+}
+.chain-kind.genesis,
+.chain-kind.publication,
+.chain-kind.transfer,
+.chain-kind.mint,
+.chain-kind.issued,
+.chain-kind.burned {
+  font-weight: 600;
+}
+.chain-kind.authbase,
+.chain-kind.authbaseNoGenesis {
+  color: #3d6b8e;
+  background: #e9f2f8;
+  border-color: #c5dbe8;
+}
+.chain-kind.genesis {
+  color: #1c5bb8;
+  background: #e8f1fe;
+  border-color: #c3d8f6;
+}
+.chain-kind.publication {
+  color: #0a7d55;
+  background: #e6f7ef;
+  border-color: #b7e6cf;
+}
+.chain-kind.transfer {
+  color: #92660a;
+  background: #fef5e5;
+  border-color: #f4dea8;
+}
+.chain-kind.mint {
+  color: #5b3ca8;
+  background: #f1ecfb;
+  border-color: #dbccf3;
+}
+.chain-kind.issued {
+  color: #0891b2;
+  background: #e0f7fa;
+  border-color: #a5e8f2;
+}
+.chain-kind.burned {
+  color: #c0392b;
+  background: #fdeceb;
+  border-color: #f5c5c0;
+}
+body.dark .chain-kind.authbase,
+body.dark .chain-kind.authbaseNoGenesis {
+  color: #9fc4de;
+  background: rgba(61, 107, 142, 0.28);
+  border-color: rgba(159, 196, 222, 0.4);
+}
+body.dark .chain-kind.genesis {
+  color: #8ab4f8;
+  background: rgba(28, 91, 184, 0.25);
+  border-color: rgba(138, 180, 248, 0.4);
+}
+body.dark .chain-kind.publication {
+  color: #5fd3a5;
+  background: rgba(10, 125, 85, 0.25);
+  border-color: rgba(95, 211, 165, 0.4);
+}
+body.dark .chain-kind.transfer {
+  color: #f0c060;
+  background: rgba(146, 102, 10, 0.25);
+  border-color: rgba(240, 192, 96, 0.4);
+}
+body.dark .chain-kind.mint {
+  color: #c4a8f5;
+  background: rgba(91, 60, 168, 0.3);
+  border-color: rgba(196, 168, 245, 0.4);
+}
+body.dark .chain-kind.issued {
+  color: #5fd4e8;
+  background: rgba(8, 145, 178, 0.28);
+  border-color: rgba(95, 212, 232, 0.4);
+}
+body.dark .chain-kind.burned {
+  color: #f28b82;
+  background: rgba(192, 57, 43, 0.25);
+  border-color: rgba(242, 139, 130, 0.45);
+}
+
 /* segmented pill bar used as a type filter in several views */
 .type-filter {
   display: inline-flex;

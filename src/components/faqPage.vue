@@ -5,11 +5,13 @@
   import { computed } from 'vue'
   import { useStore } from 'src/stores/store'
   import { useSettingsStore } from 'src/stores/settingsStore'
+  import { useIdentitiesStore } from 'src/stores/identitiesStore'
   import { menuSectionViewBase } from 'src/stores/constants'
   import { useI18n } from 'vue-i18n'
 
   const store = useStore()
   const settingsStore = useSettingsStore()
+  const identitiesStore = useIdentitiesStore()
   const { t } = useI18n()
 
   // where the wallet lives, and so how it is lost, differs per platform
@@ -26,18 +28,23 @@
     return { id: 'dappConnections.single', tool: { view: menuSectionViewBase + 5, label: 'settings.menu.manageWallets' } };
   });
 
-  // `tool` is the view an answer sends the reader to, named by its menu page label
+  // `tool` is the view an answer sends the reader to, named by its menu page label; `learn` opens
+  // the identities page on its explainer rather than its list
   const questions = computed(() => [
     { id: losingDeviceVariant },
     { id: 'addressChanged' },
     { id: 'bchForTokens' },
     { id: 'tokenSupport', tool: { view: 20, label: 'settings.menu.addressConverter' } },
     { id: 'imposterToken' },
-    { id: 'metadataChange' },
+    { id: 'metadataChange', tool: { view: 19, label: 'identities.learn.title', learn: true } },
     { id: 'tokenValue', tool: { view: menuSectionViewBase + 7, label: 'settings.menu.tokenSettings' } },
     dappConnections.value,
     { id: 'utxos', tool: { view: 7, label: 'settings.menu.utxoManagement' } },
   ])
+  function openTool(tool: { view: number, learn?: boolean }) {
+    if (tool.learn) identitiesStore.requestLearn();
+    store.changeView(tool.view);
+  }
 </script>
 
 <template>
@@ -52,7 +59,7 @@
       <div class="faq-answer">
         {{ t(`faq.questions.${question.id}.answer`) }}
         <div v-if="'tool' in question" class="faq-tool">
-          <span class="action-link" @click="store.changeView(question.tool.view)">{{ t(question.tool.label) }} →</span>
+          <button type="button" class="plain-button action-link" @click="openTool(question.tool)">{{ t(question.tool.label) }} →</button>
         </div>
       </div>
     </details>

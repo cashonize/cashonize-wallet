@@ -1641,10 +1641,10 @@
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Compromete fondos para una campaña de financiación colectiva",
       "identities": "Identidades",
-      "identitiesDescription": "Las identidades de metadatos que esta billetera tiene o sigue",
+      "tokenIdentities": "Identidades de tokens",
+      "identitiesDescription": "Sigue los cambios en los metadatos de los tokens y gestiona las identidades que controlas",
       "newCount": "({count} nueva) | ({count} nuevas)",
-      "updatesCount": "({count} cambio) | ({count} cambios)",
-      "tokenCreation": "Identidades y creación de tokens"
+      "updatesCount": "({count} cambio) | ({count} cambios)"
     },
     "localization": {
       "language": "Idioma:",
@@ -1872,7 +1872,9 @@
   },
   "identities": {
     "title": "Identidades",
+    "tokenTitle": "Identidades de tokens",
     "description": "Las identidades que esta billetera controla o sigue.",
+    "tokenDescription": "Las identidades de tokens que esta billetera controla o sigue.",
     "modes": {
       "owned": "Identidades que controlas",
       "ownedShort": "Controladas",
@@ -1890,6 +1892,8 @@
       "holding": "El control de una identidad es un solo UTXO, no una cuenta: el output 0 de la última transacción de la identidad, la authhead. La cadena de transacciones avanza desde la authbase, y el id de transacción de la authbase es el id permanente de la identidad; para un token, ese es el id de categoría.",
       "custodyLead": "Qué hace esta wallet con una identidad que tiene.",
       "custody": "El UTXO de identidad se mantiene fuera de los envíos ordinarios, junto con cualquier reserva de tokens fungibles que lleve. Gastarlo a propósito es como se transfiere la identidad o se actualizan sus metadatos; los metadatos en sí son un archivo alojado al que la cadena apunta por su hash. Una identidad que esta billetera no controla se puede seguir: ves su información y sus cambios, pero no puedes cambiarlos.",
+      "exampleToggle": "En la práctica: la identidad de un token a lo largo del tiempo",
+      "exampleIntro": "Un token inventado, XAMPL, tal como lo muestra su tarjeta cuando lo sigues:",
       "readMoreLead": "Leer más.",
       "readMore": "El estándar BCMR completo: {registries}. Las identidades guardadas tras una AuthKey siguen el estándar AuthGuard, que {studio} implementa.",
       "registriesLink": "registros de metadatos en cashtokens.org",
@@ -1901,8 +1905,8 @@
     "resolvingOwned": "Buscando las identidades que controlas",
     "resolvingWatched": "Buscando las identidades que sigues",
     "emptyOwned": "Esta billetera aún no controla ninguna identidad. Las que creó se encuentran solas.",
-    "emptyWatched": "Aún no sigues ninguna identidad. Sigue una por su authbase, o activa abajo el seguimiento de las identidades de tus tokens.",
-    "emptyWatchedFollowing": "Aún no sigues ninguna identidad. Sigue una por su authbase.",
+    "emptyWatched": "Cada token tiene una identidad, que fija su nombre, su icono y su suministro. Sigue las identidades de los tokens de esta billetera para ver quién los controla y cada cambio que hace.",
+    "emptyWatchedFollowing": "Ningún token de esta billetera tiene aún una identidad que seguir. Para seguir cualquier otra, usa Seguir una identidad abajo.",
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
       "foundAutomaticallyHelp": "Las claves de esta billetera crearon esta identidad o publicaron sus metadatos, así que se encontró en el propio historial de la billetera y su UTXO ahora queda fuera de la selección de monedas. Quítala de la lista si prefieres que no sea así.",

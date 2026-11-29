@@ -8,6 +8,7 @@
   import { useI18n } from 'vue-i18n'
   import InfoPopup from 'src/components/general/InfoPopup.vue'
   import TokenIcon from 'src/components/general/TokenIcon.vue'
+  import { formatDecimal } from 'src/utils/numberFormat'
   import genesisInputPicker from './genesisInputPicker.vue'
   import identityCard from './identityCard.vue'
   import { identityActionStateKey, runIdentityAction, type CardAction, type OpenAction, type Outcome } from './identityActions'
@@ -161,6 +162,23 @@
   });
   // the chain drawn out, folded the same way: the prose above says what it is without it
   const showChain = ref(false);
+  // A made-up token's card as the page would show it, built from the card's own words: its
+  // history, and what changed since a look taken after the genesis and the first publication
+  const showExample = ref(false);
+  const xampl = (amount: number) => `${formatDecimal(amount)} XAMPL`;
+  const exampleDate = (month: number, day: number) => new Date(2025, month - 1, day).toLocaleDateString();
+  const exampleHistory = computed(() => [
+    { kind: 'genesis', date: exampleDate(3, 2), detail: t('identities.history.reserveUp', { amount: xampl(1_000_000) }) },
+    { kind: 'publication', date: exampleDate(3, 2), detail: '' },
+    { kind: 'issued', date: exampleDate(6, 18), detail: t('identities.history.reserveDown', { amount: xampl(100_000) }) },
+    { kind: 'publication', date: exampleDate(9, 9), detail: '' },
+    { kind: 'transfer', date: exampleDate(11, 21), detail: '' },
+  ]);
+  const exampleUpdates = computed(() => [
+    t('identities.updates.metadata', { date: exampleDate(9, 9) }),
+    t('identities.updates.reserve', { from: xampl(1_000_000), to: xampl(900_000) }),
+    t('identities.updates.transfer'),
+  ]);
 
   // From the listed categories rather than the resolved states: a watched identity's token is not
   // in the wallet, so nothing else fetches the name its card is known by
@@ -357,11 +375,11 @@
 
 <template>
   <fieldset class="item" style="padding-bottom: 20px;">
-    <legend>{{ t('identities.title') }}</legend>
+    <legend>{{ settingsStore.nonTokenIdentities ? t('identities.title') : t('identities.tokenTitle') }}</legend>
     <BackRow @click="store.goBack()" />
 
     <div class="page-head">
-      <div>{{ t('identities.description') }}</div>
+      <div>{{ settingsStore.nonTokenIdentities ? t('identities.description') : t('identities.tokenDescription') }}</div>
       <button v-if="listMode" type="button" class="plain-button page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</button>
       <button v-else type="button" class="plain-button page-nav" @click="mode = lastTab">← {{ t('identities.learn.back') }}</button>
     </div>
@@ -369,8 +387,39 @@
     <template v-if="mode === 'learn'">
     <div class="section">
       <b>{{ t('identities.learn.title') }}</b>
-      <div v-for="topic in ['what', 'holding']" :key="topic" style="margin-top: 12px;">
-        <b>{{ t(`identities.learn.${topic}Lead`) }}</b> {{ t(`identities.learn.${topic}`) }}
+      <div style="margin-top: 12px;">
+        <b>{{ t('identities.learn.whatLead') }}</b> {{ t('identities.learn.what') }}
+      </div>
+      <!-- what an identity is, made concrete before the paragraphs on how it is held -->
+      <button type="button" class="plain-button chain-head" :aria-expanded="showExample" @click="showExample = !showExample">
+        <span>{{ t('identities.learn.exampleToggle') }}</span>
+        <q-icon name="expand_more" class="chevron" :class="{ open: showExample }" />
+      </button>
+      <div v-if="showExample" class="learn-example">
+        <div>{{ t('identities.learn.exampleIntro') }}</div>
+        <div class="identity-card example-card">
+          <div class="example-token">
+            <span class="example-icon" aria-hidden="true">EX</span>
+            <b>XAMPL</b>
+          </div>
+          <div class="example-section">
+            <div>{{ t('identities.updates.title') }}</div>
+            <ul>
+              <li v-for="update in exampleUpdates" :key="update">{{ update }}</li>
+            </ul>
+          </div>
+          <div class="example-section">
+            <div>{{ t('identities.history.title') }}</div>
+            <div v-for="(link, index) in exampleHistory" :key="index" class="example-link">
+              <span class="description">{{ link.date }}</span>
+              <span class="chain-kind" :class="link.kind">{{ t(`identities.history.kind.${link.kind}`) }}</span>
+              <span>{{ link.detail }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <b>{{ t('identities.learn.holdingLead') }}</b> {{ t('identities.learn.holding') }}
       </div>
       <!-- The chain itself, the picture of the paragraph above, which used to spell it out link by
            link. Its terms are the spec's and stand untranslated, as they do in the rest of this page. -->
@@ -426,16 +475,19 @@
       <div style="margin-top: 12px;">
         <b>{{ t('identities.learn.custodyLead') }}</b> {{ t('identities.learn.custody') }}
       </div>
-      <div class="description" style="margin-top: 12px;">
+      <div class="info-box" style="margin-top: 12px;">
+        <img class="warning-box-icon" :src="settingsStore.darkMode ? 'images/infoLightGrey.svg' : 'images/info.svg'" width="20" height="20">
         <!-- the lead and the sentence share a line: a line break between elements is dropped, a space is kept -->
-        <b>{{ t('identities.learn.readMoreLead') }}</b> <i18n-t keypath="identities.learn.readMore" tag="span">
-          <template #registries>
-            <a :href="BCMR_DOCS_URL" target="_blank">{{ t('identities.learn.registriesLink') }}</a>
-          </template>
-          <template #studio>
-            <a v-if="CASHTOKENS_STUDIO_URL[store.network]" :href="CASHTOKENS_STUDIO_URL[store.network]" target="_blank">CashTokens Studio</a><span v-else>CashTokens Studio</span>
-          </template>
-        </i18n-t>
+        <div>
+          <b>{{ t('identities.learn.readMoreLead') }}</b> <i18n-t keypath="identities.learn.readMore" tag="span">
+            <template #registries>
+              <a :href="BCMR_DOCS_URL" target="_blank">{{ t('identities.learn.registriesLink') }}</a>
+            </template>
+            <template #studio>
+              <a v-if="CASHTOKENS_STUDIO_URL[store.network]" :href="CASHTOKENS_STUDIO_URL[store.network]" target="_blank">CashTokens Studio</a><span v-else>CashTokens Studio</span>
+            </template>
+          </i18n-t>
+        </div>
       </div>
     </div>
     </template>
@@ -780,6 +832,50 @@
   legend {
     margin-left: 0.5rem;
   }
+}
+.learn-example {
+  margin-top: 8px;
+}
+/* the example token's icon, drawn rather than fetched: a plain disc with its initials */
+.example-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.example-token {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.example-card {
+  margin-top: 8px;
+}
+.example-section {
+  margin-top: 12px;
+}
+.example-section ul {
+  margin: 4px 0 0 1.2em;
+  padding: 0;
+}
+/* date, pill, detail, the way the card's history lays them out */
+.example-link {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  margin-top: 6px;
+}
+.example-link .chain-kind {
+  justify-self: start;
 }
 .chain-head {
   cursor: pointer;

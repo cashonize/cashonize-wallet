@@ -50,7 +50,7 @@
 
   // Which page under the menu page shows, 0 for the page itself. Each is a view of its own, so the
   // browser's and the phone's back button lead up a level, as the back row does.
-  type MenuSection = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  type MenuSection = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   const settingsSection = computed(() => {
     const view = store.displayView ?? 0;
     return (view >= menuSectionViewBase ? view - menuSectionViewBase : 0) as MenuSection;
@@ -59,13 +59,13 @@
   const sectionTitleKeys = ['nav.menu', 'settings.menu.backupWallet', 'settings.menu.userOptions',
     'settings.menu.advancedSettings', 'settings.menu.developerSettings', 'settings.menu.manageWallets',
     'settings.menu.localization', 'settings.menu.tokenSettings', 'settings.menu.dataAndStorage',
-    'settings.menu.appearance', 'settings.title', 'settings.menu.tools',
-    'settings.menu.tokenCreation'] as const;
+    'settings.menu.appearance', 'settings.title', 'settings.menu.tools'] as const;
   const sectionTitle = computed(() => t(sectionTitleKeys[settingsSection.value]));
   const walletTools = [
     { view: 7, name: 'utxoManagement', icon: 'layers', hdOnly: false },
     { view: 8, name: 'sweepPrivateKey', icon: 'cleaning_services', hdOnly: false },
     { view: 16, name: 'transferAllAssets', icon: 'send', hdOnly: false },
+    { view: 6, name: 'createTokens', icon: 'add_circle', hdOnly: false },
     { view: 18, name: 'flipstarter', icon: 'volunteer_activism', hdOnly: false },
     { view: 13, name: 'signVerifyMessage', icon: 'draw', hdOnly: false },
     { view: 15, name: 'exportXpub', icon: 'ios_share', hdOnly: true },
@@ -1091,16 +1091,6 @@
         </template>
       </div>
     </div>
-    <!-- what a token's creator uses: its identity, and making a new one -->
-    <div v-else-if="settingsSection == 12" class="menu-groups">
-      <div class="menu-group menu-rows">
-        <MenuRow icon="badge" :label="t('settings.menu.identities')" :description="t('settings.menu.identitiesDescription')" @click="store.changeView(19)">
-          <span v-if="identitiesStore.unseenIdentities.length" class="description">{{ t('settings.menu.newCount', identitiesStore.unseenIdentities.length) }}</span>
-          <span v-if="identitiesStore.unseenUpdateCount" class="description">{{ t('settings.menu.updatesCount', identitiesStore.unseenUpdateCount) }}</span>
-        </MenuRow>
-        <MenuRow icon="add_circle" :label="t('settings.menu.createTokens')" :description="t('settings.menu.createTokensDescription')" @click="store.changeView(6)" />
-      </div>
-    </div>
     <!-- settingsSection === 0: the menu page -->
     <div v-else class="menu-groups">
       <div class="menu-group">
@@ -1123,15 +1113,16 @@
       <div class="menu-group menu-rows">
         <!-- an HD wallet's addresses, here unless the layout settings make the page a tab -->
         <MenuRow v-if="isHdWallet && !(settingsStore.addressesInNav && width > addressesNavTabMinWidth)" icon="view_list" :label="t('settings.menu.hdAddresses')" @click="store.changeView(10)" />
-        <MenuRow icon="build" :label="t('settings.menu.tools')" @click="openSection(11)">
-          <span v-if="utxosWithBchAndTokens?.length" style="color: orange">{{ t('settings.menu.important') }}</span>
-        </MenuRow>
-
-        <MenuRow icon="generating_tokens" :label="t('settings.menu.tokenCreation')" @click="openSection(12)">
+        <!-- on the menu itself with its counts, and the one row here with a description: the word
+             alone means a person's identity to most. Named for tokens, unless the developer option
+             for identities that are not tokens makes it the general page -->
+        <MenuRow icon="verified" :label="settingsStore.nonTokenIdentities ? t('settings.menu.identities') : t('settings.menu.tokenIdentities')" :description="t('settings.menu.identitiesDescription')" @click="store.changeView(19)">
           <span v-if="identitiesStore.unseenIdentities.length" class="description">{{ t('settings.menu.newCount', identitiesStore.unseenIdentities.length) }}</span>
           <span v-if="identitiesStore.unseenUpdateCount" class="description">{{ t('settings.menu.updatesCount', identitiesStore.unseenUpdateCount) }}</span>
         </MenuRow>
-
+        <MenuRow icon="build" :label="t('settings.menu.tools')" @click="openSection(11)">
+          <span v-if="utxosWithBchAndTokens?.length" style="color: orange">{{ t('settings.menu.important') }}</span>
+        </MenuRow>
         <MenuRow icon="settings" :label="t('settings.title')" @click="openSection(10)" />
       </div>
 

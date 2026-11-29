@@ -1641,10 +1641,10 @@
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Promettre un montant à une campagne de financement participatif",
       "identities": "Identités",
-      "identitiesDescription": "Les identités de métadonnées que ce portefeuille détient ou suit",
+      "tokenIdentities": "Identités de jetons",
+      "identitiesDescription": "Suivez les mises à jour des métadonnées des jetons et gérez les identités que vous contrôlez",
       "newCount": "({count} nouvelle) | ({count} nouvelles)",
-      "updatesCount": "({count} mise à jour) | ({count} mises à jour)",
-      "tokenCreation": "Identités & création de tokens"
+      "updatesCount": "({count} mise à jour) | ({count} mises à jour)"
     },
     "localization": {
       "language": "Langue :",
@@ -1872,7 +1872,9 @@
   },
   "identities": {
     "title": "Identités",
+    "tokenTitle": "Identités de jetons",
     "description": "Les identités que ce portefeuille contrôle ou suit.",
+    "tokenDescription": "Les identités de jetons que ce portefeuille contrôle ou suit.",
     "modes": {
       "owned": "Identités que vous contrôlez",
       "ownedShort": "Contrôlées",
@@ -1890,6 +1892,8 @@
       "holding": "Le contrôle d'une identité tient en un seul UTXO, pas en un compte : l'output 0 de la dernière transaction de l'identité, l'authhead. La chaîne de transactions avance depuis l'authbase, et l'id de transaction de l'authbase est l'id permanent de l'identité ; pour un token, c'est l'id de catégorie.",
       "custodyLead": "Ce que ce portefeuille fait d'une identité qu'il détient.",
       "custody": "L'UTXO d'identité est gardé hors des envois ordinaires, avec toute réserve de tokens fongibles qu'il porte. Le dépenser volontairement est la façon de transférer l'identité ou de mettre à jour ses métadonnées ; les métadonnées elles-mêmes sont un fichier hébergé vers lequel la chaîne pointe par son hash. Une identité que ce portefeuille ne contrôle pas peut être suivie : vous voyez ses informations et ses mises à jour, sans pouvoir les modifier.",
+      "exampleToggle": "En pratique : l'identité d'un jeton au fil du temps",
+      "exampleIntro": "Un jeton inventé, XAMPL, tel que sa carte le montre quand vous le suivez :",
       "readMoreLead": "Pour aller plus loin.",
       "readMore": "Le standard BCMR en entier : {registries}. Les identités gardées derrière une AuthKey suivent le standard AuthGuard, que {studio} implémente.",
       "registriesLink": "les registres de métadonnées sur cashtokens.org",
@@ -1901,8 +1905,8 @@
     "resolvingOwned": "Recherche des identités que vous contrôlez",
     "resolvingWatched": "Recherche des identités que vous suivez",
     "emptyOwned": "Ce portefeuille ne contrôle encore aucune identité. Celles qu'il a créées sont trouvées d'elles-mêmes.",
-    "emptyWatched": "Vous ne suivez encore aucune identité. Suivez-en une par son authbase, ou activez ci-dessous le suivi des identités de vos jetons.",
-    "emptyWatchedFollowing": "Vous ne suivez encore aucune identité. Suivez-en une par son authbase.",
+    "emptyWatched": "Chaque jeton a une identité, qui fixe son nom, son icône et son offre. Suivez les identités des jetons de ce portefeuille pour voir qui les contrôle et chaque changement apporté.",
+    "emptyWatchedFollowing": "Aucun jeton de ce portefeuille n'a encore d'identité à suivre. Pour en suivre une autre, utilisez Suivre une identité ci-dessous.",
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
       "foundAutomaticallyHelp": "Les clés de ce portefeuille ont créé cette identité ou publié ses métadonnées, elle a donc été trouvée dans son propre historique et son UTXO est maintenant écarté de la sélection des pièces. Retirez-la de la liste si vous préférez qu'il n'en soit pas ainsi.",
