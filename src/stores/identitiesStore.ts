@@ -477,8 +477,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
     await withResolveLock(async () => {
       const currentUtxos = mainStore.walletUtxos;
       if (!currentUtxos) return;
-      const heldTokenCategories = (mainStore.tokenList ?? [])
-        .map(token => token.category)
+      // a category holding fungibles and NFTs has an entry for each in the token list
+      const tokenCategories = [...new Set((mainStore.tokenList ?? []).map(token => token.category))];
+      const heldTokenCategories = tokenCategories
         .filter(category => !identityCategories.value.includes(category) && !dismissedIdentities.value.includes(category));
       // Which of them to ask: every held category on a visit, up to the cap at open, and with
       // following off only the categories a held NFT of a Studio AuthKey's shape belongs to, so an

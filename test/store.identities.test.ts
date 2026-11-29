@@ -364,6 +364,23 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.followedTokenIdentities?.map(identity => identity.category)).toEqual([categoryB])
   })
 
+  // the token list has an entry for a category's fungibles and one for its NFTs
+  it('asks once about a category held as fungibles and NFTs', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    const answering = fetch as unknown as { mock: { calls: unknown[][] } }
+    const before = answering.mock.calls.length
+    store.tokenList = [{ category: categoryA, amount: 5n }, { category: categoryA, nfts: [] }]
+    await identitiesStore.followTokenIdentities('all')
+    const asked = answering.mock.calls.slice(before).flatMap((call) => {
+      const { variables } = JSON.parse((call[1] as RequestInit).body as string) as { variables: { hashes?: string[] } }
+      return variables.hashes ?? []
+    })
+    expect(asked).toEqual([`\\x${categoryA}`])
+    expect(identitiesStore.followedTokenIdentities?.map(identity => identity.category)).toEqual([categoryA])
+  })
+
   // the reservation writes go under whichever wallet is active when they run, so a pass writes
   // nothing once the wallet switched during its lookup, and writes all of them in one go otherwise,
   // ahead of the refresh a switch could land in
