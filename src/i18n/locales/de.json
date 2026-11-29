@@ -1911,6 +1911,7 @@
     "follow": {
       "header": "{count} verfolgte Identität eines Tokens in diesem Wallet | {count} verfolgte Identitäten von Tokens in diesem Wallet",
       "resolving": "Die Identitäten der Tokens in diesem Wallet werden nachgeschlagen",
+      "progress": "{done}/{total} Token",
       "searchPlaceholder": "Identitäten suchen...",
       "noMatch": "Keine Identitäten passen zur Suche"
     },
@@ -1992,8 +1993,8 @@
     },
     "publication": {
       "title": "Letzte Metadaten-Veröffentlichung",
-      "none": "Diese Identität hat noch nie Metadaten veröffentlicht.",
       "copyLocation": "Ort kopieren",
+      "none": "Diese Identität hat noch nie Metadaten veröffentlicht.",
       "checking": "wird geprüft...",
       "hash": "Veröffentlichter Hash:",
       "driftedPrompt": "Die Registry an einem dieser Orte passt nicht mehr zum Veröffentlichten. {link}",

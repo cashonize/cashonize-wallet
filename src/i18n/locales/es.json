@@ -1911,6 +1911,7 @@
     "follow": {
       "header": "{count} identidad seguida de un token de esta billetera | {count} identidades seguidas de tokens de esta billetera",
       "resolving": "Consultando las identidades de los tokens de esta billetera",
+      "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Buscar identidades...",
       "noMatch": "Ninguna identidad coincide con la búsqueda"
     },
@@ -1992,8 +1993,8 @@
     },
     "publication": {
       "title": "Última publicación de metadatos",
-      "none": "Esta identidad nunca ha publicado metadatos.",
       "copyLocation": "Copiar ubicación",
+      "none": "Esta identidad nunca ha publicado metadatos.",
       "checking": "comprobando...",
       "hash": "Hash publicado:",
       "driftedPrompt": "El registro en una de estas ubicaciones ya no coincide con lo publicado. {link}",

@@ -122,14 +122,19 @@
 
   // Re-resolving on every visit is the point of the page: the authhead moves whenever the identity's
   // metadata is updated elsewhere, and the reservations are rewritten from what comes back
-  // The followed list shows what the wallet's open found, which stops at a cap, until this visit's
-  // lookups of every held token are in: its count can still grow, and the heading says so
+  // A visit looks up every held token again, the list showing meanwhile and the heading saying
+  // so; only a list the open's cap left short waits for it
   const lookingUpFollowed = ref(false);
   // a card's publication check is due from the visit's start, though it runs only at the end; a
   // count, since a visit can start while the last one's reload still runs
   const reloadsRunning = ref(0);
+  const followProgressText = computed(() => {
+    const progress = identitiesStore.followProgress;
+    return progress ? t('identities.follow.progress', progress) : '';
+  });
   const reloading = computed(() => reloadsRunning.value > 0);
   async function reloadIdentities() {
+    const visitStarted = Date.now();
     reloadsRunning.value++;
     try {
       // the names first: the cards are up already, and a name the wallet open failed to fetch
@@ -137,9 +142,10 @@
       await fetchMissingMetadata();
       await identitiesStore.refreshIdentities();
       // the identities of every held token, all of them on a visit rather than the new ones at
-      // open; with following off, those of the held NFTs shaped like a key
+      // open, less what a lookup answered since the visit started; with following off, those of
+      // the held NFTs shaped like a key
       lookingUpFollowed.value = true;
-      await identitiesStore.followTokenIdentities(settingsStore.followTokenIdentities ? 'all' : 'keys')
+      await identitiesStore.followTokenIdentities(settingsStore.followTokenIdentities ? 'all' : 'keys', visitStarted)
         .finally(() => { lookingUpFollowed.value = false; });
       // after the resolving, which is what says where each publication is
       await identitiesStore.checkPublications();
@@ -507,7 +513,8 @@
           </InfoPopup>
           <q-toggle :model-value="settingsStore.followTokenIdentities" @update:model-value="toggleFollowTokenIdentities" dense />
         </div>
-        <div v-if="identitiesStore.followedTokenIdentities === undefined" class="description">{{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /></div>
+        <!-- a list the open's lookup left short waits for the visit's rather than showing a count still growing -->
+        <div v-if="identitiesStore.followedTokenIdentities === undefined || (reloading && identitiesStore.followedPartial)" class="description">{{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span></div>
         <div v-else class="follow-row">
           <div class="follow-head" @click="showTokenIdentities = !showTokenIdentities">
             <span>{{ t('identities.follow.header', group.identities.length) }}</span>
@@ -552,12 +559,20 @@
           </InfoPopup>
           <q-toggle :model-value="settingsStore.followTokenIdentities" @update:model-value="toggleFollowTokenIdentities" dense />
         </div>
+        <!-- a lookup that found none last time runs again on the visit, with no group to show it -->
+        <div v-if="settingsStore.followTokenIdentities && lookingUpFollowed" class="description">
+          {{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span>
+        </div>
       </div>
     </div>
   </fieldset>
 </template>
 
 <style scoped>
+/* the count's gap from the spinner, the same in each place it shows */
+.follow-progress {
+  margin-left: 6px;
+}
 .pending-watch {
   display: flex;
   align-items: center;

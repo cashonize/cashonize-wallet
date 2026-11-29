@@ -1911,6 +1911,7 @@
     "follow": {
       "header": "{count} identitas yang diikuti dari token di dompet ini | {count} identitas yang diikuti dari token di dompet ini",
       "resolving": "Mencari identitas token di dompet ini",
+      "progress": "{done}/{total} token",
       "searchPlaceholder": "Cari identitas...",
       "noMatch": "Tidak ada identitas yang cocok dengan pencarian"
     },
@@ -1992,8 +1993,8 @@
     },
     "publication": {
       "title": "Publikasi metadata terbaru",
-      "none": "Identitas ini belum pernah memublikasikan metadata.",
       "copyLocation": "Salin lokasi",
+      "none": "Identitas ini belum pernah memublikasikan metadata.",
       "checking": "memeriksa...",
       "hash": "Hash yang dipublikasikan:",
       "driftedPrompt": "Registry di salah satu lokasi ini tidak lagi sesuai dengan yang dipublikasikan. {link}",

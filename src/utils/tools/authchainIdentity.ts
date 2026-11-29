@@ -357,6 +357,8 @@ export async function resolveIdentities(
   extraKeyCategories: (category: string) => string[] = () => [],
   // the recent links serve the transaction history, which reads them for listed identities only
   withRecentLinks = true,
+  // told the count looked up after each batch, for a list long enough to take several
+  onProgress?: (resolvedCount: number) => void,
 ): Promise<IdentityState[]> {
   const authKeyGuards = guardsOpenedByHeldAuthKeys(walletUtxos);
   const answers = new Map<string, { value?: AuthHeadResult; reason: string }>();
@@ -377,6 +379,7 @@ export async function resolveIdentities(
       const reason = error instanceof Error ? error.message : String(error);
       for (const category of batch) answers.set(category, { reason });
     }
+    onProgress?.(start + batch.length);
   }
 
   return categories.map(category => {

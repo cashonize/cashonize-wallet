@@ -10,6 +10,7 @@ import { useStore } from "./store"
 import { useSettingsStore } from "./settingsStore"
 import {
   resolveIdentities,
+  authheadBatchSize,
   fetchAuthchainLinks,
   findPublication,
   type AuthchainBackends,
@@ -68,8 +69,15 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // never news. What it is for is noticing an authhead arriving here, which promotes the identity
   // to the list.
   const followedTokenIdentities = ref(undefined as (IdentityState[] | undefined));
+  // how far the lookup of the held tokens is, while it takes more than one batch
+  const followProgress = ref(undefined as ({ done: number, total: number } | undefined));
+  // the open's lookup stopped at the cap, so the list is short of the held tokens until a visit's
+  const followedPartial = ref(false);
   // a first open on a wallet holding hundreds of categories does a bounded amount of work
   const followedPerOpenCap = 100;
+  // when each held category's lookup last answered, so a visit queued behind the open's lookup
+  // asks only what that one left out
+  let followedAnsweredAt = new Map<string, number>();
   // What each listed identity's published registry locations actually serve, keyed by category.
   // Kept beside the identities rather than on them: resolution reads the chain, this reads the
   // hosting, and one can be present without the other.
@@ -105,6 +113,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
     watchedIdentities.value = loadIdentityList('watched', network, walletName);
     identities.value = undefined;
     followedTokenIdentities.value = undefined;
+    followProgress.value = undefined;
+    followedPartial.value = false;
+    followedAnsweredAt = new Map();
     identityPublicationTxids.value = [];
     announcement.value = undefined;
     openCheckError.value = undefined;
@@ -473,7 +484,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // up would leave the group half filled until the page's visit, since the states are not persisted.
   // Nothing is listed or reserved here except an identity whose authhead, or whose AuthKey, turns
   // out to be in this wallet, which is listed and announced.
-  async function followTokenIdentities(scope: 'open' | 'all' | 'keys') {
+  // A visit passes when it started, and what has answered since is not asked again.
+  async function followTokenIdentities(scope: 'open' | 'all' | 'keys', answeredSince?: number) {
     await withResolveLock(async () => {
       const currentUtxos = mainStore.walletUtxos;
       if (!currentUtxos) return;
@@ -485,15 +497,40 @@ export const useIdentitiesStore = defineStore('identities', () => {
       // following off only the categories a held NFT of a Studio AuthKey's shape belongs to, so an
       // AuthKey handed to this wallet is recognised and held back whatever the setting says.
       let categoriesToResolve = heldTokenCategories;
+      // the count runs against every held category, so the open's lookup and the visit's after it
+      // read as one: the visit's starts where the open's ended
+      let alreadyAnswered = 0;
+      let total = heldTokenCategories.length;
       if (scope === 'open') categoriesToResolve = heldTokenCategories.slice(0, followedPerOpenCap);
+      // a list emptied meanwhile, the setting turned off and on, holds no answers to skip for
+      if (scope === 'all' && answeredSince !== undefined && followedTokenIdentities.value) {
+        categoriesToResolve = heldTokenCategories.filter(category => (followedAnsweredAt.get(category) ?? 0) < answeredSince);
+        alreadyAnswered = heldTokenCategories.length - categoriesToResolve.length;
+      }
       if (scope === 'keys') {
         categoriesToResolve = heldTokenCategories.filter(category => currentUtxos.some(utxo => isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT)));
+        total = categoriesToResolve.length;
       }
       const started = mainStore.currentInitializationToken();
       const withElectrum = scope === 'keys' || !mainStore.chaingraph;
       let resolved: IdentityState[] = [];
+      let answeredCategories: string[] = [];
       if (categoriesToResolve.length) {
-        resolved = await resolveIdentities(categoriesToResolve, authchainBackends(withElectrum), currentUtxos, extraKeyCategories, false);
+        let onProgress: ((done: number) => void) | undefined;
+        if (total > authheadBatchSize) {
+          // a pass of the last wallet runs on beside this wallet's, so it writes no progress
+          onProgress = (done) => {
+            if (!mainStore.walletSwitchedSince(started)) followProgress.value = { done: alreadyAnswered + done, total };
+          };
+          onProgress(0);
+        }
+        try {
+          resolved = await resolveIdentities(categoriesToResolve, authchainBackends(withElectrum), currentUtxos, extraKeyCategories, false, onProgress);
+        } finally {
+          if (!mainStore.walletSwitchedSince(started)) followProgress.value = undefined;
+        }
+        // the categories asked, before an AuthKey's gives way to the identity it guards
+        answeredCategories = resolved.filter(identity => identity.status !== 'unresolved').map(identity => identity.category);
         // An AuthKey's chain ends at the authhead of the identity it guards, so what was asked
         // about was the AuthKey and what comes back names the identity: it is that identity, with
         // its own metadata, that belongs on the list. In every scope, since a held AuthKey is a
@@ -524,6 +561,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
       }
       if (mainStore.walletSwitchedSince(started)) return;
       followedTokenIdentities.value = next;
+      followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
+      const answeredAt = Date.now();
+      for (const category of answeredCategories) followedAnsweredAt.set(category, answeredAt);
       const foundTokenIdentities = Object.keys(foundTokenIdentitiesMap);
       if (!foundTokenIdentities.length) return;
       unseenIdentities.value = addToIdentityList('unseen', ...walletKey(), foundTokenIdentities);
@@ -764,6 +804,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
     identityPublicationTxids,
     identities,
     followedTokenIdentities,
+    followProgress,
+    followedPartial,
     publicationChecks,
     publicationChecksRunning,
     identityHistories,

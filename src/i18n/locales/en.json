@@ -1911,6 +1911,7 @@
     "follow": {
       "header": "{count} followed identity of a token in this wallet | {count} followed identities of tokens in this wallet",
       "resolving": "Looking up the identities of the tokens in this wallet",
+      "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Search identities...",
       "noMatch": "No identities match your search"
     },
@@ -1992,8 +1993,8 @@
     },
     "publication": {
       "title": "Latest metadata publication",
-      "none": "This identity has never published metadata.",
       "copyLocation": "Copy location",
+      "none": "This identity has never published metadata.",
       "checking": "checking...",
       "hash": "Published hash:",
       "driftedPrompt": "The registry at one of these locations no longer matches what was published. {link}",

@@ -381,6 +381,52 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.followedTokenIdentities?.map(identity => identity.category)).toEqual([categoryA])
   })
 
+  // a visit queued behind the open's lookup asks only what that one left out, while a later visit
+  // asks everything again, since the authheads move
+  it('skips at a visit what was answered since the visit started', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA, [categoryB]: authheadB })
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    const answering = fetch as unknown as { mock: { calls: unknown[][] } }
+    const askedFrom = (before: number) => answering.mock.calls.slice(before).flatMap((call) => {
+      const { variables } = JSON.parse((call[1] as RequestInit).body as string) as { variables: { hashes?: string[] } }
+      return variables.hashes ?? []
+    })
+
+    const visitStarted = Date.now()
+    store.tokenList = [{ category: categoryA, amount: 5n }]
+    await identitiesStore.followTokenIdentities('open')
+    store.tokenList = [{ category: categoryA, amount: 5n }, { category: categoryB, amount: 1n }]
+    let before = answering.mock.calls.length
+    await identitiesStore.followTokenIdentities('all', visitStarted)
+    expect(askedFrom(before)).toEqual([`\\x${categoryB}`])
+    expect(identitiesStore.followedTokenIdentities?.map(identity => identity.category)).toEqual([categoryA, categoryB])
+
+    before = answering.mock.calls.length
+    await identitiesStore.followTokenIdentities('all', Date.now() + 1)
+    expect(askedFrom(before)).toEqual([`\\x${categoryA}`, `\\x${categoryB}`])
+  })
+
+  // an answer that did not resolve is no answer, so the visit asks it again
+  it('asks again at a visit what the open could not resolve', async () => {
+    const unknownCategory = 'ab'.repeat(32)
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    const answering = fetch as unknown as { mock: { calls: unknown[][] } }
+
+    const visitStarted = Date.now()
+    store.tokenList = [{ category: categoryA, amount: 5n }, { category: unknownCategory, amount: 1n }]
+    await identitiesStore.followTokenIdentities('open')
+    const before = answering.mock.calls.length
+    await identitiesStore.followTokenIdentities('all', visitStarted)
+    const asked = answering.mock.calls.slice(before).flatMap((call) => {
+      const { variables } = JSON.parse((call[1] as RequestInit).body as string) as { variables: { hashes?: string[] } }
+      return variables.hashes ?? []
+    })
+    expect(asked).toEqual([`\\x${unknownCategory}`])
+  })
+
   // the reservation writes go under whichever wallet is active when they run, so a pass writes
   // nothing once the wallet switched during its lookup, and writes all of them in one go otherwise,
   // ahead of the refresh a switch could land in

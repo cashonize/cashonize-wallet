@@ -1911,6 +1911,7 @@
     "follow": {
       "header": "{count} identité suivie d'un token de ce portefeuille | {count} identités suivies de tokens de ce portefeuille",
       "resolving": "Recherche des identités des tokens de ce portefeuille",
+      "progress": "{done}/{total} tokens",
       "searchPlaceholder": "Rechercher des identités...",
       "noMatch": "Aucune identité ne correspond à la recherche"
     },
@@ -1992,8 +1993,8 @@
     },
     "publication": {
       "title": "Dernière publication de métadonnées",
-      "none": "Cette identité n'a jamais publié de métadonnées.",
       "copyLocation": "Copier l'emplacement",
+      "none": "Cette identité n'a jamais publié de métadonnées.",
       "checking": "vérification...",
       "hash": "Hash publié :",
       "driftedPrompt": "Le registre à l'un de ces emplacements ne correspond plus à ce qui a été publié. {link}",
