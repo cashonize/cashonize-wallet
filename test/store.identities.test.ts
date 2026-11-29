@@ -1204,7 +1204,7 @@ describe('update notices for watched identities', () => {
 
   it('marks what changed since the identity was last seen', async () => {
     const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
-    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['transfer', 'reserve'])
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve', 'transfer'])
     identitiesStore.markUpdatesSeen(categoryA)
     expect(identitiesStore.unseenUpdates).toEqual({})
   })

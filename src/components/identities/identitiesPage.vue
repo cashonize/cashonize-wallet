@@ -544,6 +544,9 @@
         <div v-if="showNoticeOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
           <div v-for="type in identityUpdateTypes" :key="type" class="option-item">
             {{ t(`identities.notices.types.${type}`) }}
+            <InfoPopup>
+              <div style="max-width: 300px;">{{ t(`identities.notices.typeHelp.${type}`) }}</div>
+            </InfoPopup>
             <q-toggle :model-value="settingsStore.identityNotificationTypes.includes(type)" @update:model-value="(on: boolean) => setNoticeType(type, on)" dense />
           </div>
           <div v-if="noticesOn && settingsStore.followTokenIdentities" class="option-item">

@@ -5,7 +5,8 @@ import type { IdentityState } from "src/utils/tools/authchainIdentity";
 
 // A burn ends the identity, so it comes with the transfers
 export type IdentityUpdateType = 'transfer' | 'reserve' | 'metadata';
-export const identityUpdateTypes: IdentityUpdateType[] = ['transfer', 'reserve', 'metadata'];
+// most told first: a metadata update is what a holder sees, a transfer the rarest
+export const identityUpdateTypes: IdentityUpdateType[] = ['metadata', 'reserve', 'transfer'];
 
 export interface IdentityBaseline {
   authhead: string;
@@ -59,8 +60,9 @@ export function updatesBetween(
 ): IdentityUpdate[] {
   if (before.authhead === after.authhead) return [];
   const updates: IdentityUpdate[] = [];
-  if (before.lock !== after.lock) {
-    updates.push({ kind: identity.status === 'burned' ? 'burned' : 'transfer', detectedAt: now });
+  if (after.publication && before.publication !== after.publication) {
+    const publishedAt = identity.publication?.timestamp;
+    updates.push({ kind: 'metadata', detectedAt: now, ...(publishedAt !== undefined ? { publishedAt } : {}) });
   }
   if (before.reserve !== after.reserve) {
     updates.push({ kind: 'reserve', detectedAt: now, from: before.reserve, to: after.reserve });
@@ -69,9 +71,8 @@ export function updatesBetween(
     // no NFT at all is '', apart from an immutable one, whose capability is 'none'
     updates.push({ kind: 'nft', detectedAt: now, from: before.nft ?? '', to: after.nft ?? '' });
   }
-  if (after.publication && before.publication !== after.publication) {
-    const publishedAt = identity.publication?.timestamp;
-    updates.push({ kind: 'metadata', detectedAt: now, ...(publishedAt !== undefined ? { publishedAt } : {}) });
+  if (before.lock !== after.lock) {
+    updates.push({ kind: identity.status === 'burned' ? 'burned' : 'transfer', detectedAt: now });
   }
   return updates;
 }

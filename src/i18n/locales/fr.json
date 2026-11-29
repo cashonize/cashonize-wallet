@@ -2214,9 +2214,14 @@
       "options": "Options des avis de mises à jour",
       "hint": "À l'ouverture du portefeuille et à chaque visite de cette page, chaque identité détenue ailleurs est comparée à son état lors de votre dernier passage. Ce qui a changé est signalé sur sa carte jusqu'à ce que vous le marquiez comme vu. Rien de plus n'est envoyé : ce sont les requêtes que la page fait déjà.",
       "types": {
-        "transfer": "Transferts",
+        "metadata": "Mises à jour des métadonnées",
         "reserve": "Réserve",
-        "metadata": "Mises à jour des métadonnées"
+        "transfer": "Transferts"
+      },
+      "typeHelp": {
+        "metadata": "Une nouvelle publication de métadonnées sur la chaîne de l'identité : son nom, son icône ou d'autres détails ont pu changer. La carte indique quand elle a été publiée.",
+        "reserve": "Des jetons émis depuis la réserve vers la circulation, ou placés dans celle-ci, et les changements du NFT conservé sur l'identité, comme l'abandon de son NFT de frappe.",
+        "transfer": "L'identité a été déplacée vers une autre adresse : son détenteur contrôle désormais ses métadonnées et sa réserve. Un brûlage, qui met fin à l'identité, est aussi signalé ici."
       },
       "followed": "Inclure la liste des identités de jetons suivies ({count})"
     },

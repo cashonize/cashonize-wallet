@@ -42,10 +42,10 @@ describe('identity update notices', () => {
       publication: { hash: 'cc'.repeat(32), uris: ['example.com'], timestamp: 1700000000 },
     })
     const updates = updatesBetween(before, baselineOf(moved, 2)!, moved, 2)
-    expect(updates.map(update => update.kind)).toEqual(['transfer', 'reserve', 'metadata'])
+    expect(updates.map(update => update.kind)).toEqual(['metadata', 'reserve', 'transfer'])
+    expect(updates[0]).toMatchObject({ publishedAt: 1700000000 })
     expect(updates[1]).toMatchObject({ from: '500', to: '300' })
-    expect(updates[2]).toMatchObject({ publishedAt: 1700000000 })
-    expect(updates.map(updateTypeOf)).toEqual(['transfer', 'reserve', 'metadata'])
+    expect(updates.map(updateTypeOf)).toEqual(['metadata', 'reserve', 'transfer'])
   })
 
   it('reads a burn as the end of the identity, among the transfers', () => {

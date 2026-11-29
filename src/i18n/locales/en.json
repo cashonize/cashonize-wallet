@@ -2214,9 +2214,14 @@
       "options": "Update notice options",
       "hint": "When the wallet opens and when you visit this page, each identity held elsewhere is compared with how it was when you last looked. What changed is marked on its card until you mark it seen. Nothing extra is sent anywhere: these are the lookups the page makes already.",
       "types": {
-        "transfer": "Transfers",
+        "metadata": "Metadata updates",
         "reserve": "Reserved supply",
-        "metadata": "Metadata updates"
+        "transfer": "Transfers"
+      },
+      "typeHelp": {
+        "metadata": "A new metadata publication on the identity's chain: its name, icon or other details may have changed. The card says when it was published.",
+        "reserve": "Tokens issued from the reserve into circulation, or moved into it, and changes to the NFT kept on the identity, such as giving up its minting NFT.",
+        "transfer": "The identity moved to another address, so whoever holds it now controls its metadata and reserve. A burn, which ends the identity, is told here too."
       },
       "followed": "Include the followed token identities list ({count})"
     },

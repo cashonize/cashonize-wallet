@@ -2214,9 +2214,14 @@
       "options": "Opsi pemberitahuan pembaruan",
       "hint": "Saat dompet dibuka dan setiap kali Anda membuka halaman ini, setiap identitas yang dipegang di tempat lain dibandingkan dengan keadaannya saat terakhir Anda melihat. Yang berubah ditandai pada kartunya sampai Anda menandainya sudah dilihat. Tidak ada yang dikirim tambahan: ini adalah pencarian yang memang sudah dilakukan halaman ini.",
       "types": {
-        "transfer": "Transfer",
+        "metadata": "Pembaruan metadata",
         "reserve": "Pasokan cadangan",
-        "metadata": "Pembaruan metadata"
+        "transfer": "Transfer"
+      },
+      "typeHelp": {
+        "metadata": "Publikasi metadata baru pada rantai identitas: nama, ikon, atau detail lainnya mungkin berubah. Kartu menunjukkan kapan diterbitkan.",
+        "reserve": "Token yang diterbitkan dari cadangan ke peredaran, atau dipindahkan ke dalamnya, dan perubahan pada NFT yang disimpan pada identitas, seperti melepas NFT pencetakannya.",
+        "transfer": "Identitas dipindahkan ke alamat lain, sehingga pemegangnya sekarang mengendalikan metadata dan cadangannya. Pembakaran, yang mengakhiri identitas, juga diberitahukan di sini."
       },
       "followed": "Sertakan daftar identitas token yang diikuti ({count})"
     },

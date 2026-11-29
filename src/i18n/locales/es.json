@@ -2214,9 +2214,14 @@
       "options": "Opciones de avisos de cambios",
       "hint": "Al abrir la billetera y cada vez que visitas esta página, cada identidad que se tiene en otro lugar se compara con cómo estaba la última vez que miraste. Lo que cambió se marca en su tarjeta hasta que lo marques como visto. No se envía nada más: son las consultas que la página ya hace.",
       "types": {
-        "transfer": "Transferencias",
+        "metadata": "Cambios de metadatos",
         "reserve": "Suministro reservado",
-        "metadata": "Cambios de metadatos"
+        "transfer": "Transferencias"
+      },
+      "typeHelp": {
+        "metadata": "Una nueva publicación de metadatos en la cadena de la identidad: su nombre, icono u otros datos pueden haber cambiado. La tarjeta indica cuándo se publicó.",
+        "reserve": "Tokens emitidos desde la reserva a la circulación, o movidos a ella, y cambios en el NFT que guarda la identidad, como renunciar a su NFT de acuñación.",
+        "transfer": "La identidad se movió a otra dirección, así que quien la tiene ahora controla sus metadatos y su reserva. También se avisa aquí de una quema, que pone fin a la identidad."
       },
       "followed": "Incluir la lista de identidades de tokens seguidas ({count})"
     },

@@ -2214,9 +2214,14 @@
       "options": "Optionen für Update-Hinweise",
       "hint": "Beim Öffnen des Wallets und bei jedem Besuch dieser Seite wird jede woanders gehaltene Identität mit ihrem Stand beim letzten Mal verglichen. Was sich geändert hat, wird auf ihrer Karte markiert, bis du es als gesehen markierst. Dafür wird nichts zusätzlich gesendet: Es sind die Abfragen, die die Seite ohnehin macht.",
       "types": {
-        "transfer": "Übertragungen",
+        "metadata": "Metadaten-Updates",
         "reserve": "Reservierter Vorrat",
-        "metadata": "Metadaten-Updates"
+        "transfer": "Übertragungen"
+      },
+      "typeHelp": {
+        "metadata": "Eine neue Metadaten-Veröffentlichung in der Kette der Identität: Name, Symbol oder andere Angaben können sich geändert haben. Die Karte zeigt, wann sie veröffentlicht wurde.",
+        "reserve": "Token, die aus der Reserve in Umlauf gebracht oder in sie verschoben wurden, und Änderungen am NFT auf der Identität, etwa die Aufgabe ihres Minting-NFTs.",
+        "transfer": "Die Identität wurde an eine andere Adresse verschoben, also bestimmt jetzt deren Inhaber über Metadaten und Reserve. Auch ein Verbrennen, das die Identität beendet, wird hier gemeldet."
       },
       "followed": "Die Liste der verfolgten Token-Identitäten einbeziehen ({count})"
     },
