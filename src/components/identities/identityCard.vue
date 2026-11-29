@@ -608,7 +608,7 @@
       <ul>
         <li v-for="(update, index) in updates" :key="index">{{ updateLine(update) }}</li>
       </ul>
-      <button type="button" class="plain-button action-link" @click="identitiesStore.markUpdatesSeen(identity.category)">
+      <button type="button" class="mark-seen" @click="identitiesStore.markUpdatesSeen(identity.category)">
         {{ t('identities.updates.markSeen') }}
       </button>
     </div>
@@ -1014,6 +1014,12 @@
   color: white;
   font-weight: 600;
   cursor: pointer;
+}
+/* a small action closing the list, not one the full button size fits */
+.mark-seen {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 0.9em;
 }
 .update-list ul {
   margin: 4px 0 6px 1.2em;
