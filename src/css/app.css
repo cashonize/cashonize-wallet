@@ -386,6 +386,26 @@ input[type='number'] {
   opacity: 1;
 }
 
+/* the panel an options toggle opens, the same on every page that has one */
+.options-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 25px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background-color: var(--color-background-soft);
+  border-radius: 6px;
+}
+body.dark .options-panel {
+  background-color: #232326;
+}
+.option-item {
+  margin-top: -5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* segmented pill bar used as a type filter in several views */
 .type-filter {
   display: inline-flex;

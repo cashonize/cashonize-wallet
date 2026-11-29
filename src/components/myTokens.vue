@@ -163,7 +163,7 @@
       </button>
     </div>
 
-    <div v-if="store.tokenList?.length && showOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+    <div v-if="store.tokenList?.length && showOptions" class="options-panel">
       <div class="option-item">
         <label for="filterTokens">{{ t('tokens.filter.label') }}</label>
         <select v-model="settingsStore.tokenDisplayFilter" @change="setFilter(($event.target as HTMLSelectElement).value)" name="filterTokens">
@@ -223,25 +223,9 @@
   margin: 10px;
 }
 
+/* inset like the token list below it */
 .options-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px 25px;
-  padding: 10px 12px;
   margin: 0 10px 10px 10px;
-  background-color: var(--color-background-soft);
-  border-radius: 6px;
-}
-
-.options-panel.dark {
-  background-color: #232326;
-}
-
-.option-item {
-  margin-top: -5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .option-item select {

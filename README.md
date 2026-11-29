@@ -60,6 +60,7 @@ Cashonize can be locked with a PIN: an app lock asked when the wallet opens and 
 - **Identities you follow** - Optionally follows your tokens' issuer identities, and protects any that reach you
 - **Metadata publishing** - Verifies your BCMR registry against its on-chain hash and publishes it
 - **AuthKey support** - Recognizes and protects AuthKey NFTs and shows the identities they control
+- **Identity update notifications** - Marks what changed on the identities you watch
 
 ## Platforms
 

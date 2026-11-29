@@ -145,12 +145,28 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   every identity the key opens, since that is read off the resolved states rather than off
   the key's chain.
 
-Watched identities reserve nothing and are listed apart from owned ones; the followed token
-identities are a third, collapsed group. Whenever the wallet holds something back the user
-did not ask it to, a coin found in its history, a key, a promotion, it says so in a dialog
-naming the token and why it is this wallet's. A watched identity whose
-authhead arrives is told as an arrival, across restarts: the resolve keeps which listed
-identities were held elsewhere last time, and that is the one thing it keeps.
+The page has two tabs, the identities this wallet follows and the ones it controls. It opens on
+the followed, where a token holder's are, and only on the controlled when it has just found
+some; it never moves the user afterwards. Watched identities reserve nothing and are on the
+follow tab; the followed token identities are a collapsed group below them. Whenever the wallet
+holds something back the user did not ask it to, a coin found in its history, a key, a
+promotion, it says so in a dialog naming the token and why it is this wallet's. A watched
+identity whose authhead arrives is told as an arrival, across restarts: the resolve keeps which
+listed identities were held elsewhere last time.
+
+**Update notices** for the identities held elsewhere are off until the user picks a kind on the
+follow tab: metadata updates, reserved supply, transfers (a burn among them); the followed
+token identities count too while following is on, from when it was last turned on. Each resolve
+that runs anyway, at open and on the page's visit, compares an identity's authhead state with
+how it was last seen: who holds the identity output, the reserve and the NFT on it, the last
+publication's hash. A move alone is a transfer; one that comes with a publication, a reserve or
+an NFT change is the holder's own operation, which an HD wallet sends to a fresh address of its
+own. An identity held here in between starts over, so this wallet's own operations are not told
+as news. What changed is marked on the card, counted on the tab and the menu row, until marked
+seen; nothing else is sent anywhere, and the hosting is not reached. It compares states rather
+than walking the links between them, so something done and undone between two looks is not
+seen; the identity's history has every link. A first sighting, and one made before the notices
+were last turned on, only record (`utils/tools/identityUpdates.ts`).
 
 ## Spec versus convention
 
@@ -240,11 +256,8 @@ identities were held elsewhere last time, and that is the one thing it keeps.
 - **The token metadata indexer** indexes token identities only, keyed by category. That is
   why the identities page resolves and verifies registries itself, and why a non-token
   identity's card shows no name yet: that would come from its registry, which nothing reads
-  for display today (see the future items). What it is for is the size of a
-  registry: it answers per category and per NFT commitment, while a collection's registry
-  file describes every NFT and runs to megabytes (about 2 to 10 MB for several collections
-  on mainnet), all of which a wallet holding one of its NFTs would download and parse for a
-  name and an icon. A hash verifies only the whole file, so verifying cannot be done in parts.
+  for display today (see the future items). What it is for is under The indexer's API over
+  fetching registries in full.
 - **Two indexers, not cross-checked.** What a card shows of an identity, its name, symbol,
   decimals and icon, comes from the token metadata indexer, which follows the authchain and
   fetches the registry by itself; where the chain is and what it last published comes from
@@ -260,6 +273,20 @@ identities were held elsewhere last time, and that is the one thing it keeps.
   The CashTokens CHIP defines reserved supply by capability instead, and the two
   definitions have not been reconciled; that is tracked upstream in
   [chip-bcmr issue #19](https://github.com/bitjson/chip-bcmr/issues/19).
+
+## The indexer's API over fetching registries in full
+
+A registry is one file, and a collection's describes every NFT in it: several on mainnet run
+to about 2 to 10 MB. The token metadata indexer answers per category and per NFT commitment,
+so a wallet holding one NFT of a collection fetches a few KB for its name and icon, where the
+file itself would be all of it downloaded and parsed. A publication's hash verifies only the
+whole file, so verifying cannot be done in parts either. A fungible token's registry is a few
+KB, and fetching and verifying it is cheap.
+
+So anything the wallet reads from a registry file of its own, rather than the indexer's
+answer, is bounded by this: the page's publication check, which downloads what every
+location serves to hash it, the metadata read from the chain rather than the indexer, and
+saying what a metadata update changed (see the future items).
 
 ## Electrum has no spender lookup
 
@@ -283,7 +310,8 @@ the place to use it once a configurable server offers it.
 - `src/utils/tools/authchainIdentity.ts`: the publication format, the operations' outputs,
   the resolve, the chain's history.
 - `src/utils/tools/registryFile.ts`: fetching, hashing and reading the hosted registry file.
-- `src/utils/tools/identityLists.ts`: the persisted lists.
+- `src/utils/tools/identityLists.ts`: the persisted lists, and the update notices' maps.
+- `src/utils/tools/identityUpdates.ts`: an identity's state as last seen, and what changed since.
 - `src/queryChainGraph.ts`: the authhead and history queries.
 - `src/utils/tools/electrumAuthchain.ts`: the same answers walked over electrum, the fallback.
 - `src/utils/tools/identityDetection.ts`: the two markers read off the wallet's transactions.
@@ -315,30 +343,28 @@ What the standard enables that the wallet does not do yet:
   current publication output on every operation, one more output of 40 to 110 bytes each
   time, or have the spec say that the last publication on the chain is the current one,
   which is what every implementation already does.
-- **Token metadata from the authchain, without the indexer.** The wallet can follow every
-  held token's authchain and read the last publication on it; fetching that registry and
-  hashing it against the chain gives a held token's name, symbol, decimals and icon
-  verified rather than served. For a fungible token's registry, a few KB, that makes the
-  token metadata indexer an optional trusted dependency, a cache in front of what the wallet
-  can check, and removes the indexer's limit to token identities. A collection's registry
-  stays the indexer's, since verifying it means downloading all of it (see the indexer
-  above). The following is off by default for now, because resolving the held tokens'
-  chains costs the instance a Chaingraph request per 25 categories at every wallet open, up
-  to four in a row for the hundred an open asks, each a few seconds of the instance's time,
-  and what it buys today is noticing an identity never listed here whose UTXO reaches this
-  wallet; a key that reaches it is recognised by its shape whatever the setting says. It is
-  a realistic goal over time: a registry cached by the hash the chain committed to is fetched once per
-  publication, not per open, so what remains is the resolve, which is what noticing a
-  change costs.
-- **Change notices for held tokens.** The spec asks clients to surface a change to a held
-  token's name, symbol, decimals or icon, and a burned identity. A notice rests on the chain,
-  so it can say what happened there: a new publication, its date and a way into the
-  identity's history, where the user sees how metadata updates work. The followed tier, when
-  it is on, resolves every held token's identity already; a notice needs the last seen
-  publication hash and the four shown fields persisted per category, and a comparison on the
-  next resolve. The new fields come from the verified file, or from the indexer for a
-  collection's registry too large to fetch, said as such. A publication can be noticed at
-  open, but the hosting is reached only on the page's visit, as for every other fetch.
+- **Token metadata from the authchain, without the indexer.** The wallet can follow every held
+  token's authchain and read the last publication on it; fetching that registry and hashing it
+  against the chain gives a held token's name, symbol, decimals and icon verified rather than
+  served. For a fungible token's registry, a few KB, that makes the token metadata indexer an
+  optional trusted dependency, a cache in front of what the wallet can check, and removes the
+  indexer's limit to token identities. A collection's registry stays the indexer's, since
+  verifying it means downloading all of it (see The indexer's API over fetching registries in
+  full). The following is off by default for now, because resolving the held tokens' chains
+  costs the instance a Chaingraph request per 25 categories at every wallet open, up to four
+  in a row for the hundred an open asks, each a few seconds of the instance's time, and what
+  it buys today is noticing an identity never listed here whose UTXO reaches this wallet; a
+  key that reaches it is recognised by its shape whatever the setting says. It is a realistic
+  goal over time: a registry cached by the hash the chain committed to is fetched once per
+  publication, not per open, so what remains is the resolve, which is what noticing a change
+  costs.
+- **What a metadata update changed.** The spec asks clients to surface a change to a held
+  token's name, symbol, decimals or icon. The update notices say a new publication was made
+  and when; saying what it changed needs the four shown fields persisted per category beside
+  the publication hash, read from the verified file, or from the indexer for a collection's
+  registry, which runs to megabytes and is verified only whole (see The indexer's API over
+  fetching registries in full), said as such. The hosting is reached only on the page's visit,
+  as for every other fetch.
 - **Cross-checking the indexer.** For a listed identity the page's publication check
   downloads what every location serves already, hashes it and keeps only a status. Keeping
   the verified file and comparing its current snapshot's name, symbol, decimals and icon

@@ -2,8 +2,8 @@
   // One identity: what it is, where it lives, what it published, and the operations on it, all of
   // them the same spend of the authhead. Closed, it shows its states; open, the details and the
   // actions. Which form is open and what is running are the page's, handed to every card.
-  import { computed, ref, watch } from 'vue'
-  import { runIdentityAction, type CardAction, type OpenAction, type Outcome } from './identityActions'
+  import { computed, inject, ref, watch } from 'vue'
+  import { identityActionStateKey, runIdentityAction, type CardAction, type Outcome } from './identityActions'
   import identityHistory from './identityHistory.vue'
   import { useStore } from 'src/stores/store'
   import { useIdentitiesStore } from 'src/stores/identitiesStore'
@@ -13,6 +13,11 @@
   import InfoPopup from 'src/components/general/InfoPopup.vue'
   import TokenIcon from 'src/components/general/TokenIcon.vue'
   import publicationLocations from './publicationLocations.vue'
+  import type { IdentityUpdate } from 'src/utils/tools/identityUpdates'
+  import { useQuasar } from 'quasar'
+  import { HDWallet } from '@cashonize/bch-wallet-lib'
+  import { toTokenAddress } from 'src/utils/addressValidation'
+  import HdAddressSelectDialog from 'src/components/general/hdAddressSelectDialog.vue'
   import {
     copyToClipboard,
     formatBch,
@@ -59,10 +64,12 @@
     expanded: boolean,
     foundAutomatically: boolean,
     checkingPublication: boolean, // the page's check of the listed identities' publications is due or running
+    updates?: IdentityUpdate[] | undefined, // what changed since last seen, while the update notices are on
   }>()
   const emit = defineEmits<{ toggle: [] }>()
-  const openAction = defineModel<OpenAction | undefined>('openAction', { required: true })
-  const runningAction = defineModel<string | undefined>('runningAction', { required: true })
+  const actionState = inject(identityActionStateKey)
+  if (!actionState) throw new Error('identityCard is used outside the identities page')
+  const { openAction, runningAction } = actionState
 
   const store = useStore()
   const identitiesStore = useIdentitiesStore()
@@ -163,6 +170,25 @@
   const reserveInput = computed(() => toTypedAmount(formatTokenAmountFromBigInt(reserve.value, tokenDecimals.value)));
   const reserveDisplay = computed(() => formatTokenAmountWithSymbol(reserve.value, identityMetadata.value));
 
+  function updateLine(update: IdentityUpdate) {
+    if (update.kind === 'reserve') {
+      const from = formatTokenAmountWithSymbol(BigInt(update.from ?? '0'), identityMetadata.value);
+      const to = formatTokenAmountWithSymbol(BigInt(update.to ?? '0'), identityMetadata.value);
+      return t('identities.updates.reserve', { from, to });
+    }
+    if (update.kind === 'nft') {
+      return t('identities.updates.nft', {
+        from: t(`identities.updates.nftKind.${update.from || 'absent'}`),
+        to: t(`identities.updates.nftKind.${update.to || 'absent'}`),
+      });
+    }
+    if (update.kind === 'metadata') {
+      if (!update.publishedAt) return t('identities.updates.metadataUnconfirmed');
+      return t('identities.updates.metadata', { date: new Date(update.publishedAt * 1000).toLocaleDateString() });
+    }
+    return t(`identities.updates.${update.kind}`);
+  }
+
   // An IPFS CID cannot serve content other than its own, so a mismatch there says something
   // different from an edited file at an HTTPS location
   function uriStatusText(uri: string, status: PublicationUriStatus) {
@@ -254,6 +280,24 @@
   const currentRegistry = ref<RegistrySummary | undefined>(undefined);
   const issueAmount = ref("");
   const issueDestination = ref("");
+  const $q = useQuasar();
+  const isHdWallet = computed(() => store._wallet instanceof HDWallet);
+  function pickIssueDestination() {
+    if (!isHdWallet.value) {
+      issueDestination.value = store.currentTokenDepositAddress;
+      return;
+    }
+    $q.dialog({
+      component: HdAddressSelectDialog,
+      componentProps: {
+        title: t('requestPayment.selectAddress'),
+        hint: t('identities.reserve.issue.selectAddressHint'),
+        allowChangeAddresses: false,
+      },
+    }).onOk((address: string) => {
+      issueDestination.value = toTokenAddress(address);
+    });
+  }
   const addToReserveAmount = ref("");
   const destination = ref("");
   const keyDestination = ref("");
@@ -545,11 +589,12 @@
 
     <div v-if="carriesLine">{{ carriesLine }}</div>
     <div v-if="issuedLine">{{ issuedLine }}</div>
-    <div v-if="!expanded && publicationPending" class="publication-badge-row">
-      <span class="publication-badge muted checking">{{ t('identities.publication.checking') }}</span>
-    </div>
-    <div v-else-if="!expanded && publicationSummary" class="publication-badge-row">
-      <InfoPopup>
+    <div v-if="!expanded && (updates?.length || publicationPending || publicationSummary)" class="publication-badge-row">
+      <button v-if="updates?.length" type="button" class="plain-button publication-badge update-badge" @click="emit('toggle')">
+        {{ t('identities.updates.badge', updates.length) }}
+      </button>
+      <span v-if="publicationPending" class="publication-badge muted checking">{{ t('identities.publication.checking') }}</span>
+      <InfoPopup v-else-if="publicationSummary">
         <template #trigger>
           <span class="publication-badge" :class="badgeTone(publicationSummary.status)">{{ publicationSummary.text }}</span>
         </template>
@@ -558,6 +603,15 @@
     </div>
 
     <template v-if="expanded">
+    <div v-if="updates?.length" class="section update-list">
+      <div>{{ t('identities.updates.title') }}</div>
+      <ul>
+        <li v-for="(update, index) in updates" :key="index">{{ updateLine(update) }}</li>
+      </ul>
+      <button type="button" class="plain-button action-link" @click="identitiesStore.markUpdatesSeen(identity.category)">
+        {{ t('identities.updates.markSeen') }}
+      </button>
+    </div>
     <div v-if="genesisSupplyLine">
       {{ genesisSupplyLine }}
       <InfoPopup v-if="identity.genesisSupply === maxTokenSupply">
@@ -764,8 +818,17 @@
         <input v-model="issueAmount" inputmode="decimal" :placeholder="t('identities.reserve.issue.amountPlaceholder')">
         <button @click="issueAmount = reserveInput">{{ t('tokenItem.actions.max') }}</button>
       </div>
-      <div class="input-with-button">
+      <div class="issue-amount">
         <input v-model="issueDestination" :placeholder="t('identities.reserve.issue.destinationPlaceholder')">
+        <button
+          type="button"
+          class="pick-address"
+          :title="isHdWallet ? t('requestPayment.selectAddress') : t('identities.reserve.issue.ownAddress')"
+          :aria-label="isHdWallet ? t('requestPayment.selectAddress') : t('identities.reserve.issue.ownAddress')"
+          @click="pickIssueDestination()"
+        >
+          <q-icon name="expand_more" size="20px" />
+        </button>
       </div>
       <input
         @click="issueFromReserve()"
@@ -944,6 +1007,18 @@
   border-radius: 10px;
   border: 1px solid currentColor;
 }
+/* filled, where the status pills are outlined: news to look at, not a state */
+.update-badge {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.update-list ul {
+  margin: 4px 0 6px 1.2em;
+  padding: 0;
+}
 .publication-badge.verified {
   color: var(--color-primary);
 }
@@ -1004,6 +1079,11 @@
 .identity-menu-trigger {
   cursor: pointer;
   flex: none;
+}
+.pick-address {
+  flex: none;
+  margin: 0;
+  padding: 0 12px;
 }
 .issue-amount {
   display: flex;

@@ -10,6 +10,7 @@ import { defaultWalletName } from "./constants";
 import { storedElectrumMode, type ElectrumServerMode } from "src/utils/wallet/electrumServers";
 import { appNetworks, type AppNetwork } from "src/utils/wallet/networks";
 import { i18n } from 'src/boot/i18n'
+import { identityUpdateTypes, type IdentityUpdateType } from "src/utils/tools/identityUpdates";
 const { t } = i18n.global
 
 // The per-network options: each network's default and storage key. Mainnet and chipnet keep the
@@ -157,6 +158,11 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   // whether a dapp transaction may spend an identity UTXO this wallet holds; off, it is refused
   // the way a pledged coin is, since no dapp builds such a transaction yet and an accident is final
   const allowDappIdentitySpends = ref(false);
+  // The identities page's update notices, read here since the resolve at wallet open needs them.
+  // No kind chosen is the notices off; a sighting recorded before `since` is a new start.
+  const identityNotificationTypes = ref<IdentityUpdateType[]>([]);
+  const identityNotificationsFollowedSince = ref(0);
+  const identityNotificationsSince = ref(0);
   // developer settings
   const mintNfts = ref(false);
   // whether the identities page offers to add an identity that is not a token; off, since the
@@ -422,6 +428,17 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   localStorage.removeItem("authchains");
   const readAllowDappIdentitySpends = localStorage.getItem("allowDappIdentitySpends");
   if (readAllowDappIdentitySpends) allowDappIdentitySpends.value = readAllowDappIdentitySpends == "true";
+  identityNotificationsSince.value = Number(localStorage.getItem("identityNotificationsSince") ?? 0) || 0;
+  identityNotificationsFollowedSince.value = Number(localStorage.getItem("identityNotificationsFollowedSince") ?? 0) || 0;
+  const readIdentityNotificationTypes = localStorage.getItem("identityNotificationTypes");
+  if (readIdentityNotificationTypes) {
+    try {
+      const parsed = JSON.parse(readIdentityNotificationTypes) as IdentityUpdateType[];
+      identityNotificationTypes.value = identityUpdateTypes.filter(type => parsed.includes(type));
+    } catch {
+      // a corrupt value reads as the default
+    }
+  }
   const readNonTokenIdentities = localStorage.getItem("nonTokenIdentities");
   if (readNonTokenIdentities) nonTokenIdentities.value = readNonTokenIdentities == "true";
 
@@ -720,6 +737,9 @@ export const useSettingsStore = defineStore('settingsStore', () => {
     mintNfts,
     followTokenIdentities,
     allowDappIdentitySpends,
+    identityNotificationTypes,
+    identityNotificationsSince,
+    identityNotificationsFollowedSince,
     nonTokenIdentities,
     strictWcSchema,
     showPrivateKeyWif,

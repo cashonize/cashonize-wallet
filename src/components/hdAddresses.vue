@@ -151,7 +151,6 @@
     return rows.filter(row => row.balance > 0n);
   }
 
-
   // The search of a long list. It reads only while its field shows, so a query typed on one tab
   // does not go on filtering a shorter one that has no field to clear it in.
   const searchQuery = ref("");
@@ -262,7 +261,7 @@
       </button>
     </div>
 
-    <div v-if="showOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+    <div v-if="showOptions" class="options-panel">
       <div class="option-item">
         {{ t('hdAddresses.hideZeroBalances') }} <q-toggle v-model="hideZeroBalances" dense />
       </div>
@@ -498,27 +497,6 @@
   }
 }
 
-.options-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px 25px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background-color: var(--color-background-soft);
-  border-radius: 6px;
-}
-
-.options-panel.dark {
-  background-color: #232326;
-}
-
-.option-item {
-  margin-top: -5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .description {
   opacity: 0.6;
   margin: 5px 0 10px 0;
@@ -747,7 +725,6 @@ body.dark .qr-card {
 .switchAddressButton {
   transition: transform 0.3s;
 }
-
 
 /* wide enough that the last line of the address still has room for the copy icon,
    which otherwise drops onto a line of its own */

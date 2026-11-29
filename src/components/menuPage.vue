@@ -1096,6 +1096,7 @@
       <div class="menu-group menu-rows">
         <MenuRow icon="badge" :label="t('settings.menu.identities')" :description="t('settings.menu.identitiesDescription')" @click="store.changeView(19)">
           <span v-if="identitiesStore.unseenIdentities.length" class="description">{{ t('settings.menu.newCount', identitiesStore.unseenIdentities.length) }}</span>
+          <span v-if="identitiesStore.unseenUpdateCount" class="description">{{ t('settings.menu.updatesCount', identitiesStore.unseenUpdateCount) }}</span>
         </MenuRow>
         <MenuRow icon="add_circle" :label="t('settings.menu.createTokens')" :description="t('settings.menu.createTokensDescription')" @click="store.changeView(6)" />
       </div>
@@ -1128,6 +1129,7 @@
 
         <MenuRow icon="generating_tokens" :label="t('settings.menu.tokenCreation')" @click="openSection(12)">
           <span v-if="identitiesStore.unseenIdentities.length" class="description">{{ t('settings.menu.newCount', identitiesStore.unseenIdentities.length) }}</span>
+          <span v-if="identitiesStore.unseenUpdateCount" class="description">{{ t('settings.menu.updatesCount', identitiesStore.unseenUpdateCount) }}</span>
         </MenuRow>
 
         <MenuRow icon="settings" :label="t('settings.title')" @click="openSection(10)" />

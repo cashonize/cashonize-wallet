@@ -1,5 +1,6 @@
 // The lists the identities feature persists, all per wallet per network and all of them ids,
-// categories or txids, in one localStorage shape. Nothing here knows what an authchain is.
+// categories or txids, in one localStorage shape, and the two maps keyed by category the update
+// notices keep. Nothing here knows what an authchain is.
 
 import { appNetworks, type AppNetwork } from "src/utils/wallet/networks";
 type Network = AppNetwork;
@@ -19,6 +20,14 @@ const identityListKeys = {
   // one-off cleanups already run, by name, so a later re-add by hand is not undone at the next open
   cleanups: 'identityCleanups',
 } as const;
+
+// per category: the identity as last seen, and the updates not yet marked seen
+const identityMapKeys = {
+  baselines: 'identityBaselines',
+  updates: 'identityUpdates',
+} as const;
+
+export type IdentityMap = keyof typeof identityMapKeys;
 
 export type IdentityList = keyof typeof identityListKeys;
 
@@ -79,12 +88,50 @@ export function clearIdentityList(list: IdentityList, network: Network, walletNa
   localStorage.removeItem(listKey(list, network, walletName));
 }
 
-// Every identity list on both networks: a future wallet created under the same name must not
-// inherit the old wallet's identities
+function mapKey(map: IdentityMap, network: Network, walletName: string): string {
+  return `${identityMapKeys[map]}-${network}-${walletName}`;
+}
+
+function readMap<T>(key: string): Record<string, T> {
+  const stored = localStorage.getItem(key);
+  if (!stored) return {};
+  try {
+    return JSON.parse(stored) as Record<string, T>;
+  } catch {
+    return {};
+  }
+}
+
+export function loadIdentityMap<T>(map: IdentityMap, network: Network, walletName: string): Record<string, T> {
+  return readMap<T>(mapKey(map, network, walletName));
+}
+
+// The same fresh read-modify-write as the lists; an undefined entry is removed
+export function updateIdentityMap<T>(
+  map: IdentityMap,
+  network: Network,
+  walletName: string,
+  changes: Record<string, T | undefined>,
+): Record<string, T> {
+  const key = mapKey(map, network, walletName);
+  const stored = readMap<T>(key);
+  for (const [category, value] of Object.entries(changes)) {
+    if (value === undefined) delete stored[category];
+    else stored[category] = value;
+  }
+  localStorage.setItem(key, JSON.stringify(stored));
+  return stored;
+}
+
+// Every identity list and map on both networks: a future wallet created under the same name must
+// not inherit the old wallet's identities
 export function removeIdentityData(walletName: string) {
   for (const network of appNetworks) {
     for (const list of Object.keys(identityListKeys) as IdentityList[]) {
       clearIdentityList(list, network, walletName);
+    }
+    for (const map of Object.keys(identityMapKeys) as IdentityMap[]) {
+      localStorage.removeItem(mapKey(map, network, walletName));
     }
   }
 }

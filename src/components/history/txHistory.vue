@@ -262,7 +262,7 @@
         </button>
       </div>
 
-      <div v-if="showOptions" class="options-panel" :class="{ dark: settingsStore.darkMode }">
+      <div v-if="showOptions" class="options-panel">
         <div class="option-item">
           <label for="filterTransactions">{{ t('history.filter.label') }}</label>
           <select v-model="selectedFilter" name="filterTransactions">
@@ -450,27 +450,6 @@ fieldset.item {
 /* base .type-filter pill bar styling is shared in app.css */
 .type-filter {
   margin-bottom: 10px;
-}
-
-.options-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px 25px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background-color: var(--color-background-soft);
-  border-radius: 6px;
-}
-
-.options-panel.dark {
-  background-color: #232326;
-}
-
-.option-item {
-  margin-top: -5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .option-item select {
@@ -700,7 +679,6 @@ body.dark .negative {
   gap: 6px;
   margin-right: 2px;
 }
-
 
 .tx-count {
   text-align: center;

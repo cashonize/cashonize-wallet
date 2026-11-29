@@ -352,7 +352,7 @@
       "type": "Tipo",
       "commitment": "Commitment",
       "viewIdentity": "Ver a identidade deste token",
-      "watchIdentity": "Observar a identidade deste token",
+      "watchIdentity": "Seguir a identidade deste token",
       "identityNote": "Quem pode atualizar os seus metadados, e cada atualização até agora",
       "seeDetailsOnExplorer": "Ver no TokenExplorer",
       "cauldronSection": "Cauldron DEX",
@@ -1643,6 +1643,7 @@
       "identities": "Identidades",
       "identitiesDescription": "As identidades de metadados que esta carteira tem ou segue",
       "newCount": "({count} nova) | ({count} novas)",
+      "updatesCount": "({count} alteração) | ({count} alterações)",
       "tokenCreation": "Identidades e criação de tokens"
     },
     "localization": {
@@ -1871,10 +1872,12 @@
   },
   "identities": {
     "title": "Identidades",
-    "description": "As identidades que esta carteira tem ou vigia.",
+    "description": "As identidades que esta carteira controla ou segue.",
     "modes": {
-      "identities": "Identidades",
-      "existing": "Adicionar existente",
+      "owned": "Identidades que controla",
+      "ownedShort": "Controladas",
+      "watched": "Identidades que segue",
+      "watchedShort": "Seguidas",
       "create": "Adicionar nova"
     },
     "learn": {
@@ -1886,7 +1889,7 @@
       "holdingLead": "O que significa ter uma identidade.",
       "holding": "O controlo de uma identidade é um único UTXO, não uma conta: o output 0 da última transação da identidade, a authhead. A cadeia de transações avança a partir da authbase, e o id de transação da authbase é o id permanente da identidade; para um token, esse é o id de categoria.",
       "custodyLead": "O que esta carteira faz com uma identidade que detém.",
-      "custody": "O UTXO de identidade é mantido fora dos envios comuns, junto com qualquer reserva de tokens fungíveis que carregue. Gastá-lo de propósito é como a identidade é transferida ou os seus metadados atualizados; os metadados em si são um ficheiro alojado para o qual a cadeia aponta pelo hash. Uma identidade que esta carteira não detém pode ser adicionada só observada: pode ver a sua informação, mas não atualizá-la.",
+      "custody": "O UTXO de identidade é mantido fora dos envios comuns, junto com qualquer reserva de tokens fungíveis que carregue. Gastá-lo de propósito é como a identidade é transferida ou os seus metadados atualizados; os metadados em si são um ficheiro alojado para o qual a cadeia aponta pelo hash. Uma identidade que esta carteira não controla pode ser seguida: vê a sua informação e alterações, mas não as pode mudar.",
       "readMoreLead": "Ler mais.",
       "readMore": "A norma BCMR na íntegra: {registries}. As identidades guardadas atrás de uma AuthKey seguem o padrão AuthGuard, que o {studio} implementa.",
       "registriesLink": "registos de metadados em cashtokens.org",
@@ -1895,9 +1898,11 @@
       "chainToggle": "Como a cadeia funciona"
     },
     "authbaseLabel": "Authbase / id do token:",
-    "resolving": "Procurando as suas identidades possuídas e observadas",
-    "empty": "Ainda não há identidades na lista. Uma que esta carteira fez encontra-se sozinha; uma que tem ou quer seguir adiciona-se pela sua authbase em {link}.",
-    "emptyLink": "Adicionar existente",
+    "resolvingOwned": "Procurando as identidades que controla",
+    "resolvingWatched": "Procurando as identidades que segue",
+    "emptyOwned": "Esta carteira ainda não controla nenhuma identidade. As que criou encontram-se sozinhas.",
+    "emptyWatched": "Ainda não segue nenhuma identidade. Siga uma pela sua authbase, ou ative abaixo o seguimento das identidades dos seus tokens.",
+    "emptyWatchedFollowing": "Ainda não segue nenhuma identidade. Siga uma pela sua authbase.",
     "detected": {
       "foundAutomatically": "encontrada automaticamente",
       "foundAutomaticallyHelp": "As chaves desta carteira criaram esta identidade ou publicaram os seus metadados, portanto ela foi encontrada no próprio histórico da carteira e o seu UTXO agora fica de fora da seleção de moedas. Tire-a da lista se preferir que não seja assim.",
@@ -1905,9 +1910,9 @@
       "allFoundAutomatically": "todas encontradas automaticamente",
       "allFoundAutomaticallyHelp": "As chaves desta carteira criaram estas identidades ou publicaram os seus metadados, ou esta carteira tem a AuthKey que as controla. Os seus UTXOs de identidade, ou as AuthKeys que os controlam, ficam de fora dos envios comuns; tire uma da lista se preferir que não seja assim."
     },
-    "ownedCount": "{count} identidade que esta carteira possui e gere | {count} identidades que esta carteira possui e gere",
+    "ownedCount": "{count} identidade que esta carteira controla | {count} identidades que esta carteira controla",
     "watchPending": "A procurar onde {name} é tida",
-    "watchedHeader": "{count} identidade só observada, não tida por esta carteira | {count} identidades só observadas, não tidas por esta carteira",
+    "watchedHeader": "{count} identidade que segue, controlada noutro lado | {count} identidades que segue, controladas noutro lado",
     "follow": {
       "header": "{count} identidade seguida de um token desta carteira | {count} identidades seguidas de tokens desta carteira",
       "resolving": "A consultar as identidades dos tokens desta carteira",
@@ -1919,15 +1924,15 @@
     "authheadLabel": "UTXO da identidade:",
     "authheadAmount": "Contém {amount}",
     "status": {
-      "held": "Nesta carteira",
-      "notHeld": "Só observada",
+      "held": "Controlada por esta carteira",
+      "notHeld": "Controlada noutro lado",
       "unresolved": "Não foi possível consultar esta identidade",
-      "heldViaKey": "Através de uma AuthKey",
+      "heldViaKey": "Controlada através de uma AuthKey",
       "burned": "Queimada"
     },
     "statusHelp": {
       "held": "Esta carteira tem o UTXO desta identidade, portanto pode atualizar os seus metadados. O UTXO fica de fora da seleção de moedas, nenhum envio comum a partir desta app pode gastá-lo, nem uma app ligada, salvo se permitido nas opções de utilizador. Outro software com a mesma seed ainda pode.",
-      "notHeld": "Esta identidade não é tida por esta carteira, que por isso só a observa: a sua publicação é mostrada, mas atualizá-la cabe a quem a tiver.",
+      "notHeld": "Esta carteira não controla esta identidade, por isso segue-a: a sua publicação e alterações são mostradas, mas alterá-las cabe a quem a controla.",
       "unresolved": "Não foi possível consultar onde esta identidade está, então isso é desconhecido agora. O que está retido por ela continua retido até chegar uma resposta.",
       "heldViaKey": "O UTXO desta identidade está trancado em um contrato, e esta carteira tem a AuthKey que o abre. Isso é controle da identidade sem o UTXO, portanto é a AuthKey que fica de fora da seleção de moedas.",
       "burned": "A saída 0 desta identidade é um OP_RETURN, que nada pode gastar: quem a tinha pôs-lhe fim. A sua última publicação fica, e nenhuma atualização pode seguir-se."
@@ -1946,6 +1951,8 @@
         "hint": "Tire tokens da reserva para a circulação. A reserva tem {amount}.",
         "amountPlaceholder": "Valor a emitir",
         "destinationPlaceholder": "Endereço de token de destino",
+        "ownAddress": "Usar o endereço de tokens desta carteira",
+        "selectAddressHint": "Escolha para que endereço desta carteira emitir",
         "button": "Emitir",
         "issuingButton": "Emitindo...",
         "confirmTitle": "Emitir da reserva?",
@@ -2093,15 +2100,13 @@
       "examplesLink": "registos de exemplo"
     },
     "add": {
-      "label": "Adicione a identidade pela sua authbase. Uma identidade que esta carteira controla é gerida a partir daqui; qualquer outra é apenas vigiada.",
-      "heldLead": "Tida:",
-      "held": "esta carteira controla a identidade e pode publicar os seus metadados ou transferi-la. O UTXO que a controla fica fora dos envios comuns, para que um pagamento a partir desta app não o mova por acidente. Outro software com a mesma seed ainda pode.",
-      "watchedLead": "Vigiada:",
-      "watched": "outra carteira a tem, por isso esta carteira pode mostrar os seus metadados e histórico, mas não a pode atualizar.",
       "keyNote": "Uma identidade guardada num covenant AuthGuard também se adiciona pelo seu próprio id. A carteira determina que AuthKey a abre e se essa AuthKey está aqui.",
       "authbaseLead": "Authbase:",
       "authbase": "a transação que criou a identidade. Num token, é o seu id de token.",
-      "lead": "Foi-lhe transferida uma identidade, ou quer seguir uma?",
+      "missing": "Adicionar em falta",
+      "follow": "Seguir uma identidade",
+      "missingIntro": "As identidades que esta carteira criou encontram-se sozinhas, mas nem todas as que lhe chegam, como uma que lhe foi transferida. Adicione uma em falta pela sua authbase; o UTXO que a controla fica então fora dos envios normais.",
+      "followIntro": "Siga uma identidade controlada noutro lado para ver os seus metadados e cada alteração. Adicione-a pela sua authbase.",
       "placeholder": "Authbase ou id do token",
       "button": "Adicionar identidade",
       "addingButton": "Adicionando...",
@@ -2109,9 +2114,9 @@
         "title": "Identidade encontrada",
         "guarded": "{name}: guardada num covenant AuthGuard.",
         "held": "{name}: tida por esta carteira. O seu UTXO ficará retido dos envios.",
-        "watched": "{name}: não tida por esta carteira. Será vigiada; nada fica retido.",
+        "watched": "{name}: controlada noutro lado. Será seguida; nada é retido.",
         "keyHeld": "A AuthKey está nesta carteira e ficará retida; quem a tiver controla o que ela guarda.",
-        "keyWatched": "A AuthKey não está nesta carteira: só vigiada.",
+        "keyWatched": "A AuthKey não está nesta carteira: apenas seguida.",
         "button": "Adicionar"
       },
       "errors": {
@@ -2188,7 +2193,7 @@
     "unresolvedHint": "Recarregue, ou verifique o servidor Chaingraph nas configurações.",
     "found": {
       "title": "Identidade de token encontrada nesta carteira | Identidades de token encontradas nesta carteira",
-      "titleArrived": "Chegou uma identidade de token que você seguia | Chegaram {count} identidades de token que você seguia",
+      "titleArrived": "Chegou uma identidade de token que seguia | Chegaram {count} identidades de tokens que seguia",
       "capability": "Esta carteira pode atualizar o nome e o ícone do token. | Esta carteira pode atualizar seus nomes e ícones.",
       "capabilityWithSupply": "Esta carteira pode atualizar o nome, o ícone e o suprimento não emitido do token.",
       "mintingNft": "um NFT de cunhagem",
@@ -2201,7 +2206,40 @@
       "authKey": "uma AuthKey"
     },
     "locationLabel": "No endereço:",
-    "locationScriptLabel": "Bloqueado por script:"
+    "locationScriptLabel": "Bloqueado por script:",
+    "notices": {
+      "on": "Avisos de alterações ativados",
+      "off": "Avisos de alterações desativados",
+      "lead": "Marcar o que mudou desde a última vez que olhou:",
+      "hint": "Verificado ao abrir a carteira e ao visitar esta página, com as consultas que já faz. Uma marca fica até a marcar como vista.",
+      "types": {
+        "metadata": "Alterações de metadados",
+        "reserve": "Fornecimento reservado",
+        "transfer": "Transferências"
+      },
+      "typeHelp": {
+        "metadata": "Uma nova publicação de metadados na cadeia da identidade: o nome, o ícone ou outros dados podem ter mudado. O cartão indica quando foi publicada.",
+        "reserve": "Tokens emitidos da reserva para circulação, ou movidos para ela, e alterações ao NFT guardado na identidade, como abdicar do seu NFT de cunhagem.",
+        "transfer": "A identidade foi movida para outro endereço, por isso quem a detém controla agora os seus metadados e a reserva. Uma queima, que termina a identidade, também é indicada aqui."
+      }
+    },
+    "updates": {
+      "badge": "{count} alteração | {count} alterações",
+      "title": "Mudou desde a última vez que olhou:",
+      "transfer": "Movida para outro endereço",
+      "burned": "Queimada: a identidade terminou",
+      "reserve": "Fornecimento reservado {from} → {to}",
+      "nft": "NFT na identidade: {from} → {to}",
+      "nftKind": {
+        "absent": "nenhum",
+        "none": "um NFT imutável",
+        "mutable": "um NFT mutável",
+        "minting": "um NFT de cunhagem"
+      },
+      "metadata": "Novos metadados publicados a {date}",
+      "metadataUnconfirmed": "Novos metadados publicados, ainda não confirmados",
+      "markSeen": "Marcar como visto"
+    }
   },
   "dappActivity": {
     "title": "Atividade de dApps",

@@ -6,6 +6,7 @@ import { binToHex, cashAddressToLockingBytecode, encodeCashAddress, hexToBin, sh
 import {
   localStorageMock,
   mockMainnetWallet,
+  mockSettings,
 } from './mocks/store.mocks'
 
 import { useStore } from '../src/stores/store'
@@ -1163,5 +1164,118 @@ describe('a dapp request spending a frozen address', () => {
 
     const check = identitiesStore.checkDappReservedInputs(inputs, outputs, [{ lockingBytecode: decoded.bytecode }])
     expect(check.refusals).toEqual([{ outpoint: `${arrivedTxid}:0`, reason: 'held' }])
+  })
+})
+
+// Update notices for the identities held elsewhere: off by default, from the second sighting on,
+// only the kinds chosen, and never for one the user turned them off for
+describe('update notices for watched identities', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorageMock.clear()
+    setActivePinia(createPinia())
+    localStorageMock.setItem('network', 'mainnet')
+    mockSettings.identityNotificationTypes = []
+    mockSettings.identityNotificationsSince = 0
+    mockSettings.identityNotificationsFollowedSince = 0
+  })
+
+  const lockFirst = '76a914' + '11'.repeat(20) + '88ac'
+  const lockMoved = '76a914' + '22'.repeat(20) + '88ac'
+  const plainOutput = (lock: string, reserve: string) => ({
+    locking_bytecode: `\\x${lock}`,
+    value_satoshis: '1000',
+    token_category: `\\x${categoryA}`,
+    fungible_token_amount: reserve,
+    nonfungible_token_capability: null,
+    nonfungible_token_commitment: null,
+  })
+  // the identity as first seen, then moved to another address, by default with part of its
+  // reserve issued on the way
+  async function watchThenMove(configure: (settings: typeof mockSettings) => void, reserveAfter = '300') {
+    listIdentities([categoryA])
+    configure(mockSettings)
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: plainOutput(lockFirst, '500') })
+    const { identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: plainOutput(lockMoved, reserveAfter) })
+    await identitiesStore.refreshIdentities()
+    return identitiesStore
+  }
+
+  it('marks what changed since the identity was last seen', async () => {
+    const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
+    identitiesStore.markUpdatesSeen(categoryA)
+    expect(identitiesStore.unseenUpdates).toEqual({})
+  })
+
+  it('tells a move and nothing else as a transfer', async () => {
+    const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer'] }, '500')
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['transfer'])
+  })
+
+  // once held here, its changes were this wallet's own: back elsewhere, it starts over
+  it('starts over for an identity that was held here in between', async () => {
+    listIdentities([categoryA])
+    mockSettings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: plainOutput(lockFirst, '500') })
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    store.walletUtxos = [utxo(movedAuthheadA, 0, { category: categoryA, amount: 300n })]
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: plainOutput(lockMoved, '300') })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    store.walletUtxos = []
+    stubAuthheadQueries({ [categoryA]: authheadB }, { [categoryA]: plainOutput(lockFirst, '100') })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.unseenUpdates).toEqual({})
+  })
+
+  it('records nothing while the notices are off', async () => {
+    const identitiesStore = await watchThenMove(() => {})
+    expect(identitiesStore.unseenUpdates).toEqual({})
+    expect(localStorageMock.getItem('identityBaselines-mainnet-testWallet')).toBeNull()
+  })
+
+  it('keeps only the kinds of update chosen', async () => {
+    const identitiesStore = await watchThenMove((settings) => {
+      settings.identityNotificationTypes = ['reserve']
+    })
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
+  })
+
+  // what is shown follows the settings as they are now, not as they were when it was found
+  it('hides the updates of a kind turned off, and those found before the notices were turned on again', async () => {
+    const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
+    expect(identitiesStore.unseenUpdateCount).toBe(1)
+    mockSettings.identityNotificationTypes = ['transfer', 'metadata']
+    expect(identitiesStore.unseenUpdates).toEqual({})
+    mockSettings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
+    expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
+    mockSettings.identityNotificationsSince = Date.now() + 60_000
+    expect(identitiesStore.unseenUpdates).toEqual({})
+  })
+
+  // an outage says nothing about where an identity is, so it stays with the watched ones
+  it('keeps a watched identity watched while it does not resolve', async () => {
+    listIdentities([categoryA])
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: plainOutput(lockFirst, '500') })
+    const { identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    stubAuthheadQueries({})
+    await identitiesStore.refreshIdentities()
+    const [identity] = identitiesStore.identities ?? []
+    expect(identity?.status).toBe('unresolved')
+    expect(identitiesStore.isWatched(identity!)).toBe(true)
+  })
+
+  // a state recorded under an earlier turn of the switch is a new start, not a pile of updates
+  it('starts over from a sighting recorded before the notices were last turned on', async () => {
+    const identitiesStore = await watchThenMove((settings) => {
+      settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
+      settings.identityNotificationsSince = Date.now() + 60_000
+    })
+    expect(identitiesStore.unseenUpdates).toEqual({})
   })
 })
