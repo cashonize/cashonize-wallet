@@ -2225,13 +2225,14 @@
       "typeHelp": {
         "metadata": "Publikasi metadata baru pada rantai identitas: nama, ikon, atau detail lainnya mungkin berubah. Kartu menunjukkan kapan diterbitkan.",
         "reserve": "Token yang diterbitkan dari cadangan ke peredaran, atau dipindahkan ke dalamnya, dan perubahan pada NFT yang disimpan pada identitas, seperti melepas NFT pencetakannya.",
-        "transfer": "Identitas dipindahkan ke alamat lain, sehingga pemegangnya sekarang mengendalikan metadata dan cadangannya. Pembakaran, yang mengakhiri identitas, juga diberitahukan di sini."
+        "transfer": "Identitas hanya pindah ke alamat lain, jadi pemegangnya sekarang, atau AuthKey yang membuka covenant tempat ia pindah, mengendalikan metadata dan cadangannya. Pembakaran, yang mengakhiri identitas, juga diberitahukan di sini."
       }
     },
     "updates": {
       "badge": "{count} pembaruan | {count} pembaruan",
       "title": "Berubah sejak terakhir Anda melihat:",
       "transfer": "Dipindahkan ke alamat lain",
+      "alsoMoved": "Identitas juga pindah ke alamat lain: begitulah pemegangnya memperbarui dari dompet HD, dan begitu pula pengambilalihan akan terlihat.",
       "burned": "Dibakar: identitas telah berakhir",
       "reserve": "Pasokan cadangan {from} → {to}",
       "nft": "NFT pada identitas: {from} → {to}",

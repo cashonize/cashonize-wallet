@@ -29,7 +29,7 @@ import {
   loadIdentityMap,
   updateIdentityMap,
 } from "src/utils/tools/identityLists"
-import { baselineOf, updatesBetween, updateTypeOf, type IdentityBaseline, type IdentityUpdate } from "src/utils/tools/identityUpdates"
+import { baselineOf, chosenUpdates, updatesBetween, type IdentityBaseline, type IdentityUpdate } from "src/utils/tools/identityUpdates"
 import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, type PublicationUriStatus } from "src/utils/tools/registryFile"
 import { contractStateIdentities, detectIdentities, type DetectedIdentity } from "src/utils/tools/identityDetection"
 import { checkReservedInputs, frozenAddressInputs, type SignedInput, type SignedOutput, type SignedSourceOutput } from "src/utils/dapp/reservedInputs"
@@ -378,7 +378,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     for (const identity of resolvedStates) {
       // removed while the pass ran
       if (!followed && !identityCategories.value.includes(identity.category)) continue;
-      const current = baselineOf(identity, now);
+      const current = baselineOf(identity, now, mainStore.bcmrRegistries?.[identity.category]?.token?.decimals);
       // one held here changes by this wallet's hand: once it is elsewhere again, it starts over
       // rather than reporting this wallet's own operations as news
       if (!current) {
@@ -388,8 +388,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       baselines[identity.category] = current;
       const before = stored[identity.category];
       if (!before || before.seenAt < since) continue;
-      const updates = updatesBetween(before, current, identity, now)
-        .filter(update => settingsStore.identityNotificationTypes.includes(updateTypeOf(update)));
+      const updates = chosenUpdates(updatesBetween(before, current, identity, now), settingsStore.identityNotificationTypes);
       if (updates.length) found[identity.category] = [...(identityUpdates.value[identity.category] ?? []), ...updates];
     }
     if (Object.keys(baselines).length) updateIdentityMap('baselines', ...walletKey(), baselines);
@@ -406,8 +405,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
     const unseen: Record<string, IdentityUpdate[]> = {};
     for (const { identity, followed } of shown) {
       const since = noticesSince(followed);
-      const updates = (identityUpdates.value[identity.category] ?? []).filter(update =>
-        update.detectedAt >= since && settingsStore.identityNotificationTypes.includes(updateTypeOf(update)));
+      const found = (identityUpdates.value[identity.category] ?? []).filter(update => update.detectedAt >= since);
+      const updates = chosenUpdates(found, settingsStore.identityNotificationTypes);
       if (updates.length) unseen[identity.category] = updates;
     }
     return unseen;
@@ -579,7 +578,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
       // read as one: the visit's starts where the open's ended
       let alreadyAnswered = 0;
       let total = heldTokenCategories.length;
-      if (scope === 'open') categoriesToResolve = heldTokenCategories.slice(0, followedPerOpenCap);
+      // with the update notices on, every held token is checked at open: they were asked for, and a
+      // notice that waits for a page visit past the cap is one the user does not get
+      const capped = scope === 'open' && !settingsStore.identityNotificationTypes.length;
+      if (capped) categoriesToResolve = heldTokenCategories.slice(0, followedPerOpenCap);
       // a list emptied meanwhile, the setting turned off and on, holds no answers to skip for
       if (scope === 'all' && answeredSince !== undefined && followedTokenIdentities.value) {
         categoriesToResolve = heldTokenCategories.filter(category => (followedAnsweredAt.get(category) ?? 0) < answeredSince);

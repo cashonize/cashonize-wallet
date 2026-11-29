@@ -2225,13 +2225,14 @@
       "typeHelp": {
         "metadata": "Uma nova publicação de metadados na cadeia da identidade: o nome, o ícone ou outros dados podem ter mudado. O cartão indica quando foi publicada.",
         "reserve": "Tokens emitidos da reserva para circulação, ou movidos para ela, e alterações ao NFT guardado na identidade, como abdicar do seu NFT de cunhagem.",
-        "transfer": "A identidade foi movida para outro endereço, por isso quem a detém controla agora os seus metadados e a reserva. Uma queima, que termina a identidade, também é indicada aqui."
+        "transfer": "A identidade apenas passou para outro endereço, por isso quem a detém agora, ou a AuthKey que abre o covenant para onde passou, controla os seus metadados e a reserva. Uma queima, que termina a identidade, também é indicada aqui."
       }
     },
     "updates": {
       "badge": "{count} alteração | {count} alterações",
       "title": "Mudou desde a última vez que olhou:",
       "transfer": "Movida para outro endereço",
+      "alsoMoved": "A identidade também passou para outro endereço: é assim que o seu detentor atualiza a partir de uma carteira HD, e também assim pareceria uma tomada de controlo.",
       "burned": "Queimada: a identidade terminou",
       "reserve": "Fornecimento reservado {from} → {to}",
       "nft": "NFT na identidade: {from} → {to}",

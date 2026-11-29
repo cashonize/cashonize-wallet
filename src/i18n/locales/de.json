@@ -2225,13 +2225,14 @@
       "typeHelp": {
         "metadata": "Eine neue Metadaten-Veröffentlichung in der Kette der Identität: Name, Symbol oder andere Angaben können sich geändert haben. Die Karte zeigt, wann sie veröffentlicht wurde.",
         "reserve": "Token, die aus der Reserve in Umlauf gebracht oder in sie verschoben wurden, und Änderungen am NFT auf der Identität, etwa die Aufgabe ihres Minting-NFTs.",
-        "transfer": "Die Identität wurde an eine andere Adresse verschoben, also bestimmt jetzt deren Inhaber über Metadaten und Reserve. Auch ein Verbrennen, das die Identität beendet, wird hier gemeldet."
+        "transfer": "Die Identität ist nur an eine andere Adresse gegangen, also kontrolliert jetzt deren Inhaber, oder der AuthKey des Covenants, in den sie ging, ihre Metadaten und Reserve. Auch ein Verbrennen, das die Identität beendet, wird hier gemeldet."
       }
     },
     "updates": {
       "badge": "{count} Update | {count} Updates",
       "title": "Geändert seit deinem letzten Blick:",
       "transfer": "An eine andere Adresse verschoben",
+      "alsoMoved": "Die Identität ist dabei auch an eine andere Adresse gegangen. So aktualisiert ihr Inhaber aus einem HD-Wallet, aber so sähe auch eine Übernahme aus.",
       "burned": "Verbrannt: die Identität ist beendet",
       "reserve": "Reservierter Vorrat {from} → {to}",
       "nft": "NFT auf der Identität: {from} → {to}",

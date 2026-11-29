@@ -170,10 +170,16 @@
   const reserveInput = computed(() => toTypedAmount(formatTokenAmountFromBigInt(reserve.value, tokenDecimals.value)));
   const reserveDisplay = computed(() => formatTokenAmountWithSymbol(reserve.value, identityMetadata.value));
 
+  // each amount read in the decimals it was shown in then, which a publication between can change
+  const reserveAmount = (amount: string | undefined, decimals: number | undefined) => {
+    const metadata = identityMetadata.value;
+    const shownIn = decimals === undefined || !metadata ? metadata : { ...metadata, token: { ...metadata.token, decimals } };
+    return formatTokenAmountWithSymbol(BigInt(amount ?? '0'), shownIn);
+  };
   function updateLine(update: IdentityUpdate) {
     if (update.kind === 'reserve') {
-      const from = formatTokenAmountWithSymbol(BigInt(update.from ?? '0'), identityMetadata.value);
-      const to = formatTokenAmountWithSymbol(BigInt(update.to ?? '0'), identityMetadata.value);
+      const from = reserveAmount(update.from, update.fromDecimals);
+      const to = reserveAmount(update.to, update.toDecimals);
       return t('identities.updates.reserve', { from, to });
     }
     if (update.kind === 'nft') {
@@ -183,8 +189,11 @@
       });
     }
     if (update.kind === 'metadata') {
-      if (!update.publishedAt) return t('identities.updates.metadataUnconfirmed');
-      return t('identities.updates.metadata', { date: new Date(update.publishedAt * 1000).toLocaleDateString() });
+      // found while it waited in the mempool: dated once the resolve has it mined
+      const publication = props.identity.publication;
+      const publishedAt = update.publishedAt ?? (publication?.hash === update.to ? publication?.timestamp : undefined);
+      if (!publishedAt) return t('identities.updates.metadataUnconfirmed');
+      return t('identities.updates.metadata', { date: new Date(publishedAt * 1000).toLocaleDateString() });
     }
     return t(`identities.updates.${update.kind}`);
   }
@@ -606,7 +615,10 @@
     <div v-if="updates?.length" class="section update-list">
       <div>{{ t('identities.updates.title') }}</div>
       <ul>
-        <li v-for="(update, index) in updates" :key="index">{{ updateLine(update) }}</li>
+        <li v-for="(update, index) in updates" :key="index">
+          {{ updateLine(update) }}
+          <div v-if="update.moved" class="description">{{ t('identities.updates.alsoMoved') }}</div>
+        </li>
       </ul>
       <button type="button" class="mark-seen" @click="identitiesStore.markUpdatesSeen(identity.category)">
         {{ t('identities.updates.markSeen') }}

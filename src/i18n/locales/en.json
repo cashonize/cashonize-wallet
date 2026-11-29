@@ -2225,13 +2225,14 @@
       "typeHelp": {
         "metadata": "A new metadata publication on the identity's chain: its name, icon or other details may have changed. The card says when it was published.",
         "reserve": "Tokens issued from the reserve into circulation, or moved into it, and changes to the NFT kept on the identity, such as giving up its minting NFT.",
-        "transfer": "The identity moved to another address, so whoever holds it now controls its metadata and reserve. A burn, which ends the identity, is told here too."
+        "transfer": "The identity only moved to another address, so whoever holds it now, or the AuthKey opening the covenant it moved into, controls its metadata and reserve. A burn, which ends the identity, is told here too."
       }
     },
     "updates": {
       "badge": "{count} update | {count} updates",
       "title": "Changed since you last looked:",
       "transfer": "Moved to another address",
+      "alsoMoved": "The identity also moved to another address, which is how its holder updates from an HD wallet, and also how a takeover would look.",
       "burned": "Burned: the identity has ended",
       "reserve": "Reserved supply {from} → {to}",
       "nft": "NFT on the identity: {from} → {to}",

@@ -1249,7 +1249,7 @@ describe('update notices for watched identities', () => {
   it('hides the updates of a kind turned off, and those found before the notices were turned on again', async () => {
     const identitiesStore = await watchThenMove((settings) => { settings.identityNotificationTypes = ['transfer', 'reserve', 'metadata'] })
     expect(identitiesStore.unseenUpdateCount).toBe(1)
-    mockSettings.identityNotificationTypes = ['transfer', 'metadata']
+    mockSettings.identityNotificationTypes = ['metadata']
     expect(identitiesStore.unseenUpdates).toEqual({})
     mockSettings.identityNotificationTypes = ['transfer', 'reserve', 'metadata']
     expect(identitiesStore.unseenUpdates[categoryA]?.map(update => update.kind)).toEqual(['reserve'])
@@ -1268,6 +1268,27 @@ describe('update notices for watched identities', () => {
     const [identity] = identitiesStore.identities ?? []
     expect(identity?.status).toBe('unresolved')
     expect(identitiesStore.isWatched(identity!)).toBe(true)
+  })
+
+  // asked for, the notices reach every held token at open, not the first hundred alone
+  it('checks every held token at open while the notices are on', async () => {
+    const categories = Array.from({ length: 101 }, (_, index) => index.toString(16).padStart(64, '0'))
+    stubAuthheadQueries(Object.fromEntries(categories.map(category => [category, authheadA])))
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    store.tokenList = categories.map(category => ({ category, amount: 1n }))
+    const answering = fetch as unknown as { mock: { calls: unknown[][] } }
+    const askedAtOpen = async () => {
+      const before = answering.mock.calls.length
+      await identitiesStore.followTokenIdentities('open')
+      return answering.mock.calls.slice(before).flatMap((call) => {
+        const { variables } = JSON.parse((call[1] as RequestInit).body as string) as { variables: { hashes?: string[] } }
+        return variables.hashes ?? []
+      }).length
+    }
+    expect(await askedAtOpen()).toBe(100)
+    mockSettings.identityNotificationTypes = ['metadata']
+    expect(await askedAtOpen()).toBe(101)
   })
 
   // a state recorded under an earlier turn of the switch is a new start, not a pile of updates

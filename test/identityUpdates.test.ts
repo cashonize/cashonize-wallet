@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baselineOf, updatesBetween, updateTypeOf } from '../src/utils/tools/identityUpdates'
+import { baselineOf, chosenUpdates, updatesBetween, updateTypeOf } from '../src/utils/tools/identityUpdates'
 import type { IdentityState } from '../src/utils/tools/authchainIdentity'
 
 const category = 'ab'.repeat(32)
@@ -45,9 +45,21 @@ describe('identity update notices', () => {
     })
     const updates = updatesBetween(before, baselineOf(moved, 2)!, moved, 2)
     expect(updates.map(update => update.kind)).toEqual(['metadata', 'reserve'])
-    expect(updates[0]).toMatchObject({ publishedAt: 1700000000, from: 'dd'.repeat(32), to: 'cc'.repeat(32) })
+    expect(updates[0]).toMatchObject({ publishedAt: 1700000000, from: 'dd'.repeat(32), to: 'cc'.repeat(32), moved: true })
     expect(updates[1]).toMatchObject({ from: '500', to: '300' })
     expect(updates.map(updateTypeOf)).toEqual(['metadata', 'reserve'])
+  })
+
+  // a takeover looks the same on chain as its holder's own operation: the kinds chosen must not
+  // filter the move away with the update it rode on
+  it('keeps a move told whatever kinds are chosen', () => {
+    const change = [
+      { kind: 'metadata' as const, detectedAt: 2, to: 'cc'.repeat(32), moved: true as const },
+      { kind: 'reserve' as const, detectedAt: 2, from: '500', to: '300' },
+    ]
+    expect(chosenUpdates(change, ['reserve'])).toEqual([{ ...change[1], moved: true }])
+    expect(chosenUpdates(change, ['transfer'])).toEqual([{ kind: 'transfer', detectedAt: 2 }])
+    expect(chosenUpdates(change, ['metadata', 'reserve'])).toEqual(change)
   })
 
   it('tells a move and nothing else as a transfer', () => {

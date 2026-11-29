@@ -2225,13 +2225,14 @@
       "typeHelp": {
         "metadata": "Une nouvelle publication de métadonnées sur la chaîne de l'identité : son nom, son icône ou d'autres détails ont pu changer. La carte indique quand elle a été publiée.",
         "reserve": "Des jetons émis depuis la réserve vers la circulation, ou placés dans celle-ci, et les changements du NFT conservé sur l'identité, comme l'abandon de son NFT de frappe.",
-        "transfer": "L'identité a été déplacée vers une autre adresse : son détenteur contrôle désormais ses métadonnées et sa réserve. Un brûlage, qui met fin à l'identité, est aussi signalé ici."
+        "transfer": "L'identité est seulement passée à une autre adresse : son détenteur, ou l'AuthKey qui ouvre le covenant où elle est passée, contrôle désormais ses métadonnées et sa réserve. Un brûlage, qui met fin à l'identité, est aussi signalé ici."
       }
     },
     "updates": {
       "badge": "{count} mise à jour | {count} mises à jour",
       "title": "Changé depuis votre dernier passage :",
       "transfer": "Déplacée vers une autre adresse",
+      "alsoMoved": "L'identité est aussi passée à une autre adresse : c'est ainsi que son détenteur met à jour depuis un portefeuille HD, et ainsi qu'une prise de contrôle apparaîtrait.",
       "burned": "Brûlée : l'identité a pris fin",
       "reserve": "Réserve {from} → {to}",
       "nft": "NFT sur l'identité : {from} → {to}",
