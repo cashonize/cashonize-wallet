@@ -1895,7 +1895,7 @@
       "chainToggle": "Cómo funciona la cadena"
     },
     "authbaseLabel": "Authbase / id del token:",
-    "resolving": "Buscando dónde están estas identidades",
+    "resolving": "Buscando tus identidades poseídas y observadas",
     "empty": "Todavía no hay identidades en la lista. Una que esta billetera hizo se encuentra sola; una que tienes o quieres seguir se añade por su authbase en {link}.",
     "emptyLink": "Añadir existente",
     "detected": {

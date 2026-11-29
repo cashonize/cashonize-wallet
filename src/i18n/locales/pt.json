@@ -1895,7 +1895,7 @@
       "chainToggle": "Como a cadeia funciona"
     },
     "authbaseLabel": "Authbase / id do token:",
-    "resolving": "Procurando onde estão estas identidades",
+    "resolving": "Procurando as suas identidades possuídas e observadas",
     "empty": "Ainda não há identidades na lista. Uma que esta carteira fez encontra-se sozinha; uma que tem ou quer seguir adiciona-se pela sua authbase em {link}.",
     "emptyLink": "Adicionar existente",
     "detected": {

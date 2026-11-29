@@ -1895,7 +1895,7 @@
       "chainToggle": "How the chain works"
     },
     "authbaseLabel": "Authbase / token id:",
-    "resolving": "Looking up where these identities are held",
+    "resolving": "Looking up your owned and watched identities",
     "empty": "No identities listed yet. One this wallet made is found on its own; one you hold or want to follow is added by its authbase under {link}.",
     "emptyLink": "Add existing",
     "detected": {
