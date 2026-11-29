@@ -145,7 +145,8 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   every identity the key opens, since that is read off the resolved states rather than off
   the key's chain.
 
-Watched identities reserve nothing and are on a tab of their own, apart from the owned ones;
+The page has two tabs, the identities this wallet controls and the ones it follows, and opens
+on the one with something on it. Watched identities reserve nothing and are on the follow tab;
 the followed token identities are a collapsed group below them. Whenever the wallet holds
 something back the user did not ask it to, a coin found in its history, a key, a promotion, it
 says so in a dialog naming the token and why it is this wallet's. A watched identity whose
@@ -153,7 +154,7 @@ authhead arrives is told as an arrival, across restarts: the resolve keeps which
 identities were held elsewhere last time.
 
 **Update notices** for the identities held elsewhere are off until the user picks a kind on the
-watched tab: transfers (a burn among them), reserved supply, metadata updates, and the followed
+follow tab: metadata updates, reserved supply, transfers (a burn among them), and the followed
 token identities on top of the watched ones if asked. Each resolve that runs anyway, at open and
 on the page's visit, compares an identity's authhead state with how it was last seen: who holds
 the identity output, the reserve and the NFT on it, the last publication's hash. What changed is
