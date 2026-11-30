@@ -1,18 +1,20 @@
 <script setup lang="ts">
   // What the electrum server in use reports, read-only. Nothing here is verified: the tip is the
   // server's own claim, which the page says rather than suggest a check the wallet does not make.
-  import { computed, ref, onActivated, onDeactivated } from 'vue'
+  import { computed, ref, watch, onActivated, onDeactivated } from 'vue'
   import { useI18n } from 'vue-i18n'
   import BackRow from 'src/components/general/BackRow.vue'
   import { useStore } from 'src/stores/store'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { menuSectionViewBase } from 'src/stores/constants'
-  import { formatRelativeTime } from 'src/utils/utils'
+  import { formatRelativeTime, formatTimeUntil } from 'src/utils/utils'
+  import { oneMinuteBlocksActivationTime, medianTimeSpan, medianTimePast } from 'src/utils/blockTimeUpgrade'
+  import type { AppNetwork } from 'src/utils/wallet/networks'
   import { formatDecimal } from 'src/utils/numberFormat'
 
   const store = useStore()
   const settingsStore = useSettingsStore()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   const connectionStatus = computed(() => {
     if (!store.electrumServerInUse[store.network]) return 'connecting';
@@ -28,12 +30,53 @@
   // the block's age grows while the page is open, with no new block to recompute it
   const tick = ref(0);
   let ticking: ReturnType<typeof setInterval> | undefined;
-  onActivated(() => { ticking = setInterval(() => tick.value++, 30_000) });
-  onDeactivated(() => clearInterval(ticking));
+  let active = false;
+  onActivated(() => {
+    active = true;
+    ticking = setInterval(() => tick.value++, 30_000);
+    void checkUpgradeLive();
+  });
+  onDeactivated(() => {
+    active = false;
+    clearInterval(ticking);
+  });
   const latestBlockAge = computed(() => {
     void tick.value;
     if (store.currentBlockTimestamp === undefined) return undefined;
     return formatRelativeTime(store.currentBlockTimestamp);
+  });
+
+  // The activation time passing is not the upgrade: the median time past trails the clock by about
+  // an hour. Until the server's tip says it has, the page waits, asking again at each new block.
+  const liveNetworks = ref<AppNetwork[]>([]);
+  async function checkUpgradeLive() {
+    const network = store.network, height = store.currentBlockHeight, wallet = store._wallet;
+    const activationTime = oneMinuteBlocksActivationTime[network];
+    if (!wallet || height === undefined || liveNetworks.value.includes(network)) return;
+    if (Date.now() / 1000 < activationTime) return;
+    try {
+      const heights = Array.from({ length: medianTimeSpan }, (_, back) => height - back);
+      const headers = await wallet.provider.getHeaders(heights);
+      if (headers.size < medianTimeSpan) return;
+      const medianTime = medianTimePast([...headers.values()].map(header => header.timestamp));
+      if (medianTime >= activationTime && !liveNetworks.value.includes(network)) liveNetworks.value.push(network);
+    } catch (error) {
+      console.error("Failed to check the block time upgrade:", error);
+    }
+  }
+  watch(() => [store.network, store.currentBlockHeight], () => {
+    if (active) void checkUpgradeLive();
+  });
+  const upgradeStatus = computed(() => {
+    void tick.value;
+    if (liveNetworks.value.includes(store.network)) return 'live';
+    const activationTime = oneMinuteBlocksActivationTime[store.network];
+    if (Date.now() / 1000 >= activationTime) return 'activating';
+    return 'scheduled';
+  });
+  const upgradeCountdown = computed(() => {
+    void tick.value;
+    return formatTimeUntil(oneMinuteBlocksActivationTime[store.network], locale.value, true);
   });
 
   // The explorer's front page, from the transaction link the setting holds: a second source to
@@ -65,6 +108,10 @@
         <dd>{{ store.currentBlockHeight !== undefined ? formatDecimal(store.currentBlockHeight) : '…' }}</dd>
         <dt>{{ t('networkStatus.latestBlock') }}</dt>
         <dd>{{ latestBlockAge ?? '…' }}</dd>
+        <dt>{{ t('networkStatus.oneMinuteBlocks') }}</dt>
+        <dd v-if="upgradeStatus === 'scheduled'">{{ t('networkStatus.upgradeActivates', { when: upgradeCountdown }) }}</dd>
+        <dd v-else-if="upgradeStatus === 'activating'">{{ t('networkStatus.upgradeActivating') }}</dd>
+        <dd v-else><span class="statusDot connected"></span>{{ t('networkStatus.upgradeLive') }}</dd>
       </dl>
       <div class="statusLinks">
         <a :href="explorerHome" target="_blank" rel="noopener">{{ t('networkStatus.seeOnExplorer') }} ↗</a>

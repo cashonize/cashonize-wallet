@@ -1046,6 +1046,10 @@
     "mode": "Режим сервера:",
     "blockHeight": "Высота блока:",
     "latestBlock": "Последний блок:",
+    "oneMinuteBlocks": "1-минутные блоки:",
+    "upgradeActivates": "Активация {when}",
+    "upgradeActivating": "Активируются, ожидается первый блок",
+    "upgradeLive": "Активны",
     "seeOnExplorer": "Открыть в обозревателе блоков",
     "changeServer": "Сменить сервер"
   },

@@ -1046,6 +1046,10 @@
     "mode": "Mode de serveur :",
     "blockHeight": "Hauteur de bloc :",
     "latestBlock": "Dernier bloc :",
+    "oneMinuteBlocks": "Blocs d'une minute :",
+    "upgradeActivates": "Activation {when}",
+    "upgradeActivating": "Activation en cours, en attente du premier bloc",
+    "upgradeLive": "Actifs",
     "seeOnExplorer": "Voir dans l'explorateur de blocs",
     "changeServer": "Changer de serveur"
   },

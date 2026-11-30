@@ -140,8 +140,9 @@ export function formatRelativeTime(timestamp: number): string {
 }
 
 // A deadline sits in the future, which the "ago" strings above cannot express. Intl says it in
-// both directions and in every locale without a translated string per unit.
-export function formatTimeUntil(timestamp: number, locale: string): string {
+// both directions and in every locale without a translated string per unit. A countdown to a set
+// day reads better in days than rounded down to months.
+export function formatTimeUntil(timestamp: number, locale: string, daysAtMost = false): string {
   const seconds = timestamp - Math.floor(Date.now() / 1000);
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const units: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -151,7 +152,7 @@ export function formatTimeUntil(timestamp: number, locale: string): string {
     ['hour', 3_600],
     ['minute', 60],
   ];
-  for (const [unit, size] of units) {
+  for (const [unit, size] of units.slice(daysAtMost ? 2 : 0)) {
     if (Math.abs(seconds) >= size) return relative.format(Math.trunc(seconds / size), unit);
   }
   return relative.format(seconds, 'second');

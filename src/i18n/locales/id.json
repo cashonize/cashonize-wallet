@@ -1046,6 +1046,10 @@
     "mode": "Mode server:",
     "blockHeight": "Tinggi blok:",
     "latestBlock": "Blok terbaru:",
+    "oneMinuteBlocks": "Blok 1 menit:",
+    "upgradeActivates": "Aktif {when}",
+    "upgradeActivating": "Sedang diaktifkan, menunggu blok pertama",
+    "upgradeLive": "Aktif",
     "seeOnExplorer": "Lihat di block explorer",
     "changeServer": "Ganti server"
   },
