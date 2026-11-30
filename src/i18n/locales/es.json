@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Compromete fondos para una campaña de financiación colectiva",
       "identities": "Identidades",
       "tokenIdentities": "Identidades de tokens",
-      "identitiesDescription": "Sigue los cambios en los metadatos de los tokens y gestiona las identidades que controlas",
       "newCount": "({count} nueva) | ({count} nuevas)",
       "updatesCount": "({count} cambio) | ({count} cambios)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identidades",
     "tokenTitle": "Identidades de tokens",
-    "description": "Las identidades que esta billetera controla o sigue.",
-    "tokenDescription": "Las identidades de tokens que esta billetera controla o sigue.",
+    "description": "Sigue los cambios en los metadatos de los tokens y gestiona las identidades que controlas.",
+    "tokenDescription": "Sigue los cambios en los metadatos de los tokens y gestiona las identidades que controlas.",
     "modes": {
       "owned": "Identidades que controlas",
       "ownedShort": "Controladas",
       "watched": "Identidades que sigues",
       "watchedShort": "Seguidas",
-      "create": "Añadir nueva"
+      "create": "Crear nueva identidad",
+      "createShort": "Crear nueva"
     },
     "learn": {
       "link": "Aprender",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Avisos de cambios activados",
       "off": "Avisos de cambios desactivados",
-      "lead": "Marcar lo que cambió desde la última vez que miraste:",
-      "hint": "Se comprueba al abrir la billetera y al visitar esta página, con las consultas que ya hace. Una marca queda hasta que la marques como vista.",
+      "lead": "Cuando cambia una identidad que sigues, la billetera muestra un aviso. Elige para qué cambios se muestra un aviso:",
+      "hint": "Se comprueba al abrir la billetera y al visitar esta página, con las consultas que ya hace. Un aviso queda hasta que lo marques como visto.",
       "types": {
         "metadata": "Cambios de metadatos",
         "reserve": "Suministro reservado",

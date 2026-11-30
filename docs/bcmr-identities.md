@@ -88,8 +88,8 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
 ## How an identity gets onto the page
 
 - **Made here.** The create page lists a genesis and reserves its output 0 before any
-  indexer has seen it; the identities page's Add new, behind a user option, does the same
-  for a picked UTXO.
+  indexer has seen it; the identities page's Create new identity tab, behind a user option,
+  does the same for a picked UTXO.
 - **Found in the wallet's own history.** The wallet's transactions are read for two markers,
   through the index that keeps them between opens (`utils/history/transactionIndex.ts`, see
   `transaction-history.md` and `contract-asset-discovery.md`): a genesis these keys made, and

@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Prometer fundos a uma campanha de financiamento coletivo",
       "identities": "Identidades",
       "tokenIdentities": "Identidades de tokens",
-      "identitiesDescription": "Siga as alterações aos metadados dos tokens e gira as identidades que controla",
       "newCount": "({count} nova) | ({count} novas)",
       "updatesCount": "({count} alteração) | ({count} alterações)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identidades",
     "tokenTitle": "Identidades de tokens",
-    "description": "As identidades que esta carteira controla ou segue.",
-    "tokenDescription": "As identidades de tokens que esta carteira controla ou segue.",
+    "description": "Siga as alterações aos metadados dos tokens e gira as identidades que controla.",
+    "tokenDescription": "Siga as alterações aos metadados dos tokens e gira as identidades que controla.",
     "modes": {
       "owned": "Identidades que controla",
       "ownedShort": "Controladas",
       "watched": "Identidades que segue",
       "watchedShort": "Seguidas",
-      "create": "Adicionar nova"
+      "create": "Criar nova identidade",
+      "createShort": "Criar nova"
     },
     "learn": {
       "link": "Aprender",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Avisos de alterações ativados",
       "off": "Avisos de alterações desativados",
-      "lead": "Marcar o que mudou desde a última vez que olhou:",
-      "hint": "Verificado ao abrir a carteira e ao visitar esta página, com as consultas que já faz. Uma marca fica até a marcar como vista.",
+      "lead": "Quando uma identidade que segue muda, a carteira mostra um aviso. Escolha para que alterações é mostrado um aviso:",
+      "hint": "Verificado ao abrir a carteira e ao visitar esta página, com as consultas que já faz. Um aviso fica até o marcar como visto.",
       "types": {
         "metadata": "Alterações de metadados",
         "reserve": "Fornecimento reservado",

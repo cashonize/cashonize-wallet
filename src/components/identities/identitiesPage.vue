@@ -27,7 +27,8 @@
   const { t } = useI18n()
 
   // Two things happen on this page: looking after the identities that are here, and getting one
-  // onto it. Only the first is why anyone opens it, so adding waits behind a button at a list's end.
+  // onto it. Only the first is why anyone opens it, so adding by authbase waits behind a button at
+  // a list's end, and making a new one is a tab of its own, last.
   type Mode = 'owned' | 'watched' | 'create' | 'learn';
   const mode = ref<Mode>('watched');
   const listMode = computed(() => mode.value === 'owned' || mode.value === 'watched');
@@ -102,7 +103,7 @@
     const followed = shownGroups.value.filter(group => group.key === 'tokens');
     return [...own, add, ...followed];
   });
-  // Learn more and Add new return to the tab they were opened from
+  // Learn more returns to the tab it was opened from
   const lastTab = ref<'owned' | 'watched'>('watched');
   watch(mode, (current) => {
     if (current === 'owned' || current === 'watched') lastTab.value = current;
@@ -380,7 +381,7 @@
 
     <div class="page-head">
       <div>{{ settingsStore.nonTokenIdentities ? t('identities.description') : t('identities.tokenDescription') }}</div>
-      <button v-if="listMode" type="button" class="plain-button page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</button>
+      <button v-if="mode !== 'learn'" type="button" class="plain-button page-nav" @click="mode = 'learn'">{{ t('identities.learn.link') }}</button>
       <button v-else type="button" class="plain-button page-nav" @click="mode = lastTab">← {{ t('identities.learn.back') }}</button>
     </div>
 
@@ -501,6 +502,11 @@
       <button type="button" :class="{ active: mode === 'owned' }" :aria-pressed="mode === 'owned'" @click="showTab('owned')">
         <span class="label-full">{{ t('identities.modes.owned') }}</span>
         <span class="label-short">{{ t('identities.modes.ownedShort') }}</span>
+      </button>
+      <!-- an identity that is not a token is new ground, so the way in is behind a user option -->
+      <button v-if="settingsStore.nonTokenIdentities" type="button" :class="{ active: mode === 'create' }" :aria-pressed="mode === 'create'" @click="mode = 'create'">
+        <span class="label-full">{{ t('identities.modes.create') }}</span>
+        <span class="label-short">{{ t('identities.modes.createShort') }}</span>
       </button>
     </div>
 
@@ -623,11 +629,6 @@
         <button type="button" @click="openAddDialog()">
           <q-icon name="add" size="18px" />
           {{ mode === 'owned' ? t('identities.add.missing') : t('identities.add.follow') }}
-        </button>
-        <!-- an identity that is not a token is new ground, so the way in is behind a user option -->
-        <button v-if="mode === 'owned' && settingsStore.nonTokenIdentities" type="button" @click="mode = 'create'">
-          <q-icon name="add" size="18px" />
-          {{ t('identities.modes.create') }}
         </button>
       </div>
       <div v-else-if="group.key === 'tokens'" class="section">

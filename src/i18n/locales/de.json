@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Einer Crowdfunding-Kampagne einen Betrag zusagen",
       "identities": "Identitäten",
       "tokenIdentities": "Token-Identitäten",
-      "identitiesDescription": "Änderungen an den Metadaten von Token verfolgen und die Identitäten verwalten, die du kontrollierst",
       "newCount": "({count} neu) | ({count} neu)",
       "updatesCount": "({count} Update) | ({count} Updates)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identitäten",
     "tokenTitle": "Token-Identitäten",
-    "description": "Die Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
-    "tokenDescription": "Die Token-Identitäten, die dieses Wallet kontrolliert oder verfolgt.",
+    "description": "Änderungen an den Metadaten von Token verfolgen und die Identitäten verwalten, die du kontrollierst.",
+    "tokenDescription": "Änderungen an den Metadaten von Token verfolgen und die Identitäten verwalten, die du kontrollierst.",
     "modes": {
       "owned": "Identitäten, die du kontrollierst",
       "ownedShort": "Kontrolliert",
       "watched": "Identitäten, denen du folgst",
       "watchedShort": "Verfolgt",
-      "create": "Neue hinzufügen"
+      "create": "Neue Identität erstellen",
+      "createShort": "Neu erstellen"
     },
     "learn": {
       "link": "Lernen",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Update-Hinweise an",
       "off": "Update-Hinweise aus",
-      "lead": "Markieren, was sich seit deinem letzten Blick geändert hat:",
-      "hint": "Geprüft beim Öffnen des Wallets und beim Besuch dieser Seite, mit den Abfragen, die ohnehin laufen. Eine Markierung bleibt, bis du sie als gesehen markierst.",
+      "lead": "Wenn sich eine Identität ändert, der du folgst, zeigt das Wallet einen Hinweis. Wähle, für welche Änderungen ein Hinweis erscheint:",
+      "hint": "Geprüft beim Öffnen des Wallets und beim Besuch dieser Seite, mit den Abfragen, die ohnehin laufen. Ein Hinweis bleibt, bis du ihn als gesehen markierst.",
       "types": {
         "metadata": "Metadaten-Updates",
         "reserve": "Reservierter Vorrat",

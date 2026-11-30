@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Pledge to a crowdfunding campaign",
       "identities": "Identities",
       "tokenIdentities": "Token identities",
-      "identitiesDescription": "Follow updates to tokens' metadata, and manage the identities you control",
       "newCount": "({count} new) | ({count} new)",
       "updatesCount": "({count} update) | ({count} updates)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identities",
     "tokenTitle": "Token identities",
-    "description": "The identities this wallet controls or follows.",
-    "tokenDescription": "The token identities this wallet controls or follows.",
+    "description": "Follow updates to tokens' metadata, and manage the identities you control.",
+    "tokenDescription": "Follow updates to tokens' metadata, and manage the identities you control.",
     "modes": {
       "owned": "Identities you control",
       "ownedShort": "Controlled",
       "watched": "Identities you follow",
       "watchedShort": "Followed",
-      "create": "Add new"
+      "create": "Create new identity",
+      "createShort": "Create new"
     },
     "learn": {
       "link": "Learn more",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Update notices on",
       "off": "Update notices off",
-      "lead": "Mark what changed since you last looked:",
-      "hint": "Checked when the wallet opens and when you visit this page, with the lookups it makes anyway. A mark stays until you mark it seen.",
+      "lead": "The wallet shows a notice when an identity you follow changes. Choose which changes to be notified about:",
+      "hint": "Checked when the wallet opens and when you visit this page, with the lookups it makes anyway. A notice stays until you mark it as seen.",
       "types": {
         "metadata": "Metadata updates",
         "reserve": "Reserved supply",

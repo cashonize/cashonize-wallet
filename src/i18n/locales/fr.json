@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Promettre un montant à une campagne de financement participatif",
       "identities": "Identités",
       "tokenIdentities": "Identités de jetons",
-      "identitiesDescription": "Suivez les mises à jour des métadonnées des jetons et gérez les identités que vous contrôlez",
       "newCount": "({count} nouvelle) | ({count} nouvelles)",
       "updatesCount": "({count} mise à jour) | ({count} mises à jour)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identités",
     "tokenTitle": "Identités de jetons",
-    "description": "Les identités que ce portefeuille contrôle ou suit.",
-    "tokenDescription": "Les identités de jetons que ce portefeuille contrôle ou suit.",
+    "description": "Suivez les mises à jour des métadonnées des jetons et gérez les identités que vous contrôlez.",
+    "tokenDescription": "Suivez les mises à jour des métadonnées des jetons et gérez les identités que vous contrôlez.",
     "modes": {
       "owned": "Identités que vous contrôlez",
       "ownedShort": "Contrôlées",
       "watched": "Identités que vous suivez",
       "watchedShort": "Suivies",
-      "create": "Ajouter nouvelle"
+      "create": "Créer une nouvelle identité",
+      "createShort": "Créer"
     },
     "learn": {
       "link": "Apprendre",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Avis de mises à jour activés",
       "off": "Avis de mises à jour désactivés",
-      "lead": "Signaler ce qui a changé depuis votre dernier passage :",
-      "hint": "Vérifié à l'ouverture du portefeuille et à chaque visite de cette page, avec les requêtes qu'il fait déjà. Un signalement reste jusqu'à ce que vous le marquiez comme vu.",
+      "lead": "Quand une identité que vous suivez change, le portefeuille affiche un avis. Choisissez pour quels changements un avis s'affiche :",
+      "hint": "Vérifié à l'ouverture du portefeuille et à chaque visite de cette page, avec les requêtes qu'il fait déjà. Un avis reste jusqu'à ce que vous le marquiez comme vu.",
       "types": {
         "metadata": "Mises à jour des métadonnées",
         "reserve": "Réserve",

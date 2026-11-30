@@ -1113,10 +1113,9 @@
       <div class="menu-group menu-rows">
         <!-- an HD wallet's addresses, here unless the layout settings make the page a tab -->
         <MenuRow v-if="isHdWallet && !(settingsStore.addressesInNav && width > addressesNavTabMinWidth)" icon="view_list" :label="t('settings.menu.hdAddresses')" @click="store.changeView(10)" />
-        <!-- on the menu itself with its counts, and the one row here with a description: the word
-             alone means a person's identity to most. Named for tokens, unless the developer option
-             for identities that are not tokens makes it the general page -->
-        <MenuRow icon="verified" :label="settingsStore.nonTokenIdentities ? t('settings.menu.identities') : t('settings.menu.tokenIdentities')" :description="t('settings.menu.identitiesDescription')" @click="store.changeView(19)">
+        <!-- on the menu itself with its counts. Named for tokens, unless the developer option for
+             identities that are not tokens makes it the general page -->
+        <MenuRow icon="verified" :label="settingsStore.nonTokenIdentities ? t('settings.menu.identities') : t('settings.menu.tokenIdentities')" @click="store.changeView(19)">
           <span v-if="identitiesStore.unseenIdentities.length" class="description">{{ t('settings.menu.newCount', identitiesStore.unseenIdentities.length) }}</span>
           <span v-if="identitiesStore.unseenUpdateCount" class="description">{{ t('settings.menu.updatesCount', identitiesStore.unseenUpdateCount) }}</span>
         </MenuRow>

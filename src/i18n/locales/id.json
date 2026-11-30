@@ -1642,7 +1642,6 @@
       "flipstarterDescription": "Berjanji mendanai kampanye urun dana",
       "identities": "Identitas",
       "tokenIdentities": "Identitas token",
-      "identitiesDescription": "Ikuti pembaruan metadata token, dan kelola identitas yang Anda kendalikan",
       "newCount": "({count} baru) | ({count} baru)",
       "updatesCount": "({count} pembaruan) | ({count} pembaruan)"
     },
@@ -1873,14 +1872,15 @@
   "identities": {
     "title": "Identitas",
     "tokenTitle": "Identitas token",
-    "description": "Identitas yang dikendalikan atau diikuti dompet ini.",
-    "tokenDescription": "Identitas token yang dikendalikan atau diikuti dompet ini.",
+    "description": "Ikuti pembaruan metadata token, dan kelola identitas yang Anda kendalikan.",
+    "tokenDescription": "Ikuti pembaruan metadata token, dan kelola identitas yang Anda kendalikan.",
     "modes": {
       "owned": "Identitas yang Anda kendalikan",
       "ownedShort": "Dikendalikan",
       "watched": "Identitas yang Anda ikuti",
       "watchedShort": "Diikuti",
-      "create": "Tambah baru"
+      "create": "Buat identitas baru",
+      "createShort": "Buat baru"
     },
     "learn": {
       "link": "Pelajari",
@@ -2215,8 +2215,8 @@
     "notices": {
       "on": "Pemberitahuan pembaruan aktif",
       "off": "Pemberitahuan pembaruan nonaktif",
-      "lead": "Tandai yang berubah sejak terakhir Anda melihat:",
-      "hint": "Diperiksa saat dompet dibuka dan saat Anda membuka halaman ini, dengan pencarian yang memang sudah dilakukan. Tanda tetap ada sampai Anda menandainya sudah dilihat.",
+      "lead": "Saat identitas yang Anda ikuti berubah, dompet menampilkan pemberitahuan. Pilih perubahan mana yang diberi pemberitahuan:",
+      "hint": "Diperiksa saat dompet dibuka dan saat Anda membuka halaman ini, dengan pencarian yang memang sudah dilakukan. Pemberitahuan tetap ada sampai Anda menandainya sudah dilihat.",
       "types": {
         "metadata": "Pembaruan metadata",
         "reserve": "Pasokan cadangan",
