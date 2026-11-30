@@ -1010,6 +1010,29 @@
       "somethingWentWrong": "une erreur s'est produite"
     }
   },
+  "priceChart": {
+    "title": "Cours du BCH",
+    "ranges": {
+      "1D": "1J",
+      "1W": "1S",
+      "1M": "1M",
+      "1Y": "1A"
+    },
+    "rangeLabels": {
+      "1D": "Dernier jour",
+      "1W": "Dernière semaine",
+      "1M": "Dernier mois",
+      "1Y": "Dernière année"
+    },
+    "chartLabel": "Cours du BCH, {range} : de {from} à {to}",
+    "low": "Plus bas :",
+    "high": "Plus haut :",
+    "loading": "Chargement des données de cours…",
+    "failed": "Impossible de charger les données de cours. CoinGecko limite peut-être les requêtes, réessayez dans une minute.",
+    "retry": "Réessayer",
+    "staleSince": "Affichage des données d'{age}.",
+    "source": "Données de cours en {currency} de CoinGecko, quel que soit le fournisseur de taux de change choisi. Elles peuvent différer légèrement du taux utilisé pour votre solde."
+  },
   "networkStatus": {
     "title": "État du réseau",
     "description": "Le serveur Electrum auquel ce portefeuille est connecté. Le portefeuille se fie à ce qu'il indique et ne le vérifie pas.",
@@ -1638,6 +1661,7 @@
       "addressConverterDescription": "Voir une adresse dans ses autres formats",
       "faq": "FAQ",
       "aboutCashonize": "À propos de Cashonize",
+      "priceChart": "Cours du BCH",
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Promettre un montant à une campagne de financement participatif",
       "identities": "Identités",

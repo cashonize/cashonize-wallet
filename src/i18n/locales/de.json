@@ -1010,6 +1010,29 @@
       "somethingWentWrong": "Etwas ist schiefgelaufen"
     }
   },
+  "priceChart": {
+    "title": "BCH-Kurs",
+    "ranges": {
+      "1D": "1T",
+      "1W": "1W",
+      "1M": "1M",
+      "1Y": "1J"
+    },
+    "rangeLabels": {
+      "1D": "Letzter Tag",
+      "1W": "Letzte Woche",
+      "1M": "Letzter Monat",
+      "1Y": "Letztes Jahr"
+    },
+    "chartLabel": "BCH-Kurs, {range}: von {from} auf {to}",
+    "low": "Tief:",
+    "high": "Hoch:",
+    "loading": "Kursdaten werden geladen…",
+    "failed": "Die Kursdaten konnten nicht geladen werden. Möglicherweise begrenzt CoinGecko die Anfragen, versuche es in einer Minute erneut.",
+    "retry": "Erneut versuchen",
+    "staleSince": "Angezeigt werden die Daten von {age}.",
+    "source": "Kursdaten in {currency} von CoinGecko, unabhängig vom eingestellten Wechselkursanbieter. Sie können leicht vom Kurs abweichen, den dein Guthaben verwendet."
+  },
   "networkStatus": {
     "title": "Netzwerkstatus",
     "description": "Der Electrum-Server, mit dem diese Wallet verbunden ist. Die Wallet vertraut seinen Angaben und überprüft sie nicht.",
@@ -1638,6 +1661,7 @@
       "addressConverterDescription": "Eine Adresse in ihren anderen Formaten ansehen",
       "faq": "FAQ",
       "aboutCashonize": "Über Cashonize",
+      "priceChart": "BCH-Kurs",
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Einer Crowdfunding-Kampagne einen Betrag zusagen",
       "identities": "Identitäten",

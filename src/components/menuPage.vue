@@ -23,7 +23,7 @@
   import { removeAllTransactionIndexes } from "src/utils/history/transactionIndex";
   import { removeAllCashConnectSessions } from "src/utils/dapp/ccSessionStore";
   import { displayAndLogError } from "src/utils/errorHandling";
-  import { chaingraphGraphqlUrl, electrumWssUrl } from 'src/utils/utils'
+  import { chaingraphGraphqlUrl, electrumWssUrl, formatFiatAmount } from 'src/utils/utils'
   import { formatDecimal, formatFixed, numberFormats } from 'src/utils/numberFormat'
   import { curatedElectrumServers } from 'src/utils/wallet/electrumServers'
   import { queryBlockHeight } from 'src/queryChainGraph'
@@ -1113,6 +1113,10 @@
       <div class="menu-group menu-rows">
         <!-- an HD wallet's addresses, here unless the layout settings make the page a tab -->
         <MenuRow v-if="isHdWallet && !(settingsStore.addressesInNav && width > addressesNavTabMinWidth)" icon="view_list" :label="t('settings.menu.hdAddresses')" @click="store.changeView(10)" />
+        <!-- only where the coins have a price -->
+        <MenuRow v-if="store.network === 'mainnet'" icon="sym_o_monitoring" :label="t('settings.menu.priceChart')" @click="store.changeView(25)">
+          <span v-if="store.exchangeRate !== undefined" class="description">{{ formatFiatAmount(store.exchangeRate, settingsStore.currency) }}</span>
+        </MenuRow>
         <!-- on the menu itself with its counts. Named for tokens, unless the developer option for
              identities that are not tokens makes it the general page -->
         <MenuRow icon="verified" :label="settingsStore.nonTokenIdentities ? t('settings.menu.identities') : t('settings.menu.tokenIdentities')" @click="store.changeView(19)">

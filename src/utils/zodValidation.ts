@@ -362,6 +362,15 @@ export const CoinGeckoRatesSchema = z.object({
 });
 
 
+/* PriceHistorySchema */
+
+// CoinGecko's market_chart: [time in ms, price] pairs. The chart reads them as oldest first.
+export const PriceHistorySchema = z.object({
+  prices: z.array(z.tuple([z.number().positive(), z.number().positive()])).min(2)
+    .refine((prices) => prices.every(([time], index) => index === 0 || time >= prices[index - 1]![0]), "Must be in time order")
+});
+
+
 /* CoinbaseRatesSchema */
 
 export const CoinbaseRatesSchema = z.object({

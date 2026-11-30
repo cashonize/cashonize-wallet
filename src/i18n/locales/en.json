@@ -1010,6 +1010,29 @@
       "somethingWentWrong": "something went wrong"
     }
   },
+  "priceChart": {
+    "title": "BCH price",
+    "ranges": {
+      "1D": "1D",
+      "1W": "1W",
+      "1M": "1M",
+      "1Y": "1Y"
+    },
+    "rangeLabels": {
+      "1D": "Past day",
+      "1W": "Past week",
+      "1M": "Past month",
+      "1Y": "Past year"
+    },
+    "chartLabel": "BCH price, {range}: from {from} to {to}",
+    "low": "Low:",
+    "high": "High:",
+    "loading": "Loading price data…",
+    "failed": "Could not load the price data. CoinGecko may be limiting requests, try again in a minute.",
+    "retry": "Try again",
+    "staleSince": "Showing the data from {age}.",
+    "source": "Price data in {currency} from CoinGecko, whichever exchange rate provider is set. It can differ slightly from the rate your balance uses."
+  },
   "networkStatus": {
     "title": "Network status",
     "description": "The electrum server this wallet is connected to. The wallet trusts what it reports and does not verify it.",
@@ -1638,6 +1661,7 @@
       "addressConverterDescription": "See an address in its other formats",
       "faq": "FAQ",
       "aboutCashonize": "About Cashonize",
+      "priceChart": "BCH price",
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Pledge to a crowdfunding campaign",
       "identities": "Identities",

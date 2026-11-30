@@ -1010,6 +1010,29 @@
       "somethingWentWrong": "algo deu errado"
     }
   },
+  "priceChart": {
+    "title": "Preço do BCH",
+    "ranges": {
+      "1D": "1D",
+      "1W": "1S",
+      "1M": "1M",
+      "1Y": "1A"
+    },
+    "rangeLabels": {
+      "1D": "Último dia",
+      "1W": "Última semana",
+      "1M": "Último mês",
+      "1Y": "Último ano"
+    },
+    "chartLabel": "Preço do BCH, {range}: de {from} para {to}",
+    "low": "Mínimo:",
+    "high": "Máximo:",
+    "loading": "A carregar dados de preço…",
+    "failed": "Não foi possível carregar os dados de preço. O CoinGecko pode estar a limitar os pedidos, tente novamente dentro de um minuto.",
+    "retry": "Tentar novamente",
+    "staleSince": "A mostrar os dados de {age}.",
+    "source": "Dados de preço em {currency} do CoinGecko, seja qual for o fornecedor de taxa de câmbio definido. Podem diferir ligeiramente da taxa usada no seu saldo."
+  },
   "networkStatus": {
     "title": "Status da rede",
     "description": "O servidor Electrum ao qual esta carteira está conectada. A carteira confia no que ele informa e não verifica.",
@@ -1638,6 +1661,7 @@
       "addressConverterDescription": "Ver um endereço nos seus outros formatos",
       "faq": "Perguntas frequentes",
       "aboutCashonize": "Sobre o Cashonize",
+      "priceChart": "Preço do BCH",
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Prometer fundos a uma campanha de financiamento coletivo",
       "identities": "Identidades",

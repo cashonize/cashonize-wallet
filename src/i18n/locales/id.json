@@ -1010,6 +1010,29 @@
       "somethingWentWrong": "terjadi kesalahan"
     }
   },
+  "priceChart": {
+    "title": "Harga BCH",
+    "ranges": {
+      "1D": "1H",
+      "1W": "1M",
+      "1M": "1B",
+      "1Y": "1T"
+    },
+    "rangeLabels": {
+      "1D": "Sehari terakhir",
+      "1W": "Seminggu terakhir",
+      "1M": "Sebulan terakhir",
+      "1Y": "Setahun terakhir"
+    },
+    "chartLabel": "Harga BCH, {range}: dari {from} ke {to}",
+    "low": "Terendah:",
+    "high": "Tertinggi:",
+    "loading": "Memuat data harga…",
+    "failed": "Data harga tidak dapat dimuat. CoinGecko mungkin membatasi permintaan, coba lagi dalam semenit.",
+    "retry": "Coba lagi",
+    "staleSince": "Menampilkan data dari {age}.",
+    "source": "Data harga dalam {currency} dari CoinGecko, apa pun penyedia nilai tukar yang dipilih. Bisa sedikit berbeda dari nilai tukar yang dipakai saldo Anda."
+  },
   "networkStatus": {
     "title": "Status jaringan",
     "description": "Server Electrum yang terhubung dengan dompet ini. Dompet memercayai apa yang dilaporkannya dan tidak memverifikasinya.",
@@ -1638,6 +1661,7 @@
       "addressConverterDescription": "Lihat sebuah alamat dalam format lainnya",
       "faq": "FAQ",
       "aboutCashonize": "Tentang Cashonize",
+      "priceChart": "Harga BCH",
       "flipstarter": "Flipstarter",
       "flipstarterDescription": "Berjanji mendanai kampanye urun dana",
       "identities": "Identitas",
