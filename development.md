@@ -1,6 +1,4 @@
-# Cashonize
-
-Cashonize: a Bitcoin Cash Wallet
+# Cashonize development
 
 ## Install the dependencies
 ```bash
