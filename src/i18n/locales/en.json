@@ -1321,7 +1321,7 @@
         "answer": "There is no need to panic. Such an attack would work out a private key from its public key, with a quantum computer or with better mathematics found with AI, and a Bitcoin Cash address shows only a hash of the public key. Coins on an address you have only received on are shielded by that hash, and an HD wallet keeps it that way by using a fresh address for every payment and for change.\n\nWhat deserves care is a public key that has been shown. That happens the first time you spend from an address, so the coins to look at are the ones left on an address you already spent from, which in a single address wallet is everything after the first send.",
         "moreTitle": "Other ways a public key gets shown",
         "more": "Signing a message or making a Flipstarter pledge shows the key of the one address used. Exporting the xpub or pairing a dApp with WizardConnect shows the keys of all your addresses at once, including the ones not used yet.",
-        "closing": "In the long run Bitcoin Cash is expected to move to signatures built to withstand these attacks, and there is time to do that carefully. Until then, good address habits do most of the protecting."
+        "closing": "In the long run Bitcoin Cash will move to signatures built to withstand these attacks, and there is time to do that carefully. Until then, good address habits do most of the protecting."
       },
       "bchForTokens": {
         "question": "I only have tokens. Why do I need BCH to send them?",

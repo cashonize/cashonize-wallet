@@ -1321,7 +1321,7 @@
         "answer": "No hay motivo para el pánico. Un ataque así calcularía una clave privada a partir de su clave pública, con un ordenador cuántico o con mejores matemáticas halladas con IA, y una dirección de Bitcoin Cash solo muestra un hash de la clave pública. Las monedas en una dirección en la que solo has recibido están protegidas por ese hash, y una billetera HD lo mantiene así al usar una dirección nueva para cada pago y para el cambio.\n\nLo que merece atención es una clave pública que ya se ha mostrado. Eso ocurre la primera vez que gastas desde una dirección, así que las monedas que conviene revisar son las que quedan en una dirección desde la que ya gastaste, que en una billetera de una sola dirección es todo después del primer envío.",
         "moreTitle": "Otras formas en que se muestra una clave pública",
         "more": "Firmar un mensaje o hacer una promesa de Flipstarter muestra la clave de la única dirección usada. Exportar el xpub o emparejar una dApp con WizardConnect muestra las claves de todas tus direcciones a la vez, incluidas las que aún no se han usado.",
-        "closing": "A largo plazo, se espera que Bitcoin Cash pase a firmas hechas para resistir estos ataques, y hay tiempo para hacerlo con cuidado. Hasta entonces, los buenos hábitos con las direcciones dan la mayor parte de la protección."
+        "closing": "A largo plazo, Bitcoin Cash pasará a firmas hechas para resistir estos ataques, y hay tiempo para hacerlo con cuidado. Hasta entonces, los buenos hábitos con las direcciones dan la mayor parte de la protección."
       },
       "bchForTokens": {
         "question": "Solo tengo tokens. ¿Por qué necesito BCH para enviarlos?",

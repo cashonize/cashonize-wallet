@@ -1321,7 +1321,7 @@
         "answer": "Não há motivo para pânico. Um ataque assim calcularia uma chave privada a partir da chave pública dela, com um computador quântico ou com matemática melhor encontrada com IA, e um endereço de Bitcoin Cash mostra apenas um hash da chave pública. As moedas em um endereço no qual você só recebeu estão protegidas por esse hash, e uma carteira HD mantém isso ao usar um endereço novo para cada pagamento e para o troco.\n\nO que merece atenção é uma chave pública que já foi mostrada. Isso acontece na primeira vez que você gasta a partir de um endereço, então as moedas a conferir são as que ficaram em um endereço do qual você já gastou, o que em uma carteira de endereço único é tudo depois do primeiro envio.",
         "moreTitle": "Outras formas de uma chave pública ser mostrada",
         "more": "Assinar uma mensagem ou fazer uma promessa do Flipstarter mostra a chave do único endereço usado. Exportar o xpub ou parear um dApp com WizardConnect mostra as chaves de todos os seus endereços de uma vez, incluindo os que ainda não foram usados.",
-        "closing": "A longo prazo, espera-se que o Bitcoin Cash passe a assinaturas feitas para resistir a esses ataques, e há tempo para fazer isso com cuidado. Até lá, bons hábitos com endereços dão a maior parte da proteção."
+        "closing": "A longo prazo, o Bitcoin Cash passará a assinaturas feitas para resistir a esses ataques, e há tempo para fazer isso com cuidado. Até lá, bons hábitos com endereços dão a maior parte da proteção."
       },
       "bchForTokens": {
         "question": "Só tenho tokens. Por que preciso de BCH para enviá-los?",
