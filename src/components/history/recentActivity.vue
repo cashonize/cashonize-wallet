@@ -6,7 +6,7 @@
   import type { TransactionHistoryItem } from '@cashonize/bch-wallet-lib'
   import { useStore } from 'src/stores/store'
   import { formatTime, formatBchAmount, tokenChangeChips, dayLabel } from 'src/utils/utils'
-  import { txDirection, directionIcon, isSelfSend } from 'src/utils/history/txDirection'
+  import { txDirection, directionIcon, isSelfSend, airdropKind } from 'src/utils/history/txDirection'
   import TransactionDialog from './transactionDialog.vue'
   import TokenIcon from '../general/TokenIcon.vue'
   import { useSettingsStore } from 'src/stores/settingsStore'
@@ -28,6 +28,8 @@
 
   function directionLabel(transaction: TransactionHistoryItem): string {
     if (isSelfSend(transaction, walletHasAddress)) return t('history.selfSend');
+    const airdrop = airdropKind(transaction, walletHasAddress);
+    if (airdrop) return t(airdrop === 'token' ? 'history.tokenAirdrop' : 'history.bchAirdrop');
     return t('history.' + txDirection(transaction));
   }
   function timeLabel(transaction: TransactionHistoryItem): string {

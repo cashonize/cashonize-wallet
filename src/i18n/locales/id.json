@@ -542,6 +542,8 @@
     "received": "Diterima",
     "combined": "Gabungan",
     "selfSend": "Dikirim ke diri sendiri",
+    "tokenAirdrop": "Airdrop token",
+    "bchAirdrop": "Airdrop BCH",
     "dapp": "dApp",
     "identity": {
       "metadataUpdate": "pembaruan metadata",

@@ -77,6 +77,31 @@ export function isSelfSend(
   );
 }
 
+// An airdrop pays one asset to many recipients in one transaction, in any amounts: the token
+// category the wallet received, or BCH on its own. What goes back to the sender is change
+export const AIRDROP_MIN_RECIPIENTS = 20;
+export function airdropKind(
+  transaction: TransactionHistoryItem,
+  hasWalletAddress: (address: string) => boolean
+): 'token' | 'bch' | undefined {
+  if (transaction.outputs.length < AIRDROP_MIN_RECIPIENTS) return undefined;
+  if (txDirection(transaction) !== 'received') return undefined;
+  if (transaction.inputs.some(input => hasWalletAddress(input.address))) return undefined;
+  const senders = new Set(transaction.inputs.map(input => input.address));
+  const paidRecipients = (pays: (output: InOutput) => boolean) => {
+    const recipients = transaction.outputs.filter(output => !senders.has(output.address) && pays(output));
+    return new Set(recipients.map(output => output.address)).size;
+  };
+  const received = transaction.outputs.filter(output => hasWalletAddress(output.address));
+  const categories = new Set(received.map(output => output.token?.category));
+  for (const category of categories) {
+    if (category && paidRecipients(output => output.token?.category === category) >= AIRDROP_MIN_RECIPIENTS) return 'token';
+  }
+  if (!received.some(output => !output.token)) return undefined;
+  if (paidRecipients(output => !output.token) >= AIRDROP_MIN_RECIPIENTS) return 'bch';
+  return undefined;
+}
+
 export function directionIcon(transaction: TransactionHistoryItem, selfSend = false): string {
   // pending transactions show a waiting icon, the label next to it carries the direction
   if (!transaction.timestamp) return 'hourglass_empty';

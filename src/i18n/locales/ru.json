@@ -542,6 +542,8 @@
     "received": "Получено",
     "combined": "Смешанная",
     "selfSend": "Отправлено себе",
+    "tokenAirdrop": "Аирдроп токенов",
+    "bchAirdrop": "Аирдроп BCH",
     "dapp": "dApp",
     "identity": {
       "metadataUpdate": "обновление метаданных",

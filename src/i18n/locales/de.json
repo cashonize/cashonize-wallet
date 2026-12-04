@@ -542,6 +542,8 @@
     "received": "Empfangen",
     "combined": "Kombiniert",
     "selfSend": "An sich selbst gesendet",
+    "tokenAirdrop": "Token-Airdrop",
+    "bchAirdrop": "BCH-Airdrop",
     "dapp": "dApp",
     "identity": {
       "metadataUpdate": "Metadaten-Update",

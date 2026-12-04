@@ -10,7 +10,7 @@
   import { formatTime, formatFiatAmount, formatBchAmount, tokenChangeChips, dayLabel, localDayStart } from 'src/utils/utils';
   import { historyToCsv } from 'src/utils/history/csvUtils';
   import { maxTxNoteLength } from 'src/utils/history/txNotes';
-  import { txDirection, directionIcon, isCombined, isDappInteraction, isSelfSend } from 'src/utils/history/txDirection';
+  import { txDirection, directionIcon, isCombined, isDappInteraction, isSelfSend, airdropKind } from 'src/utils/history/txDirection';
   import { isBelowRelayFee } from 'src/utils/history/txFeeRate';
   import { addressQueryBytecode, labelledAddressBytecodes, txInvolvesBytecode } from 'src/utils/history/addressSearch';
   import TokenIcon from '../general/TokenIcon.vue';
@@ -108,6 +108,8 @@
   }
   function directionLabel(transaction: TransactionHistoryItem): string {
     if (isSelfSend(transaction, walletHasAddress)) return t('history.selfSend');
+    const airdrop = airdropKind(transaction, walletHasAddress);
+    if (airdrop) return t(airdrop === 'token' ? 'history.tokenAirdrop' : 'history.bchAirdrop');
     return t('history.' + txDirection(transaction));
   }
 
