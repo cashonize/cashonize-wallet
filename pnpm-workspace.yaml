@@ -10,6 +10,9 @@ minimumReleaseAge: 2880
 # Our own library, published by us, is taken the day it is released
 minimumReleaseAgeExclude:
   - '@cashonize/bch-wallet-lib'
+  # TypeScript's release candidate, published Dec 4: drop both lines from Dec 7
+  - 'typescript@7.1.1-rc'
+  - '@typescript/*'
 
 # Enforce the "engines" field (node / pnpm) instead of just warning.
 engineStrict: true

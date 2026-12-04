@@ -52,19 +52,19 @@ importers:
         version: 2.1.0
       '@reown/walletkit':
         specifier: 1.6.0
-        version: 1.6.0(typescript@6.0.3)(zod@4.6.7)
+        version: 1.6.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@walletconnect/core':
         specifier: 2.25.0
-        version: 2.25.0(typescript@6.0.3)(zod@4.6.7)
+        version: 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@wizardconnect/core':
         specifier: 0.2.10
-        version: 0.2.10(typescript@6.0.3)
+        version: 0.2.10(typescript@7.1.1-rc)
       '@wizardconnect/wallet':
         specifier: 0.2.4
-        version: 0.2.4(patch_hash=c39ffcac1aade7310e594b63bf3a5e55723b3c170e3a31072f5a9406e516784f)(typescript@6.0.3)
+        version: 0.2.4(patch_hash=c39ffcac1aade7310e594b63bf3a5e55723b3c170e3a31072f5a9406e516784f)(typescript@7.1.1-rc)
       pinia:
         specifier: ^4.1.0
-        version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
+        version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@7.1.1-rc)(vue@3.5.46(typescript@7.1.1-rc))
       qr-scanner:
         specifier: 1.4.2
         version: 1.4.2
@@ -72,17 +72,17 @@ importers:
         specifier: 2.0.4
         version: 2.0.4
       quasar:
-        specifier: ^2.35.6
-        version: 2.35.6
+        specifier: ^2.36.0
+        version: 2.36.0
       vue:
         specifier: ^3.5.46
-        version: 3.5.46(typescript@6.0.3)
+        version: 3.5.46(typescript@7.1.1-rc)
       vue-i18n:
         specifier: ^11.4.23
-        version: 11.4.23(vue@3.5.46(typescript@6.0.3))
+        version: 11.4.23(vue@3.5.46(typescript@7.1.1-rc))
       vue-router:
         specifier: ^4.6.4
-        version: 4.6.4(vue@3.5.46(typescript@6.0.3))
+        version: 4.6.4(vue@3.5.46(typescript@7.1.1-rc))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -101,7 +101,7 @@ importers:
         version: 1.65.1
       '@quasar/app-vite':
         specifier: ^3.10.4
-        version: 3.10.4(@types/node@24.13.4)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(quasar@2.35.6)(sass@1.108.2)(terser@5.51.2)(typescript@6.0.3)(vue-router@4.6.4(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))
+        version: 3.10.4(@types/node@24.13.4)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@7.1.1-rc)(vue@3.5.46(typescript@7.1.1-rc)))(quasar@2.36.0)(sass@1.108.2)(terser@5.51.2)(typescript@7.1.1-rc)(vue-router@4.6.4(vue@3.5.46(typescript@7.1.1-rc)))(vue@3.5.46(typescript@7.1.1-rc))
       '@types/node':
         specifier: ^24.13.4
         version: 24.13.4
@@ -111,6 +111,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.1
         version: 5.1.1(vitest@5.1.1)
+      '@vue/content-mapper':
+        specifier: 4.0.0-alpha.7
+        version: 4.0.0-alpha.7(typescript@7.1.1-rc)
       '@walletconnect/types':
         specifier: ^2.25.0
         version: 2.25.0
@@ -119,7 +122,7 @@ importers:
         version: 6.2.8
       gql.tada:
         specifier: ^1.11.5
-        version: 1.11.5(graphql@17.0.2)(typescript@6.0.3)
+        version: 1.11.5(graphql@17.0.2)(typescript@7.1.1-rc)
       oxlint:
         specifier: ^1.96.0
         version: 1.96.0(oxlint-tsgolint@7.0.2009)
@@ -130,14 +133,11 @@ importers:
         specifier: ^7.3.0
         version: 7.3.0(rolldown@1.2.19)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.13.4)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))
-      vue-tsc:
-        specifier: ^3.3.14
-        version: 3.3.14(typescript@6.0.3)
       ws:
         specifier: ^8.23.0
         version: 8.23.0
@@ -812,6 +812,132 @@ packages:
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
+  '@typescript/typescript-aix-ppc64@7.1.1-rc':
+    resolution: {integrity: sha512-A4w6SXmeiCvQ634pXF0uOkSy71F+sox5D/gLaZSkvVi7bhaV8DF+lygrYx4VqFZCnK1mlK2VPUJsLAjix3MhIA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [aix]
+
+  '@typescript/typescript-android-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-4ApWgFCkpkxVg5LSJqR0DUvstN71Cx2nkdkREougUsycuURmfmDvgQD5zcEzBHAJKAHWuP1hhDak6Sz6ga7rVQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [android]
+
+  '@typescript/typescript-darwin-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-tDIUuPQ93gwgsbuihcx9P+at7hERjA2GzD6UTDcWr866htKfXPlsNP1ZFk5gupy7VqV2NOgRU9ySLkYUoV12Zw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@typescript/typescript-darwin-x64@7.1.1-rc':
+    resolution: {integrity: sha512-AvI90uGM3PU/N/dRiMxx4ptQB22p0/GNFzKRhGqj1hKB4bSFghaFbiWbYYQwD/PW7iWsenrAiivAu0/TWpgYcA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@typescript/typescript-freebsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-jMSdYpmNcSZXowveJgfbwvW2b9QTfi3Ceb4M2Yej9KKc2iJSK2Wrn/5juBA7xmYXFSEaWtxazXV2Pw+BCwjbYQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [freebsd]
+
+  '@typescript/typescript-freebsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-SfIXX+6hwJ63gU7Vv27lwNKOsshaXd4+pcv7UQzC4ztdDnYwKZI7P4NziiJ/ltibJ0fohL01ElhieggC0mYvLg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@typescript/typescript-linux-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-ErmrZiVDmcGamESqbZlT5LzazOY7BGrgb11pwFOdB03fkb8bAAsodxSqvGhzHvVy1J2egPU1ioGLSFgIwm3TBQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@typescript/typescript-linux-arm@7.1.1-rc':
+    resolution: {integrity: sha512-dz1xJhzb1PW1JDxUh8FTfZx866dimt+hmgVS/3MuWhDEjGN/6SwbW7LGXaMzh6fYbwmzetoFtMqb4Szi/KvUfw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm]
+    os: [linux]
+
+  '@typescript/typescript-linux-loong64@7.1.1-rc':
+    resolution: {integrity: sha512-HG6dsMWtAKJGuGE7paSIHaPr86ZgVxqvmsphpXhaSlayjmfYykZajUOxc1WTGLN2aVqOtgFu6+gOqszlYj0pyg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [loong64]
+    os: [linux]
+
+  '@typescript/typescript-linux-mips64el@7.1.1-rc':
+    resolution: {integrity: sha512-+p0bdIkkO5ZbMOf6miW5qMYf4+TnFqubl3g0NGcW0mzqe4S9uh0MeeeWo6pFVD3wnHr9YSGsuHUaJ+CBDoMdYQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [mips64el]
+    os: [linux]
+
+  '@typescript/typescript-linux-ppc64@7.1.1-rc':
+    resolution: {integrity: sha512-QX6q4gS0+rUkLecprR6IgifQJWfqlD1ykEEoPFDVxxR+EwyWeg3zAujSAYXpZvqdqcVVkFYkwELpQCHfPZvEug==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@typescript/typescript-linux-riscv64@7.1.1-rc':
+    resolution: {integrity: sha512-PEFoeMgDQNQJ3h8H8b87VGoPv7d4Ui24nZlkSkhNkiofrmm/Cych1w+EFHU75fIuEpB17pfnwT5PnNRX+halZA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [riscv64]
+    os: [linux]
+
+  '@typescript/typescript-linux-s390x@7.1.1-rc':
+    resolution: {integrity: sha512-lPgkut29s/0qf4pMgEMhmMZUtDd/tEgLGTaj9UT7LN+/OmEXuyOmFhcvdPRETvMGE9eN6Ta0pIrqg+V4Jreq6w==}
+    engines: {node: '>=16.20.0'}
+    cpu: [s390x]
+    os: [linux]
+
+  '@typescript/typescript-linux-x64@7.1.1-rc':
+    resolution: {integrity: sha512-LNBMfa46T4ENnklipKrmutbPK+oUaU0f9zf35z+9xNy3eT9OGUyNP0ggDk2pEvBXxn/JkH3GsxPL0BPHarhuXg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+
+  '@typescript/typescript-netbsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-gtOtQe0F5ZmKrGK8fM0SIl+LB/Au2ERlRK5iUOH8dUW2+TvkMpJvy+7Jc3r0sPNc9v6ESL6TUQsEorGVFD3lIA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [netbsd]
+
+  '@typescript/typescript-netbsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-6Y0jfH6JBr4aPajy2tj+XaEUmpAFICa5yiFIgWOXKaGI75LzOAtr2Zi3XsMYHT7hfQ1SHP3SxmBxQN6lCxtoQw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@typescript/typescript-openbsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-BL5QTLuMuFbfcQAOfICnceIre/LM9w0eHzUVWifgfvAYucBoXHxD/lmHXl0Qw45JlDR6sacafiwwRTBVOGsHuw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [openbsd]
+
+  '@typescript/typescript-openbsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-OruZLHTYZZ5hZMnVvt5YtI1CXybAMBgLjLKhBXm/xZIiF+84BvTvgg+ev5Qzb9ZDTJFqR6xx2PXeBycZixTgqg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [openbsd]
+
+  '@typescript/typescript-sunos-x64@7.1.1-rc':
+    resolution: {integrity: sha512-75crwI/S0hLmu3IXKosIm05tlWfKtkekE5O96b/fiRzATg5o7pFGJtbR2U28vAaBFcKk61M5JVs+e77iNI55ig==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [sunos]
+
+  '@typescript/typescript-win32-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-5eXVf7hOBk2irt5TEXkGP5FZ4utPgyNo8MVXNroByNp2DyzQbs5YvgONR6N5rvIrgovtsV8iXm6be3kKPlfdmg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@typescript/typescript-win32-x64@7.1.1-rc':
+    resolution: {integrity: sha512-iahyJSETEqURiPK5066Y3oruzTRMvnwvr0mFB/AiJoaPJ1SE2lop2dtHWxUzJ1JaAdmow0fdSV1AzDWFxfKPCw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [win32]
+
   '@vitejs/plugin-vue@6.0.11':
     resolution: {integrity: sha512-m48lskIUJGlB6qUiYhDMI8nd2ngeidz2U4nKTjqI13cFMu5rH8JeEILPkDtK9Fk/TjBA2pkj8AlbenqDaKu+ww==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -850,36 +976,8 @@ packages:
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
 
-  '@volar/language-core@2.4.30':
-    resolution: {integrity: sha512-73fjwEV8wat6aOZ6U/y/hqtE30ocrIWECg67b0txGczOMNw+MffLmvJ5fnFfN9drVUEYZzLdaNo6VAy6G6avMw==}
-
-  '@volar/language-service@2.4.30':
-    resolution: {integrity: sha512-w/xDsASiqC71ggCOm7sTDXDNk/l72XEptodeRC68tgZ0e5QM4hM3zAqBGC7mBctvhrpYwKfMG+t9xcUo2hEFtA==}
-    peerDependencies:
-      typescript: <7
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  '@volar/source-map@2.4.30':
-    resolution: {integrity: sha512-zym1ob/KwDDyN+0jGVtxwbxJSRRnUvv5HspCtz3yEfVVdCG4/dzxJktMGPAgemqRuVs81O0o/y0q3qOUErR8kg==}
-
-  '@volar/typescript@2.4.30':
-    resolution: {integrity: sha512-/DgA5tgYFPfrLFuSjIMXMGHk1LQv2+P8eny6+BhGNzFJELWIW7UZlc56ZLIRFhLsPpMfIFxM8/HvOPBggrjTZg==}
-    peerDependencies:
-      typescript: <7
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  '@vue/compiler-core@3.5.44':
-    resolution: {integrity: sha512-k34nCytbK8PQ1gR2mGROYOw6Pnv/mumqIdrZ3x2tbyXZDWm7ViKGLTfdB+DRrWqEQsLgGJvn0WN9jBif5zCTLQ==}
-
   '@vue/compiler-core@3.5.46':
     resolution: {integrity: sha512-yb+N8/mgBcoeqCJPVyJI/D3OphLrSMXnB3ZQUNmRLU/1fsMW4bFfdJWNi9oIj7+EA3ULKKkP7b/VCpcYQYeiuQ==}
-
-  '@vue/compiler-dom@3.5.44':
-    resolution: {integrity: sha512-W5AoBFWdw1lQAKiHowkfgFKFab82oSRT6sGsPfw/q1GRjsy/ZJFLHGhJyBRIFN9APLTUduDH9U2JAiPOIyKuYg==}
 
   '@vue/compiler-dom@3.5.46':
     resolution: {integrity: sha512-Bj3lCSw3DQnDRDxw115XqdLDd0+18Nftlgd8OXSGG+ud74hxJIE17eYrM+VWgQrTMsvJbLh9Hzf2MkwAzru36Q==}
@@ -889,6 +987,14 @@ packages:
 
   '@vue/compiler-ssr@3.5.46':
     resolution: {integrity: sha512-qebChL3aP0m1k+TlSf+fZWvOwAf3flBCi5o+n01ykR3DX4mTIWheFltmoiQ12+z66/4cGeXqbB2P7sPWkGhQNQ==}
+
+  '@vue/content-mapper@4.0.0-alpha.7':
+    resolution: {integrity: sha512-+bCggS66pQlXuD82yDYX/yhvRYU4YrDh2NJtnVecxTKzPNXEPRDyXZXRZElqjRsmEzzYQwLiAUOrqbGzXKyfsA==}
+    peerDependencies:
+      typescript: '>=7.1.0-beta'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@vue/devtools-api@6.6.4':
     resolution: {integrity: sha512-sGhTPMuXqZ1rVOk32RylztWkfXTRhuS7vgAKv0zjqk8gbsHkJ7xfFf+jbySxt7tWObEJwyKaHMikV/WGDiQm8g==}
@@ -902,9 +1008,6 @@ packages:
   '@vue/devtools-shared@8.2.1':
     resolution: {integrity: sha512-Fkac7lUdGReh6pVOi3AYPRGe82LQqRmAfThW7RRligOAP0ZA/Z1z9XLHDM9dv34pV2HRc79DK8uKPeG2fLnA/g==}
 
-  '@vue/language-core@3.3.14':
-    resolution: {integrity: sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==}
-
   '@vue/reactivity@3.5.46':
     resolution: {integrity: sha512-+FHtYTvGxgFoX3oRs7soz6JHizGv50Q26WJN6PWtXuTLXRfkfUpDUTRuoTA/kiZVVt8NMeMpsPQLh9h++ReUjQ==}
 
@@ -916,9 +1019,6 @@ packages:
 
   '@vue/server-renderer@3.5.46':
     resolution: {integrity: sha512-4mc0YWREc6OZ5pDCigvKPDzIUV+aciiH92yvyTS6xaHHxW/80rMceQQn11pYe7OEEBt2YQgYWR9zF8QF30GJUQ==}
-
-  '@vue/shared@3.5.44':
-    resolution: {integrity: sha512-H82XLH0DjmSOdbEwO15x3QTo1f5PWEtv237eLpYKc0mqLu+B8hnq16lFWmuBmNurkeiG3wr+oM1FhOll/YVFRg==}
 
   '@vue/shared@3.5.46':
     resolution: {integrity: sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g==}
@@ -1420,8 +1520,9 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  muggle-string@0.4.1:
-    resolution: {integrity: sha512-VNTrAak/KhO2i8dqqnqnAHOa3cYBwXEZe9h+D5h/1ZqFSTEFHdM65lR7RoIqq3tBBYavsOXV84NoHXZ0AkPyqQ==}
+  muggle-string@1.0.6:
+    resolution: {integrity: sha512-kB/+YLCZXJP3ippQ1c3NG376og/Qz+pfojyYHKFQYf+2b43HJwGDy9tEY3HQfeAcrwqiuYg/Oe1ICQeNSviDTw==}
+    engines: {node: '>=12'}
 
   multiformats@9.9.0:
     resolution: {integrity: sha512-HoMUjhH9T8DDBNT+6xzkrd9ga/XiBI4xLr58LJACwK6G3HTOPeMz4nB4KJs33L2BelrIJa7P0VuNaVF3hMYfjg==}
@@ -1564,8 +1665,8 @@ packages:
   qrcode-generator@2.0.4:
     resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
 
-  quasar@2.35.6:
-    resolution: {integrity: sha512-BxQLJNzV5gK+DqgEqv2dl/PJWAcNRnedV5ozwjLpJ2OWf1LTrDXdR8BH09TY/HyXR8xgYiyHH35NxRieDlo5og==}
+  quasar@2.36.0:
+    resolution: {integrity: sha512-7wWVBvM9TI06HXxJrQ5n2ZajWp0WVYq+UfscbsgxOzziemhU1y0JFlVtCctXBFl79jbamNNUM55piSkYSUM2ww==}
     engines: {node: '>= 22.0.0'}
 
   quick-format-unescaped@4.0.4:
@@ -1864,9 +1965,9 @@ packages:
     resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
     engines: {node: '>=20'}
 
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
-    engines: {node: '>=14.17'}
+  typescript@7.1.1-rc:
+    resolution: {integrity: sha512-8GBeyPI2xalJAR8T1dyYUyU026yDCUXBxPzApVh4lihpeeNZ2Co5IXx3Wzx8PTwzscvKs/w6akFPJHOXAqjVjA==}
+    engines: {node: '>=16.20.0'}
     hasBin: true
 
   ufo@1.6.4:
@@ -2031,22 +2132,6 @@ packages:
       jsdom:
         optional: true
 
-  vscode-jsonrpc@10.0.0:
-    resolution: {integrity: sha512-USSfxg0vDIpTQqlQBGxF3mBARyoS8cU7LHLpbYNh6dOJt32dlskxPWB0Irrh5TllTmyf7oNLAvqDqzklbwwnpA==}
-    engines: {node: '>=14.17.0'}
-
-  vscode-languageserver-protocol@3.18.5:
-    resolution: {integrity: sha512-FW4fBMzZ99N8xeob4py0l050wgCoRgTpEq5Xcsb9lM1bc29UKGR/wSV+4knaqFxssFHajy7OzNiKP/m3U1ZEuA==}
-
-  vscode-languageserver-textdocument@1.0.16:
-    resolution: {integrity: sha512-qeNEuOi9a3qkqRf7Gfez2WL2VwlBTLCNekHBGO9kxPVUp9XuY15yfTJ9jwvOwKI0I2MhUUfZq95NSp+LK1CLQg==}
-
-  vscode-languageserver-types@3.18.5:
-    resolution: {integrity: sha512-kPd6+JQNz3HMJvjKlqUxERSlZHAntl/aGpsk7ImwIh0ewDKDcjgAEyVSYciPiOJD3ftbK9IrfiqUeTZLSbCizw==}
-
-  vscode-uri@3.2.0:
-    resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
-
   vue-i18n@11.4.23:
     resolution: {integrity: sha512-O+H2L/LF9xzklv2PZEqYAaG0rrbQokm6aX6/gPDxdtokBSDhKm+lvEPVbC3hXdvKpN5ICSBWigIkJ06AzCs3Lw==}
     engines: {node: '>= 22'}
@@ -2057,12 +2142,6 @@ packages:
     resolution: {integrity: sha512-Hz9q5sa33Yhduglwz6g9skT8OBPii+4bFn88w6J+J4MfEo4KRRpmiNG/hHHkdbRFlLBOqxN8y8gf2Fb0MTUgVg==}
     peerDependencies:
       vue: ^3.5.0
-
-  vue-tsc@3.3.14:
-    resolution: {integrity: sha512-URAu2H9AuMZMg9GCgnqbaHHHd8pBZRAwNV2e2yYS8VDsoTVXHiOSo663OS6DkEvauQ2yixn5TPFJ9WV9QIspkA==}
-    hasBin: true
-    peerDependencies:
-      typescript: '>=5.0.0'
 
   vue@3.5.46:
     resolution: {integrity: sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==}
@@ -2142,11 +2221,11 @@ snapshots:
     optionalDependencies:
       graphql: 17.0.2
 
-  '@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@6.0.3)':
+  '@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@gql.tada/internal': 1.2.2(graphql@17.0.2)(typescript@6.0.3)
+      '@gql.tada/internal': 1.2.2(graphql@17.0.2)(typescript@7.1.1-rc)
       graphql: 17.0.2
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   '@adraffy/ens-normalize@1.11.1': {}
 
@@ -2272,25 +2351,25 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@gql.tada/cli-utils@1.9.5(@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@6.0.3))(graphql@17.0.2)(typescript@6.0.3)':
+  '@gql.tada/cli-utils@1.9.5(@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@7.1.1-rc))(graphql@17.0.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@0no-co/graphqlsp': 1.17.5(graphql@17.0.2)(typescript@6.0.3)
-      '@gql.tada/internal': 1.3.0(graphql@17.0.2)(typescript@6.0.3)
+      '@0no-co/graphqlsp': 1.17.5(graphql@17.0.2)(typescript@7.1.1-rc)
+      '@gql.tada/internal': 1.3.0(graphql@17.0.2)(typescript@7.1.1-rc)
       graphql: 17.0.2
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
-  '@gql.tada/internal@1.2.2(graphql@17.0.2)(typescript@6.0.3)':
+  '@gql.tada/internal@1.2.2(graphql@17.0.2)(typescript@7.1.1-rc)':
     dependencies:
       '@0no-co/graphql.web': 1.3.4(graphql@17.0.2)
       graphql: 17.0.2
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
-  '@gql.tada/internal@1.3.0(graphql@17.0.2)(typescript@6.0.3)':
+  '@gql.tada/internal@1.3.0(graphql@17.0.2)(typescript@7.1.1-rc)':
     dependencies:
       '@0no-co/graphql.web': 1.3.4(graphql@17.0.2)
       graphql: 17.0.2
       jsonc-parser: 3.3.1
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   '@intlify/core-base@11.4.23':
     dependencies:
@@ -2506,15 +2585,15 @@ snapshots:
     dependencies:
       playwright: 1.65.1
 
-  '@quasar/app-vite@3.10.4(@types/node@24.13.4)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)))(quasar@2.35.6)(sass@1.108.2)(terser@5.51.2)(typescript@6.0.3)(vue-router@4.6.4(vue@3.5.46(typescript@6.0.3)))(vue@3.5.46(typescript@6.0.3))':
+  '@quasar/app-vite@3.10.4(@types/node@24.13.4)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@7.1.1-rc)(vue@3.5.46(typescript@7.1.1-rc)))(quasar@2.36.0)(sass@1.108.2)(terser@5.51.2)(typescript@7.1.1-rc)(vue-router@4.6.4(vue@3.5.46(typescript@7.1.1-rc)))(vue@3.5.46(typescript@7.1.1-rc))':
     dependencies:
       '@clack/prompts': 1.9.0
       '@quasar/art': 1.0.0
       '@quasar/render-ssr-error': 2.2.6
-      '@quasar/vite-plugin': 2.0.2(@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3)))(quasar@2.35.6)(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3))
+      '@quasar/vite-plugin': 2.0.2(@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc)))(quasar@2.36.0)(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc))
       '@types/chrome': 0.3.7
       '@types/cordova': 11.0.3
-      '@vitejs/plugin-vue': 6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3))
+      '@vitejs/plugin-vue': 6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc))
       chokidar: 5.0.0
       ci-info: 4.5.0
       confbox: 0.3.2
@@ -2529,20 +2608,20 @@ snapshots:
       mlly: 1.8.2
       open: 11.0.4
       picomatch: 4.0.7
-      quasar: 2.35.6
+      quasar: 2.36.0
       rolldown: 1.2.19
       sass-embedded: 1.108.2
       semver: 7.8.6
       serialize-javascript: 7.1.4
       tinyglobby: 0.2.17
-      ts-essentials: 10.2.1(typescript@6.0.3)
+      ts-essentials: 10.2.1(typescript@7.1.1-rc)
       vite: 8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)
-      vue: 3.5.46(typescript@6.0.3)
-      vue-router: 4.6.4(vue@3.5.46(typescript@6.0.3))
+      vue: 3.5.46(typescript@7.1.1-rc)
+      vue-router: 4.6.4(vue@3.5.46(typescript@7.1.1-rc))
       webpack-merge: 6.0.1
     optionalDependencies:
-      pinia: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
-      typescript: 6.0.3
+      pinia: 4.1.0(@vue/devtools-api@8.2.1)(typescript@7.1.1-rc)(vue@3.5.46(typescript@7.1.1-rc))
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -2563,22 +2642,22 @@ snapshots:
     dependencies:
       stack-trace: 1.0.0
 
-  '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3)))(quasar@2.35.6)(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3))':
+  '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc)))(quasar@2.36.0)(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc))':
     dependencies:
-      '@vitejs/plugin-vue': 6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3))
-      quasar: 2.35.6
+      '@vitejs/plugin-vue': 6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc))
+      quasar: 2.36.0
       vite: 8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)
-      vue: 3.5.46(typescript@6.0.3)
+      vue: 3.5.46(typescript@7.1.1-rc)
 
-  '@reown/walletkit@1.6.0(typescript@6.0.3)(zod@4.6.7)':
+  '@reown/walletkit@1.6.0(typescript@7.1.1-rc)(zod@4.6.7)':
     dependencies:
-      '@walletconnect/core': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/core': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@walletconnect/jsonrpc-provider': 1.0.14
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
-      '@walletconnect/sign-client': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/sign-client': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@walletconnect/types': 2.25.0
-      '@walletconnect/utils': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/utils': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -2716,11 +2795,74 @@ snapshots:
     dependencies:
       '@types/node': 24.13.4
 
-  '@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@6.0.3))':
+  '@typescript/typescript-aix-ppc64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-android-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-darwin-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-darwin-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-freebsd-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-freebsd-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-arm@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-loong64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-mips64el@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-ppc64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-riscv64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-s390x@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-netbsd-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-netbsd-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-openbsd-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-openbsd-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-sunos-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-win32-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-win32-x64@7.1.1-rc':
+    optional: true
+
+  '@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2))(vue@3.5.46(typescript@7.1.1-rc))':
     dependencies:
       '@rolldown/pluginutils': 1.1.0
       vite: 8.3.8(@types/node@24.13.4)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)
-      vue: 3.5.46(typescript@6.0.3)
+      vue: 3.5.46(typescript@7.1.1-rc)
 
   '@vitest/coverage-v8@5.1.1(vitest@5.1.1)':
     dependencies:
@@ -2751,38 +2893,6 @@ snapshots:
 
   '@vitest/spy@5.1.1': {}
 
-  '@volar/language-core@2.4.30':
-    dependencies:
-      '@volar/source-map': 2.4.30
-
-  '@volar/language-service@2.4.30(typescript@6.0.3)':
-    dependencies:
-      '@volar/language-core': 2.4.30
-      vscode-languageserver-protocol: 3.18.5
-      vscode-languageserver-textdocument: 1.0.16
-      vscode-uri: 3.2.0
-    optionalDependencies:
-      typescript: 6.0.3
-
-  '@volar/source-map@2.4.30': {}
-
-  '@volar/typescript@2.4.30(typescript@6.0.3)':
-    dependencies:
-      '@volar/language-core': 2.4.30
-      '@volar/language-service': 2.4.30(typescript@6.0.3)
-      path-browserify: 1.0.1
-      vscode-uri: 3.2.0
-    optionalDependencies:
-      typescript: 6.0.3
-
-  '@vue/compiler-core@3.5.44':
-    dependencies:
-      '@babel/parser': 7.29.14
-      '@vue/shared': 3.5.44
-      entities: 7.0.1
-      estree-walker: 2.0.2
-      source-map-js: 1.2.2
-
   '@vue/compiler-core@3.5.46':
     dependencies:
       '@babel/parser': 7.29.14
@@ -2790,11 +2900,6 @@ snapshots:
       entities: 7.0.1
       estree-walker: 2.0.2
       source-map-js: 1.2.4
-
-  '@vue/compiler-dom@3.5.44':
-    dependencies:
-      '@vue/compiler-core': 3.5.44
-      '@vue/shared': 3.5.44
 
   '@vue/compiler-dom@3.5.46':
     dependencies:
@@ -2818,6 +2923,17 @@ snapshots:
       '@vue/compiler-dom': 3.5.46
       '@vue/shared': 3.5.46
 
+  '@vue/content-mapper@4.0.0-alpha.7(typescript@7.1.1-rc)':
+    dependencies:
+      '@vue/compiler-dom': 3.5.46
+      '@vue/shared': 3.5.46
+      alien-signals: 3.2.1
+      muggle-string: 1.0.6
+      path-browserify: 1.0.1
+      picomatch: 4.0.7
+    optionalDependencies:
+      typescript: 7.1.1-rc
+
   '@vue/devtools-api@6.6.4': {}
 
   '@vue/devtools-api@8.2.1':
@@ -2832,16 +2948,6 @@ snapshots:
       perfect-debounce: 2.1.0
 
   '@vue/devtools-shared@8.2.1': {}
-
-  '@vue/language-core@3.3.14':
-    dependencies:
-      '@volar/language-core': 2.4.30
-      '@vue/compiler-dom': 3.5.44
-      '@vue/shared': 3.5.44
-      alien-signals: 3.2.1
-      muggle-string: 0.4.1
-      path-browserify: 1.0.1
-      picomatch: 4.0.7
 
   '@vue/reactivity@3.5.46':
     dependencies:
@@ -2865,11 +2971,9 @@ snapshots:
       '@vue/runtime-dom': 3.5.46
       '@vue/shared': 3.5.46
 
-  '@vue/shared@3.5.44': {}
-
   '@vue/shared@3.5.46': {}
 
-  '@walletconnect/core@2.25.0(typescript@6.0.3)(zod@4.6.7)':
+  '@walletconnect/core@2.25.0(typescript@7.1.1-rc)(zod@4.6.7)':
     dependencies:
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-provider': 1.0.14
@@ -2883,7 +2987,7 @@ snapshots:
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
       '@walletconnect/types': 2.25.0
-      '@walletconnect/utils': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/utils': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@walletconnect/window-getters': 1.0.1
       es-toolkit: 1.45.1
       events: 3.3.0
@@ -3001,14 +3105,14 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/sign-client@2.25.0(typescript@6.0.3)(zod@4.6.7)':
+  '@walletconnect/sign-client@2.25.0(typescript@7.1.1-rc)(zod@4.6.7)':
     dependencies:
-      '@walletconnect/core': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/core': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
       '@walletconnect/time': 1.0.2
       '@walletconnect/types': 2.25.0
-      '@walletconnect/utils': 2.25.0(typescript@6.0.3)(zod@4.6.7)
+      '@walletconnect/utils': 2.25.0(typescript@7.1.1-rc)(zod@4.6.7)
       events: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -3068,7 +3172,7 @@ snapshots:
       - ioredis
       - uploadthing
 
-  '@walletconnect/utils@2.25.0(typescript@6.0.3)(zod@4.6.7)':
+  '@walletconnect/utils@2.25.0(typescript@7.1.1-rc)(zod@4.6.7)':
     dependencies:
       '@msgpack/msgpack': 3.1.3
       '@noble/ciphers': 1.3.0
@@ -3086,7 +3190,7 @@ snapshots:
       '@walletconnect/window-metadata': 1.0.1
       blakejs: 1.2.1
       detect-browser: 5.3.0
-      ox: 0.9.3(typescript@6.0.3)(zod@4.6.7)
+      ox: 0.9.3(typescript@7.1.1-rc)(zod@4.6.7)
       uint8arrays: 3.1.1
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -3120,33 +3224,33 @@ snapshots:
       '@walletconnect/window-getters': 1.0.1
       tslib: 1.14.1
 
-  '@wizardconnect/core@0.2.10(typescript@6.0.3)':
+  '@wizardconnect/core@0.2.10(typescript@7.1.1-rc)':
     dependencies:
       '@bch-wc2/interfaces': 0.0.8(@bitauth/libauth@3.1.0-next.8)
       '@bitauth/libauth': 3.1.0-next.8
       eventemitter3: 5.0.4
       isomorphic-ws: 5.0.0(ws@8.23.0)
       lossless-json: 4.3.0
-      nostr-tools: 2.23.9(typescript@6.0.3)
+      nostr-tools: 2.23.9(typescript@7.1.1-rc)
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - typescript
       - utf-8-validate
 
-  '@wizardconnect/wallet@0.2.4(patch_hash=c39ffcac1aade7310e594b63bf3a5e55723b3c170e3a31072f5a9406e516784f)(typescript@6.0.3)':
+  '@wizardconnect/wallet@0.2.4(patch_hash=c39ffcac1aade7310e594b63bf3a5e55723b3c170e3a31072f5a9406e516784f)(typescript@7.1.1-rc)':
     dependencies:
       '@bitauth/libauth': 3.1.0-next.8
-      '@wizardconnect/core': 0.2.10(typescript@6.0.3)
+      '@wizardconnect/core': 0.2.10(typescript@7.1.1-rc)
       eventemitter3: 5.0.4
     transitivePeerDependencies:
       - bufferutil
       - typescript
       - utf-8-validate
 
-  abitype@1.3.0(typescript@6.0.3)(zod@4.6.7):
+  abitype@1.3.0(typescript@7.1.1-rc)(zod@4.6.7):
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
       zod: 4.6.7
 
   acorn@8.19.0: {}
@@ -3321,13 +3425,13 @@ snapshots:
 
   get-east-asian-width@1.7.0: {}
 
-  gql.tada@1.11.5(graphql@17.0.2)(typescript@6.0.3):
+  gql.tada@1.11.5(graphql@17.0.2)(typescript@7.1.1-rc):
     dependencies:
       '@0no-co/graphql.web': 1.3.4(graphql@17.0.2)
-      '@0no-co/graphqlsp': 1.17.5(graphql@17.0.2)(typescript@6.0.3)
-      '@gql.tada/cli-utils': 1.9.5(@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@6.0.3))(graphql@17.0.2)(typescript@6.0.3)
-      '@gql.tada/internal': 1.3.0(graphql@17.0.2)(typescript@6.0.3)
-      typescript: 6.0.3
+      '@0no-co/graphqlsp': 1.17.5(graphql@17.0.2)(typescript@7.1.1-rc)
+      '@gql.tada/cli-utils': 1.9.5(@0no-co/graphqlsp@1.17.5(graphql@17.0.2)(typescript@7.1.1-rc))(graphql@17.0.2)(typescript@7.1.1-rc)
+      '@gql.tada/internal': 1.3.0(graphql@17.0.2)(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@gql.tada/svelte-support'
       - '@gql.tada/vue-support'
@@ -3483,7 +3587,7 @@ snapshots:
 
   ms@2.1.3: {}
 
-  muggle-string@0.4.1: {}
+  muggle-string@1.0.6: {}
 
   multiformats@9.9.0: {}
 
@@ -3499,7 +3603,7 @@ snapshots:
 
   nostics@1.2.0: {}
 
-  nostr-tools@2.23.9(typescript@6.0.3):
+  nostr-tools@2.23.9(typescript@7.1.1-rc):
     dependencies:
       '@noble/ciphers': 2.1.1
       '@noble/curves': 2.0.1
@@ -3509,7 +3613,7 @@ snapshots:
       '@scure/bip39': 2.0.1
       nostr-wasm: 0.1.0
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   nostr-wasm@0.1.0: {}
 
@@ -3526,7 +3630,7 @@ snapshots:
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
 
-  ox@0.9.3(typescript@6.0.3)(zod@4.6.7):
+  ox@0.9.3(typescript@7.1.1-rc)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
@@ -3534,10 +3638,10 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
-      abitype: 1.3.0(typescript@6.0.3)(zod@4.6.7)
+      abitype: 1.3.0(typescript@7.1.1-rc)(zod@4.6.7)
       eventemitter3: 5.0.1
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - zod
 
@@ -3595,13 +3699,13 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3)):
+  pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@7.1.1-rc)(vue@3.5.46(typescript@7.1.1-rc)):
     dependencies:
       '@vue/devtools-api': 8.2.1
       nostics: 1.2.0
-      vue: 3.5.46(typescript@6.0.3)
+      vue: 3.5.46(typescript@7.1.1-rc)
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   pino-abstract-transport@2.0.0:
     dependencies:
@@ -3651,7 +3755,7 @@ snapshots:
 
   qrcode-generator@2.0.4: {}
 
-  quasar@2.35.6: {}
+  quasar@2.36.0: {}
 
   quick-format-unescaped@4.0.4: {}
 
@@ -3884,9 +3988,9 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  ts-essentials@10.2.1(typescript@6.0.3):
+  ts-essentials@10.2.1(typescript@7.1.1-rc):
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   tslib@1.14.1: {}
 
@@ -3898,7 +4002,29 @@ snapshots:
     dependencies:
       tagged-tag: 1.0.0
 
-  typescript@6.0.3: {}
+  typescript@7.1.1-rc:
+    optionalDependencies:
+      '@typescript/typescript-aix-ppc64': 7.1.1-rc
+      '@typescript/typescript-android-arm64': 7.1.1-rc
+      '@typescript/typescript-darwin-arm64': 7.1.1-rc
+      '@typescript/typescript-darwin-x64': 7.1.1-rc
+      '@typescript/typescript-freebsd-arm64': 7.1.1-rc
+      '@typescript/typescript-freebsd-x64': 7.1.1-rc
+      '@typescript/typescript-linux-arm': 7.1.1-rc
+      '@typescript/typescript-linux-arm64': 7.1.1-rc
+      '@typescript/typescript-linux-loong64': 7.1.1-rc
+      '@typescript/typescript-linux-mips64el': 7.1.1-rc
+      '@typescript/typescript-linux-ppc64': 7.1.1-rc
+      '@typescript/typescript-linux-riscv64': 7.1.1-rc
+      '@typescript/typescript-linux-s390x': 7.1.1-rc
+      '@typescript/typescript-linux-x64': 7.1.1-rc
+      '@typescript/typescript-netbsd-arm64': 7.1.1-rc
+      '@typescript/typescript-netbsd-x64': 7.1.1-rc
+      '@typescript/typescript-openbsd-arm64': 7.1.1-rc
+      '@typescript/typescript-openbsd-x64': 7.1.1-rc
+      '@typescript/typescript-sunos-x64': 7.1.1-rc
+      '@typescript/typescript-win32-arm64': 7.1.1-rc
+      '@typescript/typescript-win32-x64': 7.1.1-rc
 
   ufo@1.6.4: {}
 
@@ -3955,39 +4081,20 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vscode-jsonrpc@10.0.0: {}
-
-  vscode-languageserver-protocol@3.18.5:
-    dependencies:
-      vscode-jsonrpc: 10.0.0
-      vscode-languageserver-types: 3.18.5
-
-  vscode-languageserver-textdocument@1.0.16: {}
-
-  vscode-languageserver-types@3.18.5: {}
-
-  vscode-uri@3.2.0: {}
-
-  vue-i18n@11.4.23(vue@3.5.46(typescript@6.0.3)):
+  vue-i18n@11.4.23(vue@3.5.46(typescript@7.1.1-rc)):
     dependencies:
       '@intlify/core-base': 11.4.23
       '@intlify/devtools-types': 11.4.23
       '@intlify/shared': 11.4.23
       '@vue/devtools-api': 6.6.4
-      vue: 3.5.46(typescript@6.0.3)
+      vue: 3.5.46(typescript@7.1.1-rc)
 
-  vue-router@4.6.4(vue@3.5.46(typescript@6.0.3)):
+  vue-router@4.6.4(vue@3.5.46(typescript@7.1.1-rc)):
     dependencies:
       '@vue/devtools-api': 6.6.4
-      vue: 3.5.46(typescript@6.0.3)
+      vue: 3.5.46(typescript@7.1.1-rc)
 
-  vue-tsc@3.3.14(typescript@6.0.3):
-    dependencies:
-      '@volar/typescript': 2.4.30(typescript@6.0.3)
-      '@vue/language-core': 3.3.14
-      typescript: 6.0.3
-
-  vue@3.5.46(typescript@6.0.3):
+  vue@3.5.46(typescript@7.1.1-rc):
     dependencies:
       '@vue/compiler-dom': 3.5.46
       '@vue/compiler-sfc': 3.5.46
@@ -3995,7 +4102,7 @@ snapshots:
       '@vue/server-renderer': 3.5.46
       '@vue/shared': 3.5.46
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.1-rc
 
   webpack-merge@6.0.1:
     dependencies:
