@@ -105,6 +105,8 @@
   // feature that made the reservation, so this list marks those but does not offer to release them.
   const reservedUtxoCount = computed(() => store.reservedWalletUtxos?.length);
   const reservationReason = (utxo: Utxo) => store.reservedUtxos[outpointOf(utxo)];
+  // the status column is only as wide as a label when a coin on the page carries one
+  const pageHasHeldBch = computed(() => pageOf('bch')?.some(utxo => reservationReason(utxo)));
   // The mark on a row only hints at it, so each half says out loud how many of its coins are held
   const heldBchCount = computed(() => utxoLists.value?.bch.filter(reservationReason).length);
   const heldTokenCount = computed(() => {
@@ -471,7 +473,7 @@
         <template v-if="!collapsedLists.bch">
           <div v-if="bchUtxoCount === 0" class="description">{{ t('utxoManagement.bchList.empty') }}</div>
           <div v-else-if="shownLists?.bch.length === 0" class="description">{{ t('utxoManagement.noMatch') }}</div>
-          <div v-else class="utxo-grid" :class="isHdWallet ? 'grid-bch-hd' : 'grid-bch'">
+          <div v-else class="utxo-grid" :class="[isHdWallet ? 'grid-bch-hd' : 'grid-bch', { 'has-held': pageHasHeldBch }]">
             <div class="utxo-row heading">
               <span>{{ t('utxoManagement.tableHeaders.number') }}</span>
               <span>{{ t('utxoManagement.tableHeaders.bch') }}</span>
@@ -876,7 +878,7 @@
 }
 
 .loading-state {
-  margin-top: 20px;
+  margin: 20px 0;
   text-align: center;
 }
 
@@ -943,19 +945,20 @@
 
 /* Everything a row is built from is in em, so the widths below and the widths a list stacks
    at stay in step with each other whatever font size the grid is given */
-$gap: 0.7em;
+$gap: 1.3em;
 $row-padding-x: 0.45em;
 
 /* Wide enough to fit their value whole, so it is never cut a second time by an ellipsis */
 $col-number: 1.9em;
-$col-vout: 3em;
-/* wide enough for a frozen marker and the actions trigger side by side */
-$col-held: 7em;
+$col-vout: 2.5em;
+/* the actions trigger alone, or a held coin's label where a page has one */
+$col-held: 3em;
+$col-held-label: 6em;
 $col-type: 5em;
 $col-count: 5.5em;
 /* token utxos hold dust, the BCH-only list sizes its own column wider */
 $col-bch: 6em;
-$col-txid: 12em;
+$col-txid: 13.5em;
 $col-address: 11.5em;
 /* the BCH-only list holds real balances rather than dust, so its amounts run longer */
 $col-bch-amount: 8.5em;
@@ -1003,6 +1006,12 @@ $col-name: 7em;
 }
 .grid-bch-hd .utxo-row {
   grid-template-columns: $col-number minmax($col-bch-amount, 1fr) minmax($col-address, 1fr) minmax($col-txid, 1fr) $col-vout $col-held;
+}
+.grid-bch.has-held .utxo-row {
+  grid-template-columns: $col-number minmax($col-bch-amount, 1fr) minmax($col-txid, 1fr) $col-vout $col-held-label;
+}
+.grid-bch-hd.has-held .utxo-row {
+  grid-template-columns: $col-number minmax($col-bch-amount, 1fr) minmax($col-address, 1fr) minmax($col-txid, 1fr) $col-vout $col-held-label;
 }
 .grid-categories .utxo-row {
   grid-template-columns: minmax($col-name, 1fr) $col-count $col-bch;
@@ -1113,6 +1122,8 @@ $col-name: 7em;
    The mark and the offer to freeze share one column, so the row keeps its width either way. */
 .held-cell {
   justify-content: center;
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 
 :deep(.held-state),
@@ -1225,6 +1236,7 @@ $card-label-width: 90px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  flex-wrap: nowrap;
   min-width: 0;
   cursor: pointer;
 }
@@ -1300,6 +1312,8 @@ $card-label-width: 90px;
 
 .grid-bch { container-name: bch-grid; }
 .grid-bch-hd { container-name: bch-hd-grid; }
+.grid-bch.has-held { container-name: bch-held-grid; }
+.grid-bch-hd.has-held { container-name: bch-hd-held-grid; }
 .grid-categories { container-name: categories-grid; }
 .grid-affected { container-name: affected-grid; }
 .grid-fungible { container-name: fungible-grid; }
@@ -1310,16 +1324,22 @@ $card-label-width: 90px;
    they stop fitting. Raising one does not gain room, it only takes the columns away earlier.
    In em rather than the px the breakpoints elsewhere in the app use: those describe a device,
    these describe a sum of em column widths, and in px would drift from it. */
-@container categories-grid (max-width: 20.8em) {
+@container categories-grid (max-width: 22em) {
   @include stacked-card;
 }
-@container bch-grid (max-width: 32.1em) {
+@container bch-grid (max-width: 35.5em) {
   @include stacked-card;
 }
-@container bch-hd-grid (max-width: 44.3em) {
+@container bch-held-grid (max-width: 38.5em) {
   @include stacked-card;
 }
-@container affected-grid (max-width: 39.3em) {
+@container bch-hd-grid (max-width: 48.3em) {
+  @include stacked-card;
+}
+@container bch-hd-held-grid (max-width: 51.3em) {
+  @include stacked-card;
+}
+@container affected-grid (max-width: 43.3em) {
   @include stacked-card;
 }
 @container fungible-grid (max-width: 43em) {
