@@ -12,6 +12,7 @@ const row = (overrides: Partial<AddressRow> = {}): AddressRow => ({
   spendableBalance: 0n,
   reservedBalance: 0n,
   txCount: 0,
+  historyTxids: [],
   utxos: [],
   ...overrides,
 })

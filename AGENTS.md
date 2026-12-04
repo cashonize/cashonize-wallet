@@ -190,4 +190,5 @@ This is a crypto wallet - a security-sensitive environment where being overly ca
 - **Readable over clever**: Prefer simple variable assignment + conditional override over ternaries for complex logic
 - **Never await in argument position**: `f(await g(), x)` hides the I/O behind f's name; assign it first. A leading `(await g()).filter(...)`, `Number(await g())` or `if (await g())` hides nothing and stays as it is
 - **Question necessity**: If something seems unnecessary, it probably is - ask before adding
+- **Tooltips use `InfoPopup`**: an explanation goes in `general/InfoPopup.vue`, not a `title` attribute, which never opens on touch
 - **Comments earn their place**: A comment adds context that is not local to the code, documents a low-level detail or documents a high-level design; it does not repeat the code. Medium-sized comments are fine; no paragraphs or big comment blocks

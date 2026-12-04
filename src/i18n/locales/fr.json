@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Contient plus de BCH qu'un UTXO de token n'en a besoin",
       "largeBch": "Contient une grande quantité de BCH",
-      "reserved": "Retenue pour un engagement Flipstarter en cours, une dépense depuis ce portefeuille ne la prendra donc pas.",
       "reservedRelease": "Annulez l'engagement sur la page Flipstarter pour libérer l'UTXO.",
-      "reservedAuth": "Retenu parce qu'il est l'UTXO d'une identité (son authhead), une dépense depuis ce portefeuille n'ira donc pas le chercher.",
       "reservedAuthRelease": "Transférez l'identité ou retirez-la sur la page Identités pour libérer l'UTXO.",
-      "frozenAddress": "Gelé avec son adresse, donc une dépense depuis ce portefeuille ne l'utilisera pas.",
       "frozenAddressRelease": "Dégelez l'adresse sur la page Adresses du portefeuille HD pour libérer l'UTXO.",
       "frozen": "Gelée par vous, cliquez pour dégeler",
       "unfreeze": "Dégeler",
       "availableShort": "Disponible",
       "frozenShort": "Gelée",
-      "reservedShort": "Réservée"
+      "reservedShort": "Réservée",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identité",
+      "reasonAddress": "Adresse"
     },
     "filters": {
       "bch": "BCH",
@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Utiliser une nouvelle adresse pour chaque paiement aide à protéger la vie privée.",
     "currentTag": "actuelle",
     "showHistory": "Voir dans l'historique",
+    "showUtxos": "Voir les UTXO",
     "receiving": "Réception",
     "change": "Monnaie",
     "usedAddresses": "Utilisées",
@@ -1090,7 +1091,17 @@
     "available": "disponible",
     "reservedDappWarning": "Une demande de dApp qui dépenserait un UTXO réservé est refusée, les actions de dApps avec cette adresse peuvent donc échouer.",
     "reservedWhere": "La page Gestion des UTXO indique quels UTXOs sont réservés et pourquoi.",
-    "tokenCount": "{count} token | {count} tokens"
+    "tokenCount": "{count} token | {count} tokens",
+    "showRevealedKeys": "Afficher les adresses dont la clé publique est révélée et les pièces qui s'y trouvent encore",
+    "revealedTag": "clé révélée",
+    "revealedTagInfo": "Une dépense depuis cette adresse a rendu sa clé publique publique. Les pièces qui s'y trouvent ne sont plus protégées par le hachage",
+    "revealedHolding": "Pièces sur {count} adresse dont la clé publique est révélée : | Pièces sur {count} adresses dont la clé publique est révélée :",
+    "revealedSplit": "Parmi ces adresses, {receiving} dans l'onglet {receivingTab} et {change} dans l'onglet {changeTab}",
+    "revealedNone": "Aucune pièce sur une adresse dont la clé publique a été révélée par une dépense.",
+    "revealedChecking": "Recherche des clés publiques révélées...",
+    "revealedCheckFailed": "Impossible de vérifier la clé publique de toutes les adresses.",
+    "revealedInfo": "Une dépense depuis une adresse rend sa clé publique publique. Seules les dépenses de l'historique de ce portefeuille sont comptées.",
+    "revealedFaq": "Pourquoi c'est important"
   },
   "addressManagement": {
     "markAddressUsed": "Marquer l'adresse comme utilisée",
@@ -1256,6 +1267,8 @@
     "descriptionVerify": "Vérifiez qu'un message a été signé par une adresse spécifique.",
     "usageHint": "Certains services demandent de signer un message pour prouver qu'une adresse vous appartient, par exemple un exchange qui lie une adresse de retrait à votre compte. Un message signé permet aussi de prouver que vous contrôlez les fonds d'une adresse sans les déplacer.",
     "safetyHint": "Signer un message ne donne pas accès à vos fonds : le portefeuille ne signe que du texte avec un préfixe spécial, qui n'est jamais valide comme transaction.",
+    "keyTitle": "Une signature affaiblit aussi la protection de cette adresse contre d'éventuelles attaques quantiques et par IA à l'avenir",
+    "keyText": "Quiconque voit la signature peut calculer la clé publique de l'adresse qui a signé. Normalement, une clé publique reste derrière un hachage jusqu'à ce que vous dépensiez depuis son adresse, et ce hachage est ce qui protège les pièces de l'adresse si la cryptographie des clés est un jour cassée. Cela ne concerne que l'adresse avec laquelle vous signez, pas le reste du portefeuille. Quand c'est possible, signez avec une adresse qui ne contient aucune pièce, ou déplacez ensuite ses pièces vers une nouvelle adresse.",
     "usageHintNote": "Ne signez que des messages que vous comprenez, un message signé peut être montré à d'autres comme preuve.",
     "selectAddress": "Sélectionner parmi les adresses du portefeuille",
     "selectAddressHint": "Choisissez l'adresse avec laquelle signer",
@@ -1302,6 +1315,13 @@
       "addressChanged": {
         "question": "Mon adresse de réception a changé. Celle que j'ai déjà partagée fonctionne-t-elle encore ?",
         "answer": "Oui. Un portefeuille HD affiche une nouvelle adresse après chaque paiement, pour la confidentialité, mais chaque adresse précédente reste la vôtre et continue de fonctionner, et la page Recevoir vous permet de choisir n'importe laquelle. Un portefeuille à adresse unique affiche toujours la même."
+      },
+      "revealedKeys": {
+        "question": "Les ordinateurs quantiques ou l'IA pourraient-ils casser la cryptographie qui protège mes pièces ?",
+        "answer": "Il n'y a pas lieu de paniquer. Une telle attaque calculerait une clé privée à partir de sa clé publique, avec un ordinateur quantique ou de meilleures mathématiques trouvées avec l'IA, et une adresse Bitcoin Cash ne montre qu'un hachage de la clé publique. Les pièces sur une adresse où vous avez seulement reçu sont protégées par ce hachage, et un portefeuille HD y veille en utilisant une nouvelle adresse pour chaque paiement et pour la monnaie rendue.\n\nCe qui mérite de l'attention, c'est une clé publique qui a été montrée. Cela arrive la première fois que vous dépensez depuis une adresse : les pièces à regarder sont donc celles restées sur une adresse depuis laquelle vous avez déjà dépensé, ce qui, dans un portefeuille à adresse unique, est tout après le premier envoi.",
+        "moreTitle": "Ce qui montre aussi une clé publique",
+        "more": "Signer un message ou faire un engagement Flipstarter montre la clé de la seule adresse utilisée. Exporter le xpub ou appairer une dApp avec WizardConnect montre les clés de toutes vos adresses à la fois, y compris celles qui n'ont pas encore servi.",
+        "closing": "À long terme, Bitcoin Cash passera à des signatures conçues pour résister à ces attaques, et il y a le temps de le faire avec soin. D'ici là, de bonnes habitudes d'adresses assurent l'essentiel de la protection."
       },
       "bchForTokens": {
         "question": "Je n'ai que des jetons. Pourquoi faut-il du BCH pour les envoyer ?",
@@ -1600,11 +1620,13 @@
       "statusDisconnected": "Déconnecté"
     },
     "pairing": {
-      "title": "Partager les adresses du portefeuille avec cette dApp ?",
+      "title": "Partager le xpub de votre portefeuille avec cette dApp ?",
       "intro": "La connexion partage avec la dApp la liste complète des adresses actuelles et futures de votre portefeuille (la xpub).",
       "bulletHistory": "La dApp peut voir l'intégralité de votre solde et de votre historique de transactions, même après déconnexion.",
       "bulletPrivacy": "Vous perdez la confidentialité offerte par les nouvelles adresses HD.",
       "bulletSpending": "Dépenser vos fonds nécessite toujours votre approbation pour chaque transaction.",
+      "keysTitle": "Partager votre xpub affaiblit aussi votre protection contre d'éventuelles attaques quantiques et par IA à l'avenir",
+      "keysText": "Le xpub contient les clés publiques de toutes ces adresses, y compris celles qui n'ont pas encore servi. Normalement, une clé publique reste derrière un hachage jusqu'à ce que vous dépensiez depuis son adresse, et ce hachage est ce qui protège vos pièces si la cryptographie des clés est un jour cassée, par un ordinateur quantique ou par de meilleures mathématiques trouvées avec l'IA. Se connecter renonce à cette protection pour tout ce portefeuille, vis-à-vis de la dApp et de quiconque à qui elle transmet le xpub. Se déconnecter ne la rétablit pas, seul le transfert de vos pièces vers un nouveau portefeuille le fait.",
       "dappInfoNote": "Remarque : le nom et l'icône de la dApp ne sont reçus qu'après la connexion.",
       "connectButton": "Connecter",
       "cancelButton": "Annuler"

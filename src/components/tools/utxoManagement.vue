@@ -228,6 +228,16 @@
   watch([searchQuery, tokenKindFilter], () => {
     listPages.value = { bch: 1, tokens: 1 };
   });
+  // The addresses page opens the coins of one address here, on the half that has them. Immediate,
+  // as the value is set before the first visit.
+  watch(() => store.pendingUtxoSearch, (address) => {
+    if (!address) return;
+    const coins = store.walletUtxos?.filter(utxo => utxo.address === address) ?? [];
+    activeFilter.value = coins.length && coins.every(utxo => utxo.token) ? 'tokens' : 'bch';
+    tokenKindFilter.value = 'all';
+    searchQuery.value = address;
+    store.pendingUtxoSearch = undefined;
+  }, { immediate: true });
 
   const utxosWithBchAndTokens = computed(() => {
     if (!store.walletUtxos) return undefined;
@@ -451,7 +461,8 @@
     </div>
 
     <template v-else-if="activeFilter === 'bch'">
-      <div class="section">
+      <!-- with the consolidate block hidden by a search, the list is what ends the tab -->
+      <div class="section" :class="{ closing: searchQuery.trim() }">
         <div class="list-header" @click="toggleList('bch')">
           <strong>{{ t('utxoManagement.bchList.title') }}</strong>
           <span v-if="shownLists">({{ formatDecimal(shownLists.bch.length) }})</span>
@@ -559,7 +570,9 @@
         </template>
       </div>
 
-      <div class="section divided">
+      <!-- consolidating takes every BCH coin of the wallet, not the ones a search leaves in the
+           list above it, so it steps aside while there is one -->
+      <div v-if="!searchQuery.trim()" class="section divided">
         <div><strong>{{ t('utxoManagement.consolidate.title') }}</strong></div>
         <div class="description">
           {{ t('utxoManagement.consolidate.description') }}
@@ -937,7 +950,7 @@ $row-padding-x: 0.45em;
 $col-number: 1.9em;
 $col-vout: 3em;
 /* wide enough for a frozen marker and the actions trigger side by side */
-$col-held: 3em;
+$col-held: 7em;
 $col-type: 5em;
 $col-count: 5.5em;
 /* token utxos hold dust, the BCH-only list sizes its own column wider */
@@ -1112,9 +1125,40 @@ $col-name: 7em;
 // the width a stacked card gives its cell labels, which the action lines up behind
 $card-label-width: 90px;
 
-/* the column is too narrow for a word beside the mark, and does not need one under a heading */
+/* a coin nothing holds back needs no word under the heading, its actions trigger says enough */
 :deep(.held-label) {
   display: none;
+}
+/* a held coin says so in the blue pill the addresses page gives reserved and frozen */
+:deep(.held-pill) {
+  background-color: rgba(61, 155, 233, 0.15);
+  color: var(--color-frozen);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: smaller;
+  white-space: nowrap;
+}
+/* the reason beside it is a plain label: the pill says held, this says by what */
+:deep(.held-states) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 4px;
+}
+:deep(.held-reason) {
+  background-color: var(--surface-strong);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: smaller;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+:deep(.held-pill .held-label) {
+  display: inline;
+}
+:deep(.held-pill .held-marker) {
+  color: inherit;
 }
 
 :deep(.held-marker) {

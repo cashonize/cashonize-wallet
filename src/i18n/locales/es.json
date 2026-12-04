@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Contiene más BCH del que necesita un UTXO de token",
       "largeBch": "Contiene una gran cantidad de BCH",
-      "reserved": "Retenida por una promesa de Flipstarter abierta, así que un gasto desde esta billetera no la tomará.",
       "reservedRelease": "Cancela la promesa en la página de Flipstarter para liberar el UTXO.",
-      "reservedAuth": "Retenido porque es el UTXO de una identidad (su authhead), así que un gasto desde esta billetera no lo tocará.",
       "reservedAuthRelease": "Transfiere la identidad o quítala en la página de Identidades para liberar el UTXO.",
-      "frozenAddress": "Congelada junto con su dirección, así que un pago desde esta billetera no la usará.",
       "frozenAddressRelease": "Descongela la dirección en la página Direcciones de billetera HD para liberar el UTXO.",
       "frozen": "Congelada por ti, haz clic para descongelar",
       "unfreeze": "Descongelar",
       "availableShort": "Disponible",
       "frozenShort": "Congelada",
-      "reservedShort": "Reservada"
+      "reservedShort": "Reservada",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identidad",
+      "reasonAddress": "Dirección"
     },
     "filters": {
       "bch": "BCH",
@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Usar una nueva dirección para cada pago ayuda a proteger la privacidad.",
     "currentTag": "actual",
     "showHistory": "Ver en el historial",
+    "showUtxos": "Ver UTXOs",
     "receiving": "Recepción",
     "change": "Cambio",
     "usedAddresses": "Usadas",
@@ -1090,7 +1091,17 @@
     "available": "disponible",
     "reservedDappWarning": "Una solicitud de dApp que gastaría un UTXO reservado es rechazada, por lo que las acciones de dApps con esta dirección pueden fallar.",
     "reservedWhere": "La página de Gestión de UTXO muestra qué UTXOs están reservados y por qué.",
-    "tokenCount": "{count} token | {count} tokens"
+    "tokenCount": "{count} token | {count} tokens",
+    "showRevealedKeys": "Mostrar las direcciones con la clave pública revelada y las monedas que quedan en ellas",
+    "revealedTag": "clave revelada",
+    "revealedTagInfo": "Se ha gastado desde esta dirección, lo que hizo pública su clave pública. Las monedas en ella ya no están protegidas por el hash",
+    "revealedHolding": "Monedas en {count} dirección con la clave pública revelada: | Monedas en {count} direcciones con la clave pública revelada:",
+    "revealedSplit": "De estas direcciones, {receiving} en la pestaña {receivingTab} y {change} en la pestaña {changeTab}",
+    "revealedNone": "Ninguna moneda en una dirección cuya clave pública se reveló con un gasto.",
+    "revealedChecking": "Buscando claves públicas reveladas...",
+    "revealedCheckFailed": "No se pudo comprobar la clave pública de todas las direcciones.",
+    "revealedInfo": "Un gasto desde una dirección hace pública su clave pública. Solo se cuentan los gastos del historial de esta billetera.",
+    "revealedFaq": "Por qué importa"
   },
   "addressManagement": {
     "markAddressUsed": "Marcar dirección como usada",
@@ -1256,6 +1267,8 @@
     "descriptionVerify": "Comprueba que un mensaje fue firmado por una dirección específica.",
     "usageHint": "Algunos servicios piden firmar un mensaje para demostrar que una dirección es tuya, por ejemplo un exchange que vincula una dirección de retiro a tu cuenta. Un mensaje firmado también permite demostrar que controlas los fondos de una dirección sin moverlos.",
     "safetyHint": "Firmar un mensaje no da acceso a tus fondos: la billetera solo firma texto con un prefijo especial, que nunca es válido como transacción.",
+    "keyTitle": "Una firma también debilita la protección de esta dirección frente a posibles ataques cuánticos y de IA en el futuro",
+    "keyText": "Cualquiera que vea la firma puede calcular la clave pública de la dirección que firmó. Normalmente una clave pública permanece detrás de un hash hasta que gastas desde su dirección, y ese hash es lo que protege las monedas de la dirección si la criptografía de las claves llega a romperse. Esto afecta solo a la dirección con la que firmas, no al resto de la billetera. Cuando puedas, firma con una dirección sin monedas, o mueve sus monedas a una dirección nueva después.",
     "usageHintNote": "Firma solo mensajes que entiendas, un mensaje firmado puede mostrarse a otros como prueba.",
     "selectAddress": "Seleccionar de las direcciones de la billetera",
     "selectAddressHint": "Elige con qué dirección firmar",
@@ -1302,6 +1315,13 @@
       "addressChanged": {
         "question": "Mi dirección de recepción cambió. ¿Sigue funcionando la que ya compartí?",
         "answer": "Sí. Una billetera HD muestra una dirección nueva después de cada pago, por privacidad, pero todas las anteriores siguen siendo tuyas y siguen funcionando, y en la página Recibir puedes elegir cualquiera de ellas. Una billetera de dirección única muestra siempre la misma."
+      },
+      "revealedKeys": {
+        "question": "¿Podrían los ordenadores cuánticos o la IA romper la criptografía que protege mis monedas?",
+        "answer": "No hay motivo para el pánico. Un ataque así calcularía una clave privada a partir de su clave pública, con un ordenador cuántico o con mejores matemáticas halladas con IA, y una dirección de Bitcoin Cash solo muestra un hash de la clave pública. Las monedas en una dirección en la que solo has recibido están protegidas por ese hash, y una billetera HD lo mantiene así al usar una dirección nueva para cada pago y para el cambio.\n\nLo que merece atención es una clave pública que ya se ha mostrado. Eso ocurre la primera vez que gastas desde una dirección, así que las monedas que conviene revisar son las que quedan en una dirección desde la que ya gastaste, que en una billetera de una sola dirección es todo después del primer envío.",
+        "moreTitle": "Otras formas en que se muestra una clave pública",
+        "more": "Firmar un mensaje o hacer una promesa de Flipstarter muestra la clave de la única dirección usada. Exportar el xpub o emparejar una dApp con WizardConnect muestra las claves de todas tus direcciones a la vez, incluidas las que aún no se han usado.",
+        "closing": "A largo plazo, Bitcoin Cash pasará a firmas hechas para resistir estos ataques, y hay tiempo para hacerlo con cuidado. Hasta entonces, los buenos hábitos con las direcciones dan la mayor parte de la protección."
       },
       "bchForTokens": {
         "question": "Solo tengo tokens. ¿Por qué necesito BCH para enviarlos?",
@@ -1600,11 +1620,13 @@
       "statusDisconnected": "Desconectado"
     },
     "pairing": {
-      "title": "¿Compartir las direcciones de la billetera con esta dApp?",
+      "title": "¿Compartir el xpub de tu billetera con esta dApp?",
       "intro": "Al conectar se comparte con la dApp la lista completa de direcciones actuales y futuras de tu billetera (la xpub).",
       "bulletHistory": "La dApp puede ver todo tu saldo y tu historial de transacciones, incluso después de desconectar.",
       "bulletPrivacy": "Pierdes la privacidad de usar direcciones HD nuevas.",
       "bulletSpending": "Gastar tus fondos sigue requiriendo tu aprobación para cada transacción.",
+      "keysTitle": "Compartir tu xpub también debilita tu protección frente a posibles ataques cuánticos y de IA en el futuro",
+      "keysText": "El xpub contiene las claves públicas de todas esas direcciones, incluidas las que aún no se han usado. Normalmente una clave pública permanece detrás de un hash hasta que gastas desde su dirección, y ese hash es lo que protege tus monedas si la criptografía de las claves llega a romperse, con un ordenador cuántico o con mejores matemáticas halladas con IA. Conectar renuncia a esa protección para toda esta billetera, frente a la dApp y a cualquiera a quien esta pase el xpub. Desconectar no la devuelve, solo mover tus monedas a una billetera nueva.",
       "dappInfoNote": "Nota: el nombre y el icono de la dApp solo se reciben después de conectar.",
       "connectButton": "Conectar",
       "cancelButton": "Cancelar"

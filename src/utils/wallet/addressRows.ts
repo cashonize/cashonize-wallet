@@ -12,6 +12,7 @@ export interface AddressRow {
   spendableBalance: bigint; // balance minus the reserved part (utils/wallet/reservedUtxos.ts)
   reservedBalance: bigint;
   txCount: number;
+  historyTxids: string[];
   utxos: Utxo[];
 }
 
@@ -39,6 +40,7 @@ export function buildAddressRows(
       spendableBalance: balance - reservedBalance,
       reservedBalance,
       txCount: rawHistory[i]?.length ?? 0,
+      historyTxids: (rawHistory[i] ?? []).map(tx => tx.tx_hash),
       utxos: entry.utxos,
     });
   }

@@ -407,7 +407,7 @@
   opacity: 0.65;
 }
 
-/* caution tint: dapp requests spending a reserved coin are refused */
+/* the frozen tag's blue: both are coins this wallet holds back */
 .reserved-line {
   margin-top: 3px;
 }
@@ -416,8 +416,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: rgba(230, 162, 60, 0.15);
-  color: #e6a23c;
+  background-color: rgba(61, 155, 233, 0.15);
+  color: var(--color-frozen);
   border-radius: 10px;
   padding: 1px 8px;
 }

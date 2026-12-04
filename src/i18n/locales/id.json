@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Menyimpan lebih banyak BCH daripada yang dibutuhkan UTXO token",
       "largeBch": "Menyimpan BCH dalam jumlah besar",
-      "reserved": "Ditahan untuk janji Flipstarter yang masih terbuka, sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "reservedRelease": "Batalkan janji di halaman Flipstarter untuk melepaskan UTXO ini.",
-      "reservedAuth": "Ditahan karena merupakan UTXO sebuah identitas (authhead-nya), sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "reservedAuthRelease": "Pindahkan identitas atau hapus di halaman Identitas untuk melepaskan UTXO ini.",
-      "frozenAddress": "Dibekukan bersama alamatnya, sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "frozenAddressRelease": "Cairkan alamat di halaman Alamat Dompet HD untuk melepaskan UTXO ini.",
       "frozen": "Dibekukan oleh Anda, klik untuk mencairkan",
       "unfreeze": "Cairkan",
       "availableShort": "Tersedia",
       "frozenShort": "Beku",
-      "reservedShort": "Dicadangkan"
+      "reservedShort": "Dicadangkan",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identitas",
+      "reasonAddress": "Alamat"
     },
     "filters": {
       "bch": "BCH",
@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Menggunakan alamat baru untuk setiap pembayaran membantu melindungi privasi Anda.",
     "currentTag": "saat ini",
     "showHistory": "Tampilkan di riwayat",
+    "showUtxos": "Lihat UTXO",
     "receiving": "Penerima",
     "change": "Kembalian",
     "usedAddresses": "Terpakai",
@@ -1090,7 +1091,17 @@
     "available": "tersedia",
     "reservedDappWarning": "Permintaan dApp yang akan membelanjakan UTXO yang dicadangkan akan ditolak, sehingga aksi dApp yang memakai alamat ini bisa gagal.",
     "reservedWhere": "Halaman Manajemen UTXO menunjukkan UTXO mana yang dicadangkan dan alasannya.",
-    "tokenCount": "{count} token | {count} token"
+    "tokenCount": "{count} token | {count} token",
+    "showRevealedKeys": "Tampilkan alamat dengan kunci publik yang terungkap dan koin yang masih ada di sana",
+    "revealedTag": "kunci terungkap",
+    "revealedTagInfo": "Alamat ini pernah dipakai mengirim, sehingga kunci publiknya menjadi publik. Koin di alamat ini tidak lagi dilindungi oleh hash",
+    "revealedHolding": "Koin di {count} alamat dengan kunci publik yang terungkap: | Koin di {count} alamat dengan kunci publik yang terungkap:",
+    "revealedSplit": "Dari alamat ini, {receiving} di tab {receivingTab} dan {change} di tab {changeTab}",
+    "revealedNone": "Tidak ada koin di alamat yang kunci publiknya terungkap oleh pengeluaran.",
+    "revealedChecking": "Memeriksa kunci publik yang terungkap...",
+    "revealedCheckFailed": "Tidak semua alamat dapat diperiksa kunci publiknya.",
+    "revealedInfo": "Pengeluaran dari sebuah alamat membuat kunci publiknya menjadi publik. Hanya pengeluaran dalam riwayat dompet ini yang dihitung.",
+    "revealedFaq": "Mengapa ini penting"
   },
   "addressManagement": {
     "markAddressUsed": "Tandai alamat sebagai terpakai",
@@ -1256,6 +1267,8 @@
     "descriptionVerify": "Periksa bahwa sebuah pesan ditandatangani oleh alamat tertentu.",
     "usageHint": "Beberapa layanan meminta Anda menandatangani pesan untuk membuktikan bahwa sebuah alamat milik Anda, misalnya bursa yang menautkan alamat penarikan ke akun Anda. Pesan yang ditandatangani juga memungkinkan Anda membuktikan bahwa Anda menguasai dana di sebuah alamat tanpa memindahkannya.",
     "safetyHint": "Menandatangani pesan tidak memberikan akses ke dana Anda: dompet hanya menandatangani teks dengan awalan khusus, yang tidak pernah valid sebagai transaksi.",
+    "keyTitle": "Tanda tangan juga melemahkan perlindungan alamat ini terhadap kemungkinan serangan kuantum dan AI di masa depan",
+    "keyText": "Siapa pun yang melihat tanda tangan dapat menghitung kunci publik alamat yang menandatangani. Biasanya kunci publik tetap di balik hash sampai Anda mengirim dari alamatnya, dan hash itulah yang melindungi koin di alamat tersebut jika kriptografi di balik kunci suatu saat dibobol. Ini hanya menyangkut alamat yang Anda pakai menandatangani, bukan bagian dompet lainnya. Jika bisa, tanda tangani dengan alamat yang tidak menyimpan koin, atau pindahkan koinnya ke alamat baru setelahnya.",
     "usageHintNote": "Tanda tangani hanya pesan yang Anda pahami, pesan yang ditandatangani dapat ditunjukkan kepada orang lain sebagai bukti.",
     "selectAddress": "Pilih dari alamat dompet",
     "selectAddressHint": "Pilih alamat untuk menandatangani",
@@ -1302,6 +1315,13 @@
       "addressChanged": {
         "question": "Alamat penerimaan saya berubah. Apakah alamat yang sudah saya bagikan masih berfungsi?",
         "answer": "Ya. Dompet HD menampilkan alamat baru setelah setiap pembayaran demi privasi, tetapi setiap alamat sebelumnya tetap milik Anda dan tetap berfungsi, dan halaman Terima memungkinkan Anda memilih salah satunya. Dompet alamat tunggal selalu menampilkan alamat yang sama."
+      },
+      "revealedKeys": {
+        "question": "Bisakah komputer kuantum atau AI membobol kriptografi yang melindungi koin saya?",
+        "answer": "Tidak perlu panik. Serangan semacam itu akan menghitung kunci privat dari kunci publiknya, dengan komputer kuantum atau dengan matematika yang lebih baik yang ditemukan dengan AI, dan alamat Bitcoin Cash hanya menunjukkan hash dari kunci publik. Koin di alamat yang hanya pernah menerima dilindungi oleh hash itu, dan dompet HD menjaganya dengan memakai alamat baru untuk setiap pembayaran dan untuk kembalian.\n\nYang perlu diperhatikan adalah kunci publik yang sudah ditunjukkan. Itu terjadi saat Anda pertama kali mengirim dari sebuah alamat, jadi koin yang perlu dilihat adalah yang tertinggal di alamat yang sudah pernah dipakai mengirim, yang di dompet alamat tunggal berarti semuanya setelah pengiriman pertama.",
+        "moreTitle": "Hal lain yang menunjukkan kunci publik",
+        "more": "Menandatangani pesan atau membuat janji donasi Flipstarter menunjukkan kunci dari satu alamat yang dipakai. Mengekspor xpub atau memasangkan dApp dengan WizardConnect menunjukkan kunci semua alamat Anda sekaligus, termasuk yang belum dipakai.",
+        "closing": "Dalam jangka panjang Bitcoin Cash akan beralih ke tanda tangan yang dibuat untuk menahan serangan ini, dan ada waktu untuk melakukannya dengan hati-hati. Sampai saat itu, kebiasaan alamat yang baik memberi sebagian besar perlindungan."
       },
       "bchForTokens": {
         "question": "Saya hanya punya token. Mengapa perlu BCH untuk mengirimnya?",
@@ -1600,11 +1620,13 @@
       "statusDisconnected": "Terputus"
     },
     "pairing": {
-      "title": "Bagikan alamat dompet dengan dApp ini?",
+      "title": "Bagikan xpub dompet Anda dengan dApp ini?",
       "intro": "Menghubungkan akan membagikan seluruh daftar alamat dompet Anda saat ini dan di masa depan (xpub) dengan dApp.",
       "bulletHistory": "dApp dapat melihat seluruh saldo dan riwayat transaksi Anda, bahkan setelah koneksi diputus.",
       "bulletPrivacy": "Anda kehilangan privasi dari penggunaan alamat dompet HD yang baru.",
       "bulletSpending": "Membelanjakan dana Anda tetap memerlukan persetujuan Anda untuk setiap transaksi.",
+      "keysTitle": "Membagikan xpub Anda juga melemahkan perlindungan Anda terhadap kemungkinan serangan kuantum dan AI di masa depan",
+      "keysText": "xpub memuat kunci publik semua alamat itu, termasuk yang belum dipakai. Biasanya kunci publik tetap di balik hash sampai Anda mengirim dari alamatnya, dan hash itulah yang melindungi koin Anda jika kriptografi di balik kunci suatu saat dibobol, oleh komputer kuantum atau oleh matematika yang lebih baik yang ditemukan dengan AI. Menghubungkan melepas perlindungan itu untuk seluruh dompet ini, terhadap dApp dan siapa pun yang menerima xpub darinya. Memutus koneksi tidak mengembalikannya, hanya memindahkan koin Anda ke dompet baru yang bisa.",
       "dappInfoNote": "Catatan: nama dan ikon dApp baru diterima setelah terhubung.",
       "connectButton": "Hubungkan",
       "cancelButton": "Batal"

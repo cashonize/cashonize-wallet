@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Enthält mehr BCH, als ein Token-UTXO braucht",
       "largeBch": "Enthält eine große Menge BCH",
-      "reserved": "Zurückgehalten für ein offenes Flipstarter-Pledge, eine Ausgabe aus diesem Wallet greift also nicht darauf zu.",
       "reservedRelease": "Brich das Pledge auf der Flipstarter-Seite ab, um den UTXO freizugeben.",
-      "reservedAuth": "Zurückgehalten, weil es der UTXO einer Identität ist (ihr authhead), eine Ausgabe aus diesem Wallet greift also nicht darauf zu.",
       "reservedAuthRelease": "Übertrage die Identität oder entferne sie auf der Identitäten-Seite, um den UTXO freizugeben.",
-      "frozenAddress": "Zusammen mit seiner Adresse eingefroren, daher greift eine Zahlung aus diesem Wallet nicht darauf zu.",
       "frozenAddressRelease": "Taue die Adresse auf der Seite HD Wallet Adressen auf, um den UTXO freizugeben.",
       "frozen": "Von dir eingefroren, zum Auftauen klicken",
       "unfreeze": "Auftauen",
       "availableShort": "Verfügbar",
       "frozenShort": "Eingefroren",
-      "reservedShort": "Reserviert"
+      "reservedShort": "Reserviert",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identität",
+      "reasonAddress": "Adresse"
     },
     "filters": {
       "bch": "BCH",
@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Eine neue Adresse für jede Zahlung hilft, die Privatsphäre zu schützen.",
     "currentTag": "aktuell",
     "showHistory": "Im Verlauf anzeigen",
+    "showUtxos": "UTXOs anzeigen",
     "receiving": "Empfang",
     "change": "Wechselgeld",
     "usedAddresses": "Verwendet",
@@ -1090,7 +1091,17 @@
     "available": "verfügbar",
     "reservedDappWarning": "Eine dApp-Anfrage, die einen reservierten UTXO ausgeben würde, wird abgelehnt, daher können dApp-Aktionen mit dieser Adresse fehlschlagen.",
     "reservedWhere": "Die Seite UTXO-Verwaltung zeigt, welche UTXOs reserviert sind und warum.",
-    "tokenCount": "{count} Token | {count} Tokens"
+    "tokenCount": "{count} Token | {count} Tokens",
+    "showRevealedKeys": "Adressen mit offengelegtem öffentlichem Schlüssel und die Coins darauf anzeigen",
+    "revealedTag": "Schlüssel offengelegt",
+    "revealedTagInfo": "Von dieser Adresse wurde gesendet, dadurch ist ihr öffentlicher Schlüssel öffentlich. Coins darauf sind nicht mehr durch den Hash geschützt",
+    "revealedHolding": "Coins auf {count} Adresse mit offengelegtem öffentlichem Schlüssel: | Coins auf {count} Adressen mit offengelegtem öffentlichem Schlüssel:",
+    "revealedSplit": "Davon {receiving} im Tab {receivingTab} und {change} im Tab {changeTab}",
+    "revealedNone": "Keine Coins auf einer Adresse, deren öffentlicher Schlüssel durch eine Ausgabe offengelegt wurde.",
+    "revealedChecking": "Suche nach offengelegten öffentlichen Schlüsseln...",
+    "revealedCheckFailed": "Nicht jede Adresse konnte auf einen offengelegten öffentlichen Schlüssel geprüft werden.",
+    "revealedInfo": "Eine Ausgabe von einer Adresse macht ihren öffentlichen Schlüssel öffentlich. Gezählt werden nur Ausgaben im Verlauf dieser Wallet.",
+    "revealedFaq": "Warum das wichtig ist"
   },
   "addressManagement": {
     "markAddressUsed": "Adresse als verwendet markieren",
@@ -1256,6 +1267,8 @@
     "descriptionVerify": "Prüfe, ob eine Nachricht von einer bestimmten Adresse signiert wurde.",
     "usageHint": "Manche Dienste verlangen eine signierte Nachricht als Nachweis, dass eine Adresse dir gehört, zum Beispiel eine Börse, die eine Auszahlungsadresse mit deinem Konto verknüpft. Eine signierte Nachricht kann auch belegen, dass du das Guthaben einer Adresse kontrollierst, ohne es zu bewegen.",
     "safetyHint": "Das Signieren einer Nachricht gibt keinen Zugriff auf dein Guthaben: das Wallet signiert nur Text mit einem speziellen Präfix, der nie als Transaktion gültig ist.",
+    "keyTitle": "Eine Signatur schwächt auch den Schutz dieser Adresse vor möglichen künftigen Quanten- und KI-Angriffen",
+    "keyText": "Wer die Signatur sieht, kann den öffentlichen Schlüssel der signierenden Adresse berechnen. Normalerweise bleibt ein öffentlicher Schlüssel hinter einem Hash, bis du von seiner Adresse sendest, und dieser Hash schützt die Coins der Adresse, falls die Kryptografie hinter den Schlüsseln je gebrochen wird. Das betrifft nur die Adresse, mit der du signierst, nicht den Rest der Wallet. Signiere, wo es geht, mit einer Adresse ohne Coins, oder verschiebe ihre Coins danach auf eine frische Adresse.",
     "usageHintNote": "Signiere nur Nachrichten, die du verstehst, eine signierte Nachricht kann anderen als Nachweis gezeigt werden.",
     "selectAddress": "Aus den Wallet-Adressen auswählen",
     "selectAddressHint": "Wähle die Adresse zum Signieren",
@@ -1302,6 +1315,13 @@
       "addressChanged": {
         "question": "Meine Empfangsadresse hat sich geändert. Funktioniert die bereits weitergegebene noch?",
         "answer": "Ja. Ein HD-Wallet zeigt nach jeder Zahlung eine neue Adresse, für mehr Privatsphäre, aber jede frühere Adresse bleibt deine und funktioniert weiter; auf der Empfangen-Seite kannst du jede davon auswählen. Ein Wallet mit einer einzelnen Adresse zeigt immer dieselbe."
+      },
+      "revealedKeys": {
+        "question": "Könnten Quantencomputer oder KI die Kryptografie brechen, die meine Coins schützt?",
+        "answer": "Es gibt keinen Grund zur Panik. Ein solcher Angriff würde einen privaten Schlüssel aus seinem öffentlichen Schlüssel berechnen, mit einem Quantencomputer oder mit besserer Mathematik, die mit KI gefunden wird, und eine Bitcoin-Cash-Adresse zeigt nur einen Hash des öffentlichen Schlüssels. Coins auf einer Adresse, auf der du nur empfangen hast, sind durch diesen Hash geschützt, und eine HD-Wallet sorgt dafür, indem sie für jede Zahlung und für das Wechselgeld eine frische Adresse verwendet.\n\nAufmerksamkeit verdient ein öffentlicher Schlüssel, der gezeigt wurde. Das geschieht, sobald du zum ersten Mal von einer Adresse sendest. Anschauen solltest du dir also die Coins, die auf einer Adresse geblieben sind, von der du schon gesendet hast, in einer Wallet mit einer einzigen Adresse also alles nach dem ersten Senden.",
+        "moreTitle": "Was sonst noch einen öffentlichen Schlüssel zeigt",
+        "more": "Das Signieren einer Nachricht oder ein Flipstarter-Pledge zeigt den Schlüssel der einen verwendeten Adresse. Das Exportieren des xpub oder das Koppeln einer dApp über WizardConnect zeigt die Schlüssel all deiner Adressen auf einmal, auch der noch nicht verwendeten.",
+        "closing": "Langfristig wird Bitcoin Cash zu Signaturen wechseln, die solchen Angriffen standhalten, und dafür ist genug Zeit, um es sorgfältig zu tun. Bis dahin leisten gute Adressgewohnheiten den größten Teil des Schutzes."
       },
       "bchForTokens": {
         "question": "Ich habe nur Tokens. Warum brauche ich BCH, um sie zu senden?",
@@ -1600,11 +1620,13 @@
       "statusDisconnected": "Getrennt"
     },
     "pairing": {
-      "title": "Wallet-Adressen mit dieser dApp teilen?",
+      "title": "Den xpub deiner Wallet mit dieser dApp teilen?",
       "intro": "Beim Verbinden wird die vollständige Liste aller aktuellen und zukünftigen Adressen deines Wallets (die xpub) mit der dApp geteilt.",
       "bulletHistory": "Die dApp kann dein gesamtes Guthaben und deine Transaktionshistorie einsehen, auch nach dem Trennen.",
       "bulletPrivacy": "Du verlierst die Privatsphäre frischer HD-Adressen.",
       "bulletSpending": "Zum Ausgeben deiner Gelder ist weiterhin für jede Transaktion deine Zustimmung erforderlich.",
+      "keysTitle": "Das Teilen deines xpub schwächt auch deinen Schutz vor möglichen künftigen Quanten- und KI-Angriffen",
+      "keysText": "Der xpub enthält die öffentlichen Schlüssel all dieser Adressen, auch der noch nicht verwendeten. Normalerweise bleibt ein öffentlicher Schlüssel hinter einem Hash, bis du von seiner Adresse sendest, und dieser Hash schützt deine Coins, falls die Kryptografie hinter den Schlüsseln je gebrochen wird, durch einen Quantencomputer oder durch bessere Mathematik, die mit KI gefunden wird. Mit dem Verbinden gibst du diesen Schutz für die ganze Wallet auf, gegenüber der dApp und jedem, an den sie den xpub weitergibt. Trennen bringt ihn nicht zurück, nur das Verschieben deiner Coins in eine neue Wallet.",
       "dappInfoNote": "Hinweis: Name und Symbol der dApp werden erst nach dem Verbinden empfangen.",
       "connectButton": "Verbinden",
       "cancelButton": "Abbrechen"

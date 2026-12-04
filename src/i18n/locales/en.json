@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Holds more BCH than a token UTXO needs",
       "largeBch": "Holds a large amount of BCH",
-      "reserved": "Held back for an open Flipstarter pledge, so a spend from this wallet will not reach for it.",
       "reservedRelease": "Cancel the pledge on the Flipstarter page to release the UTXO.",
-      "reservedAuth": "Held back because it is an identity's UTXO (its authhead), so a spend from this wallet will not reach for it.",
       "reservedAuthRelease": "Transfer the identity or remove it on the Identities page to release the UTXO.",
-      "frozenAddress": "Frozen together with its address, so a spend from this wallet will not reach for it.",
       "frozenAddressRelease": "Unfreeze the address on the HD Wallet Addresses page to release the UTXO.",
       "frozen": "Frozen by you, click to unfreeze",
       "unfreeze": "Unfreeze",
       "availableShort": "Available",
       "frozenShort": "Frozen",
-      "reservedShort": "Reserved"
+      "reservedShort": "Reserved",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identity",
+      "reasonAddress": "Address"
     },
     "filters": {
       "bch": "BCH",
@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Using a new address for each payment helps protect your privacy.",
     "currentTag": "current",
     "showHistory": "Show in history",
+    "showUtxos": "View UTXOs",
     "receiving": "Receiving",
     "change": "Change",
     "usedAddresses": "Used",
@@ -1090,7 +1091,17 @@
     "available": "available",
     "reservedDappWarning": "A dApp request that would spend a reserved UTXO is refused, so dApp actions using this address can fail.",
     "reservedWhere": "The UTXO Management page shows which UTXOs are reserved and why.",
-    "tokenCount": "{count} token | {count} tokens"
+    "tokenCount": "{count} token | {count} tokens",
+    "showRevealedKeys": "Show addresses with a revealed public key and the coins still on them",
+    "revealedTag": "key revealed",
+    "revealedTagInfo": "This address has been spent from, which made its public key public. Coins on it are no longer shielded by the hash",
+    "revealedHolding": "Coins on {count} address with a revealed public key: | Coins on {count} addresses with a revealed public key:",
+    "revealedSplit": "Of these addresses, {receiving} on the {receivingTab} tab and {change} on the {changeTab} tab",
+    "revealedNone": "No coins on an address whose public key was revealed by a spend.",
+    "revealedChecking": "Checking for revealed public keys...",
+    "revealedCheckFailed": "Could not check every address for a revealed public key.",
+    "revealedInfo": "A spend from an address makes its public key public. Only spends in this wallet's history are counted.",
+    "revealedFaq": "Why this matters"
   },
   "addressManagement": {
     "markAddressUsed": "Mark address as used",
@@ -1256,6 +1267,8 @@
     "descriptionVerify": "Check that a message was signed by a specific address.",
     "usageHint": "Some services ask you to sign a message to prove an address is yours, for example an exchange linking a withdrawal address to your account. A signed message also lets you prove you control the funds on an address without moving them.",
     "safetyHint": "Signing a message does not give access to your funds: the wallet only signs specially prefixed text, which is never valid as a transaction.",
+    "keyTitle": "A signature also weakens this address's protection against possible future quantum and AI attacks",
+    "keyText": "Anyone who sees the signature can work out the public key of the address that signed. Normally a public key stays behind a hash until you spend from its address, and that hash is what protects the address's coins if the cryptography behind the keys is ever broken. This affects only the address you sign with, not the rest of the wallet. Where you can, sign with an address that holds no coins, or move its coins to a fresh address afterwards.",
     "usageHintNote": "Only sign messages you understand, a signed message can be shown to others as proof.",
     "selectAddress": "Select from wallet addresses",
     "selectAddressHint": "Choose which address to sign with",
@@ -1302,6 +1315,13 @@
       "addressChanged": {
         "question": "My receive address changed. Does the one I already shared still work?",
         "answer": "Yes. An HD wallet shows a fresh address after each payment for privacy, but every earlier address stays yours and keeps working, and the Receive page lets you pick any of them. A single address wallet always shows the same address."
+      },
+      "revealedKeys": {
+        "question": "Could quantum computers or AI break the cryptography that protects my coins?",
+        "answer": "There is no need to panic. Such an attack would work out a private key from its public key, with a quantum computer or with better mathematics found with AI, and a Bitcoin Cash address shows only a hash of the public key. Coins on an address you have only received on are shielded by that hash, and an HD wallet keeps it that way by using a fresh address for every payment and for change.\n\nWhat deserves care is a public key that has been shown. That happens the first time you spend from an address, so the coins to look at are the ones left on an address you already spent from, which in a single address wallet is everything after the first send.",
+        "moreTitle": "Other ways a public key gets shown",
+        "more": "Signing a message or making a Flipstarter pledge shows the key of the one address used. Exporting the xpub or pairing a dApp with WizardConnect shows the keys of all your addresses at once, including the ones not used yet.",
+        "closing": "In the long run Bitcoin Cash will move to signatures built to withstand these attacks, and there is time to do that carefully. Until then, good address habits do most of the protecting."
       },
       "bchForTokens": {
         "question": "I only have tokens. Why do I need BCH to send them?",
@@ -1600,11 +1620,13 @@
       "statusDisconnected": "Disconnected"
     },
     "pairing": {
-      "title": "Share wallet addresses with this dApp?",
+      "title": "Share your wallet's xpub with this dApp?",
       "intro": "Connecting shares your wallet's full current and future address list (the xpub) with the dApp.",
       "bulletHistory": "The dApp can see your entire balance and transaction history, even after disconnecting.",
       "bulletPrivacy": "You lose the privacy of using fresh HD wallet addresses.",
       "bulletSpending": "Spending your funds still requires your approval for each transaction.",
+      "keysTitle": "Sharing your xpub also weakens your protection against possible future quantum and AI attacks",
+      "keysText": "The xpub holds the public keys of all those addresses, including the ones not used yet. Normally a public key stays behind a hash until you spend from its address, and that hash is what protects your coins if the cryptography behind the keys is ever broken, by a quantum computer or by better mathematics found with AI. Connecting gives up that protection for this whole wallet, towards the dApp and anyone it passes the xpub on to. Disconnecting does not bring it back, only moving your coins to a new wallet does.",
       "dappInfoNote": "Note: the dApp's name and icon are only received after connecting.",
       "connectButton": "Connect",
       "cancelButton": "Cancel"
