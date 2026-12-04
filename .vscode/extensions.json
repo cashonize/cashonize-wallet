@@ -3,6 +3,7 @@
     "oxc.oxc-vscode",
     "editorconfig.editorconfig",
     "vue.volar",
+    "TypeScriptTeam.native-preview",
     "wayou.vscode-todo-highlight",
     "GraphQL.vscode-graphql-syntax"
   ],

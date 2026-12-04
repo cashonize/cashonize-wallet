@@ -76,7 +76,7 @@ The Chaingraph queries are typed from a committed introspection (`src/generated/
 pnpm generate:chaingraph
 ```
 
-In VS Code, the completions and inline errors inside the queries come from the gql.tada TypeScript plugin, which only loads with the workspace TypeScript version: accept the prompt to use it, or run "TypeScript: Select TypeScript Version".
+The queries get no completions or inline errors in the editor: TypeScript 7 does not load editor plugins such as gql.tada's.
 
 ### Run E2E tests
 
