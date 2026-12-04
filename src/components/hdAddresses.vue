@@ -419,9 +419,15 @@
                 <!-- both tags can show at once: with no fresh address left the wallet falls
                      back to handing out an address that was already marked as used -->
                 <span v-if="isMarked(row)" class="marked-tag mono">{{ t('addressManagement.markedTag') }}</span>
-                <span v-if="isFrozen(row)" class="frozen-tag mono" :title="t('addressManagement.frozenTagInfo')">{{ t('addressManagement.frozenTag') }}</span>
+                <InfoPopup v-if="isFrozen(row)" @click.stop>
+                  <template #trigger><span class="frozen-tag mono">{{ t('addressManagement.frozenTag') }}</span></template>
+                  <div style="max-width: 300px;">{{ t('addressManagement.frozenTagInfo') }}</div>
+                </InfoPopup>
                 <!-- a caution only where coins are still on the key, otherwise a plain fact -->
-                <span v-if="showRevealedKeys && keyRevealed(row)" class="revealed-tag mono" :class="{ holding: row.utxos.length > 0 }" :title="t('hdAddresses.revealedTagInfo')">{{ t('hdAddresses.revealedTag') }}</span>
+                <InfoPopup v-if="showRevealedKeys && keyRevealed(row)" @click.stop>
+                  <template #trigger><span class="revealed-tag mono" :class="{ holding: row.utxos.length > 0 }">{{ t('hdAddresses.revealedTag') }}</span></template>
+                  <div style="max-width: 300px;">{{ t('hdAddresses.revealedTagInfo') }}</div>
+                </InfoPopup>
               </div>
               <div v-if="row.reservedBalance" class="reserved-line" @click.stop>
                 <InfoPopup>

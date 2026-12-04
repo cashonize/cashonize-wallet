@@ -24,15 +24,16 @@
   // a coin on a frozen address is frozen too, but released with its address rather than here
   const frozenWithAddress = computed(() => reason.value === 'address')
 
-  const heldText = computed(() => {
-    if (reason.value === 'auth') return t('utxoManagement.markers.reservedAuth')
-    if (frozenWithAddress.value) return t('utxoManagement.markers.frozenAddress')
-    return t('utxoManagement.markers.reserved')
-  })
   const releaseText = computed(() => {
     if (reason.value === 'auth') return t('utxoManagement.markers.reservedAuthRelease')
     if (frozenWithAddress.value) return t('utxoManagement.markers.frozenAddressRelease')
     return t('utxoManagement.markers.reservedRelease')
+  })
+  // what holds the coin, said on the row itself; how to release it is the popup on the labels
+  const reasonLabel = computed(() => {
+    if (reason.value === 'auth') return t('utxoManagement.markers.reasonAuth')
+    if (frozenWithAddress.value) return t('utxoManagement.markers.reasonAddress')
+    return t('utxoManagement.markers.reasonPledge')
   })
   const stateLabel = computed(() => {
     if (frozen.value) return t('utxoManagement.markers.frozenShort')
@@ -45,20 +46,18 @@
     <span v-if="!compact" class="cell-label">{{ t('utxoManagement.tableHeaders.status') }}</span>
     <InfoPopup v-if="heldByFeature">
       <template #trigger>
-        <span v-if="frozenWithAddress" class="held-state">
-          <q-icon name="ac_unit" size="17px" class="held-marker frozen" />
-          <span class="held-label">{{ t('utxoManagement.markers.frozenShort') }}</span>
-        </span>
-        <span v-else class="held-state">
-          <q-icon name="lock" size="17px" class="held-marker" />
-          <span class="held-label">{{ t('utxoManagement.markers.reservedShort') }}</span>
+        <span class="held-states">
+          <span class="held-state held-pill">
+            <q-icon :name="frozenWithAddress ? 'ac_unit' : 'lock'" size="15px" class="held-marker" />
+            <span class="held-label">{{ frozenWithAddress ? t('utxoManagement.markers.frozenShort') : t('utxoManagement.markers.reservedShort') }}</span>
+          </span>
+          <span class="held-reason">{{ reasonLabel }}</span>
         </span>
       </template>
-      <div style="max-width: 300px;">{{ heldText }}</div>
-      <div class="info-popup-note" style="max-width: 300px;">{{ releaseText }}</div>
+      <div style="max-width: 300px;">{{ releaseText }}</div>
     </InfoPopup>
     <template v-else-if="!compact || frozen">
-      <span class="held-state">
+      <span class="held-state" :class="{ 'held-pill': frozen }">
         <q-icon v-if="frozen" name="ac_unit" size="17px" class="held-marker frozen" :title="t('utxoManagement.markers.frozen')" />
         <span class="held-label">{{ stateLabel }}</span>
       </span>

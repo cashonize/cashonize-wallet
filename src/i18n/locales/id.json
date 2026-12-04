@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Menyimpan lebih banyak BCH daripada yang dibutuhkan UTXO token",
       "largeBch": "Menyimpan BCH dalam jumlah besar",
-      "reserved": "Ditahan untuk janji Flipstarter yang masih terbuka, sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "reservedRelease": "Batalkan janji di halaman Flipstarter untuk melepaskan UTXO ini.",
-      "reservedAuth": "Ditahan karena merupakan UTXO sebuah identitas (authhead-nya), sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "reservedAuthRelease": "Pindahkan identitas atau hapus di halaman Identitas untuk melepaskan UTXO ini.",
-      "frozenAddress": "Dibekukan bersama alamatnya, sehingga pembelanjaan dari dompet ini tidak akan memakainya.",
       "frozenAddressRelease": "Cairkan alamat di halaman Alamat Dompet HD untuk melepaskan UTXO ini.",
       "frozen": "Dibekukan oleh Anda, klik untuk mencairkan",
       "unfreeze": "Cairkan",
       "availableShort": "Tersedia",
       "frozenShort": "Beku",
-      "reservedShort": "Dicadangkan"
+      "reservedShort": "Dicadangkan",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identitas",
+      "reasonAddress": "Alamat"
     },
     "filters": {
       "bch": "BCH",

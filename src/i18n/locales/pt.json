@@ -908,17 +908,17 @@
     "markers": {
       "bchOnToken": "Contém mais BCH do que um UTXO de token precisa",
       "largeBch": "Contém uma grande quantidade de BCH",
-      "reserved": "Retida por uma promessa Flipstarter em aberto, então um gasto desta carteira não vai pegá-la.",
       "reservedRelease": "Cancele a promessa na página do Flipstarter para liberar o UTXO.",
-      "reservedAuth": "Retido porque é o UTXO de uma identidade (o seu authhead), portanto um gasto desta carteira não vai buscá-lo.",
       "reservedAuthRelease": "Transfira a identidade ou remova-a na página de Identidades para liberar o UTXO.",
-      "frozenAddress": "Congelada junto com o seu endereço, então um pagamento desta carteira não a usará.",
       "frozenAddressRelease": "Descongele o endereço na página Endereços da Carteira HD para liberar o UTXO.",
       "frozen": "Congelada por você, clique para descongelar",
       "unfreeze": "Descongelar",
       "availableShort": "Disponível",
       "frozenShort": "Congelada",
-      "reservedShort": "Reservada"
+      "reservedShort": "Reservada",
+      "reasonPledge": "Flipstarter",
+      "reasonAuth": "Identidade",
+      "reasonAddress": "Endereço"
     },
     "filters": {
       "bch": "BCH",
