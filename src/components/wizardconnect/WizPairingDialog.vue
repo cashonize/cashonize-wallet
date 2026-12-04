@@ -21,6 +21,11 @@
           <li>{{ t('wizardConnect.pairing.bulletPrivacy') }}</li>
           <li>{{ t('wizardConnect.pairing.bulletSpending') }}</li>
         </ul>
+        <!-- the bullets are what is agreed to and stay in view; this is background to them -->
+        <details class="aside-fold">
+          <summary>{{ t('wizardConnect.pairing.keysTitle') }}</summary>
+          <div>{{ t('wizardConnect.pairing.keysText') }}</div>
+        </details>
         <!-- The pairing URI carries no dapp metadata, so unlike the other connection
              methods there is no dapp name or icon to show before connecting -->
         <div class="pairing-note">{{ t('wizardConnect.pairing.dappInfoNote') }}</div>

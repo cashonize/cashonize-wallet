@@ -170,6 +170,10 @@
       <div style="font-size: smaller; color: grey; margin-top: 8px;">
         {{ t('signVerifyMessage.safetyHint') }}
       </div>
+      <details class="aside-fold" style="font-size: smaller;">
+        <summary>{{ t('signVerifyMessage.keyTitle') }}</summary>
+        <div>{{ t('signVerifyMessage.keyText') }}</div>
+      </details>
       <div v-if="signatureResult" style="margin-top: 12px;">
         <label>{{ t('signVerifyMessage.signatureLabel') }}</label>
         <div class="signature-result">{{ signatureResult }}</div>

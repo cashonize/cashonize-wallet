@@ -547,6 +547,22 @@ body.dark .chain-kind.burned {
   background-color: var(--surface-subtle);
   border-radius: 8px;
 }
+/* detail most readers can skip, folded under a title in line with the text around it. The folded
+   text is set in with a rule down its side, so it reads as an aside and what follows as going on */
+.aside-fold {
+  margin: 10px 0 14px;
+}
+.aside-fold summary {
+  display: list-item;
+  padding: 2px 0;
+  font-weight: normal;
+  cursor: pointer;
+}
+.aside-fold > div {
+  margin: 6px 0 0 4px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--surface-line);
+}
 /* The step form the creator tools share: a step's title is grey until it is the open one, and a
    done step folds to one line with its tick, so done, doing and next read as a shape */
 .step-label {

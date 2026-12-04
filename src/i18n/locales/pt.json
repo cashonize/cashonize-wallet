@@ -1090,7 +1090,17 @@
     "available": "disponível",
     "reservedDappWarning": "Um pedido de dApp que gastaria um UTXO reservado é recusado, por isso ações de dApps com este endereço podem falhar.",
     "reservedWhere": "A página Gerenciamento de UTXOs mostra que UTXOs estão reservados e porquê.",
-    "tokenCount": "{count} token | {count} tokens"
+    "tokenCount": "{count} token | {count} tokens",
+    "showRevealedKeys": "Mostrar os endereços com a chave pública revelada e as moedas que ainda estão neles",
+    "revealedTag": "chave revelada",
+    "revealedTagInfo": "Já se gastou a partir deste endereço, o que tornou pública a sua chave pública. As moedas nele deixaram de estar protegidas pelo hash",
+    "revealedHolding": "Moedas em {count} endereço com a chave pública revelada: | Moedas em {count} endereços com a chave pública revelada:",
+    "revealedSplit": "Destes endereços, {receiving} na aba {receivingTab} e {change} na aba {changeTab}",
+    "revealedNone": "Nenhuma moeda em um endereço com a chave pública revelada.",
+    "revealedChecking": "Procurando chaves públicas reveladas...",
+    "revealedCheckFailed": "Não foi possível verificar a chave pública de todos os endereços.",
+    "revealedInfo": "Um gasto a partir de um endereço torna pública a sua chave pública. Só são contados os gastos do histórico desta carteira.",
+    "revealedFaq": "Por que isso importa"
   },
   "addressManagement": {
     "markAddressUsed": "Marcar endereço como usado",
@@ -1256,6 +1266,8 @@
     "descriptionVerify": "Verifique se uma mensagem foi assinada por um endereço específico.",
     "usageHint": "Alguns serviços pedem para assinar uma mensagem para provar que um endereço é seu, por exemplo uma exchange vinculando um endereço de saque à sua conta. Uma mensagem assinada também permite provar que você controla os fundos de um endereço sem movê-los.",
     "safetyHint": "Assinar uma mensagem não dá acesso aos seus fundos: a carteira só assina texto com um prefixo especial, que nunca é válido como transação.",
+    "keyTitle": "Uma assinatura também enfraquece a proteção deste endereço contra possíveis ataques quânticos e de IA no futuro",
+    "keyText": "Qualquer pessoa que veja a assinatura pode calcular a chave pública do endereço que assinou. Normalmente uma chave pública fica atrás de um hash até você gastar a partir do endereço dela, e esse hash é o que protege as moedas do endereço se a criptografia das chaves for quebrada algum dia. Isso afeta apenas o endereço com que você assina, não o resto da carteira. Quando puder, assine com um endereço sem moedas, ou mova as moedas dele para um endereço novo depois.",
     "usageHintNote": "Assine apenas mensagens que você entende, uma mensagem assinada pode ser mostrada a outros como prova.",
     "selectAddress": "Selecionar dos endereços da carteira",
     "selectAddressHint": "Escolha o endereço para assinar",
@@ -1302,6 +1314,13 @@
       "addressChanged": {
         "question": "Meu endereço de recebimento mudou. O que já compartilhei ainda funciona?",
         "answer": "Sim. Uma carteira HD mostra um endereço novo após cada pagamento, por privacidade, mas todo endereço anterior continua sendo seu e continua funcionando, e na página Receber você pode escolher qualquer um deles. Uma carteira de endereço único mostra sempre o mesmo."
+      },
+      "revealedKeys": {
+        "question": "Computadores quânticos ou IA poderiam quebrar a criptografia que protege as minhas moedas?",
+        "answer": "Não há motivo para pânico. Um ataque assim calcularia uma chave privada a partir da chave pública dela, com um computador quântico ou com matemática melhor encontrada com IA, e um endereço de Bitcoin Cash mostra apenas um hash da chave pública. As moedas em um endereço no qual você só recebeu estão protegidas por esse hash, e uma carteira HD mantém isso ao usar um endereço novo para cada pagamento e para o troco.\n\nO que merece atenção é uma chave pública que já foi mostrada. Isso acontece na primeira vez que você gasta a partir de um endereço, então as moedas a conferir são as que ficaram em um endereço do qual você já gastou, o que em uma carteira de endereço único é tudo depois do primeiro envio.",
+        "moreTitle": "Outras formas de uma chave pública ser mostrada",
+        "more": "Assinar uma mensagem ou fazer uma promessa do Flipstarter mostra a chave do único endereço usado. Exportar o xpub ou parear um dApp com WizardConnect mostra as chaves de todos os seus endereços de uma vez, incluindo os que ainda não foram usados.",
+        "closing": "A longo prazo, o Bitcoin Cash passará a assinaturas feitas para resistir a esses ataques, e há tempo para fazer isso com cuidado. Até lá, bons hábitos com endereços dão a maior parte da proteção."
       },
       "bchForTokens": {
         "question": "Só tenho tokens. Por que preciso de BCH para enviá-los?",
@@ -1600,11 +1619,13 @@
       "statusDisconnected": "Desconectado"
     },
     "pairing": {
-      "title": "Compartilhar os endereços da carteira com esta dApp?",
+      "title": "Compartilhar o xpub da sua carteira com esta dApp?",
       "intro": "Ao conectar, a lista completa de endereços atuais e futuros da sua carteira (a xpub) é compartilhada com a dApp.",
       "bulletHistory": "A dApp pode ver todo o seu saldo e histórico de transações, mesmo após desconectar.",
       "bulletPrivacy": "Você perde a privacidade de usar novos endereços HD.",
       "bulletSpending": "Gastar seus fundos continua exigindo sua aprovação para cada transação.",
+      "keysTitle": "Compartilhar o seu xpub também enfraquece a sua proteção contra possíveis ataques quânticos e de IA no futuro",
+      "keysText": "O xpub contém as chaves públicas de todos esses endereços, incluindo os que ainda não foram usados. Normalmente uma chave pública fica atrás de um hash até você gastar a partir do endereço dela, e esse hash é o que protege as suas moedas se a criptografia das chaves for quebrada algum dia, por um computador quântico ou por matemática melhor encontrada com IA. Conectar abre mão dessa proteção para toda esta carteira, perante o dApp e qualquer um a quem ele repasse o xpub. Desconectar não a devolve, só mover as suas moedas para uma carteira nova.",
       "dappInfoNote": "Nota: o nome e o ícone da dApp só são recebidos após a conexão.",
       "connectButton": "Conectar",
       "cancelButton": "Cancelar"

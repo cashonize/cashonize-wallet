@@ -10,6 +10,7 @@
   import { confirmDialog } from 'src/utils/txHelpers'
   import { maxAddressLabelLength } from 'src/utils/wallet/addressManagement'
   import { addressRowMatches, addressSearchFrom, buildAddressRows, tokenCategoryCount, type AddressRow } from 'src/utils/wallet/addressRows'
+  import { keyRevealedByCoins, spendsFromAddress } from 'src/utils/wallet/revealedKeys'
   import InfoPopup from 'src/components/general/InfoPopup.vue'
   import AddressTokenChips from 'src/components/general/AddressTokenChips.vue'
   import InlineTextEdit from 'src/components/general/InlineTextEdit.vue'
@@ -30,6 +31,7 @@
   const showOptions = ref(false);
   const hideZeroBalances = ref(false);
   const showTokenAddresses = ref(false);
+  const showRevealedKeys = ref(false);
   const collapsedGroups = ref({ pinned: false, unused: false, used: false });
   const showQrDialog = ref(false);
   const qrDialogRow = ref<AddressRow | null>(null);
@@ -198,6 +200,49 @@
     return groups;
   });
 
+  // Which addresses have spent, and so shown their public key (utils/wallet/revealedKeys.ts).
+  // The few addresses whose coins leave it open are answered from their transactions, by address
+  const revealedByTransactions = ref<Record<string, boolean>>({});
+  const revealCheckFailed = ref(false);
+  function keyRevealed(row: AddressRow): boolean | undefined {
+    return keyRevealedByCoins(row.historyTxids, row.utxos) ?? revealedByTransactions.value[row.address];
+  }
+  const allAddresses = computed(() => [...receivingAddresses.value, ...changeAddresses.value]);
+  const revealUndecided = computed(() => allAddresses.value.some(row => keyRevealed(row) === undefined));
+  // the answer the option is turned on for: the coins still on a revealed key, over both chains
+  const revealedHolding = computed(() => allAddresses.value.filter(row => row.utxos.length > 0 && keyRevealed(row)));
+  const revealedHoldingBalance = computed(() => revealedHolding.value.reduce((sum, row) => sum + row.balance, 0n));
+  // the count is over both tabs, so it says how many are on each
+  const revealedHoldingReceiving = computed(() => revealedHolding.value.filter(row => receivingAddresses.value.includes(row)).length);
+
+  let revealCheck = 0;
+  watchEffect(() => {
+    if (!showRevealedKeys.value) return;
+    const hdWallet = store.wallet;
+    if (!(hdWallet instanceof HDWallet)) return;
+    const undecided = allAddresses.value.filter(row => keyRevealedByCoins(row.historyTxids, row.utxos) === undefined);
+    const check = ++revealCheck;
+    revealCheckFailed.value = false;
+    void (async () => {
+      try {
+        const answers: Record<string, boolean> = {};
+        for (const row of undecided) {
+          answers[row.address] = await spendsFromAddress(hdWallet.provider, row.address, row.historyTxids);
+        }
+        if (check === revealCheck) revealedByTransactions.value = answers;
+      } catch (error) {
+        console.error("Failed to check for revealed public keys:", error);
+        if (check === revealCheck) revealCheckFailed.value = true;
+      }
+    })();
+  });
+
+  // the why and the limits of the check are an FAQ answer, too long for a popup
+  function openRevealedKeysFaq() {
+    store.pendingFaqQuestion = 'revealedKeys';
+    store.changeView(21);
+  }
+
   function displayAddress(row: AddressRow) {
     return showTokenAddresses.value ? row.tokenAddress : row.address;
   }
@@ -268,6 +313,9 @@
       <div class="option-item">
         {{ t('hdAddresses.showTokenAddresses') }} <q-toggle v-model="showTokenAddresses" dense />
       </div>
+      <div class="option-item">
+        {{ t('hdAddresses.showRevealedKeys') }} <q-toggle v-model="showRevealedKeys" dense />
+      </div>
     </div>
 
     <div class="intro">
@@ -291,6 +339,30 @@
         </InfoPopup>
       </div>
     </div>
+
+    <!-- no verdict while an address is undecided: "none" would be a claim not yet checked -->
+    <div v-if="showRevealedKeys" class="info-box revealed-box"><div>
+      <template v-if="revealedHolding.length">
+        <span class="revealed-warning">{{ t('hdAddresses.revealedHolding', { count: revealedHolding.length }) }}</span>
+        <span class="mono">{{ ' ' + formatNumber(satsToBch(revealedHoldingBalance), 8) + ' ' + bchDisplayUnit }}</span>
+        {{ ' ' }}
+      </template>
+      <template v-else-if="revealCheckFailed">{{ t('hdAddresses.revealedCheckFailed') }}</template>
+      <template v-else-if="revealUndecided">{{ t('hdAddresses.revealedChecking') }}</template>
+      <template v-else>{{ t('hdAddresses.revealedNone') }}</template>
+      <InfoPopup>
+        <div style="max-width: 320px;">{{ t('hdAddresses.revealedInfo') }}</div>
+      </InfoPopup>
+      <div v-if="revealedHolding.length" class="revealed-split">
+        {{ t('hdAddresses.revealedSplit', {
+          receiving: revealedHoldingReceiving, receivingTab: t('hdAddresses.receiving'),
+          change: revealedHolding.length - revealedHoldingReceiving, changeTab: t('hdAddresses.change'),
+        }) }}
+      </div>
+      <div>
+        <button type="button" class="plain-button action-link" @click="openRevealedKeysFaq">{{ t('hdAddresses.revealedFaq') }} →</button>
+      </div>
+    </div></div>
 
     <div v-if="!addressGroups.length" class="description">{{ searching ? t('hdAddresses.noMatch') : t('hdAddresses.noAddresses') }}</div>
 
@@ -331,6 +403,8 @@
                      back to handing out an address that was already marked as used -->
                 <span v-if="isMarked(row)" class="marked-tag mono">{{ t('addressManagement.markedTag') }}</span>
                 <span v-if="isFrozen(row)" class="frozen-tag mono" :title="t('addressManagement.frozenTagInfo')">{{ t('addressManagement.frozenTag') }}</span>
+                <!-- a caution only where coins are still on the key, otherwise a plain fact -->
+                <span v-if="showRevealedKeys && keyRevealed(row)" class="revealed-tag mono" :class="{ holding: row.utxos.length > 0 }" :title="t('hdAddresses.revealedTagInfo')">{{ t('hdAddresses.revealedTag') }}</span>
               </div>
               <div v-if="row.reservedBalance" class="reserved-line" @click.stop>
                 <InfoPopup>
@@ -567,6 +641,30 @@
   white-space: nowrap;
 }
 
+.revealed-tag {
+  background-color: var(--surface-strong);
+  opacity: 0.8;
+  border-radius: 10px;
+  padding: 0 8px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.revealed-tag.holding {
+  background-color: rgba(230, 162, 60, 0.15);
+  color: #e6a23c;
+  opacity: 1;
+}
+.revealed-warning {
+  color: #e6a23c;
+}
+.revealed-box {
+  margin: 10px 0;
+}
+.revealed-split {
+  font-size: smaller;
+  opacity: 0.65;
+}
+
 .marked-tag {
   background-color: var(--surface-strong);
   opacity: 0.8;
@@ -672,7 +770,7 @@
   opacity: 0.65;
 }
 
-/* caution tint: dapp requests spending a reserved coin are refused */
+/* the frozen tag's blue: both are coins this wallet holds back */
 .reserved-line {
   margin-top: 3px;
 }
@@ -681,8 +779,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: rgba(230, 162, 60, 0.15);
-  color: #e6a23c;
+  background-color: rgba(61, 155, 233, 0.15);
+  color: var(--color-frozen);
   border-radius: 10px;
   padding: 1px 8px;
 }
