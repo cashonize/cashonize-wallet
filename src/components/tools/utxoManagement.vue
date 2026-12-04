@@ -228,6 +228,16 @@
   watch([searchQuery, tokenKindFilter], () => {
     listPages.value = { bch: 1, tokens: 1 };
   });
+  // The addresses page opens the coins of one address here, on the half that has them. Immediate,
+  // as the value is set before the first visit.
+  watch(() => store.pendingUtxoSearch, (address) => {
+    if (!address) return;
+    const coins = store.walletUtxos?.filter(utxo => utxo.address === address) ?? [];
+    activeFilter.value = coins.length && coins.every(utxo => utxo.token) ? 'tokens' : 'bch';
+    tokenKindFilter.value = 'all';
+    searchQuery.value = address;
+    store.pendingUtxoSearch = undefined;
+  }, { immediate: true });
 
   const utxosWithBchAndTokens = computed(() => {
     if (!store.walletUtxos) return undefined;
@@ -451,7 +461,8 @@
     </div>
 
     <template v-else-if="activeFilter === 'bch'">
-      <div class="section">
+      <!-- with the consolidate block hidden by a search, the list is what ends the tab -->
+      <div class="section" :class="{ closing: searchQuery.trim() }">
         <div class="list-header" @click="toggleList('bch')">
           <strong>{{ t('utxoManagement.bchList.title') }}</strong>
           <span v-if="shownLists">({{ formatDecimal(shownLists.bch.length) }})</span>
@@ -559,7 +570,9 @@
         </template>
       </div>
 
-      <div class="section divided">
+      <!-- consolidating takes every BCH coin of the wallet, not the ones a search leaves in the
+           list above it, so it steps aside while there is one -->
+      <div v-if="!searchQuery.trim()" class="section divided">
         <div><strong>{{ t('utxoManagement.consolidate.title') }}</strong></div>
         <div class="description">
           {{ t('utxoManagement.consolidate.description') }}

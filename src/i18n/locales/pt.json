@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Usar um novo endereço para cada pagamento ajuda a proteger a privacidade.",
     "currentTag": "atual",
     "showHistory": "Ver no histórico",
+    "showUtxos": "Ver UTXOs",
     "receiving": "Recebimento",
     "change": "Troco",
     "usedAddresses": "Usados",
@@ -1096,7 +1097,7 @@
     "revealedTagInfo": "Já se gastou a partir deste endereço, o que tornou pública a sua chave pública. As moedas nele deixaram de estar protegidas pelo hash",
     "revealedHolding": "Moedas em {count} endereço com a chave pública revelada: | Moedas em {count} endereços com a chave pública revelada:",
     "revealedSplit": "Destes endereços, {receiving} na aba {receivingTab} e {change} na aba {changeTab}",
-    "revealedNone": "Nenhuma moeda em um endereço com a chave pública revelada.",
+    "revealedNone": "Nenhuma moeda em um endereço cuja chave pública foi revelada por um gasto.",
     "revealedChecking": "Procurando chaves públicas reveladas...",
     "revealedCheckFailed": "Não foi possível verificar a chave pública de todos os endereços.",
     "revealedInfo": "Um gasto a partir de um endereço torna pública a sua chave pública. Só são contados os gastos do histórico desta carteira.",
@@ -1320,7 +1321,7 @@
         "answer": "Não há motivo para pânico. Um ataque assim calcularia uma chave privada a partir da chave pública dela, com um computador quântico ou com matemática melhor encontrada com IA, e um endereço de Bitcoin Cash mostra apenas um hash da chave pública. As moedas em um endereço no qual você só recebeu estão protegidas por esse hash, e uma carteira HD mantém isso ao usar um endereço novo para cada pagamento e para o troco.\n\nO que merece atenção é uma chave pública que já foi mostrada. Isso acontece na primeira vez que você gasta a partir de um endereço, então as moedas a conferir são as que ficaram em um endereço do qual você já gastou, o que em uma carteira de endereço único é tudo depois do primeiro envio.",
         "moreTitle": "Outras formas de uma chave pública ser mostrada",
         "more": "Assinar uma mensagem ou fazer uma promessa do Flipstarter mostra a chave do único endereço usado. Exportar o xpub ou parear um dApp com WizardConnect mostra as chaves de todos os seus endereços de uma vez, incluindo os que ainda não foram usados.",
-        "closing": "A longo prazo, o Bitcoin Cash passará a assinaturas feitas para resistir a esses ataques, e há tempo para fazer isso com cuidado. Até lá, bons hábitos com endereços dão a maior parte da proteção."
+        "closing": "A longo prazo, espera-se que o Bitcoin Cash passe a assinaturas feitas para resistir a esses ataques, e há tempo para fazer isso com cuidado. Até lá, bons hábitos com endereços dão a maior parte da proteção."
       },
       "bchForTokens": {
         "question": "Só tenho tokens. Por que preciso de BCH para enviá-los?",

@@ -230,6 +230,8 @@ export const useStore = defineStore('store', () => {
   const pendingTokenSearch = ref(undefined as (undefined | string));
   // Address whose transactions the history narrows to, set from the addresses page
   const pendingHistorySearch = ref(undefined as (undefined | string));
+  // Address whose coins UTXO management narrows to, set from the addresses page
+  const pendingUtxoSearch = ref(undefined as (undefined | string));
   // Question the FAQ opens on, set by a page that refers to its answer
   const pendingFaqQuestion = ref(undefined as (undefined | string));
   const currentBlockHeight = ref(undefined as (number | undefined));
@@ -1028,6 +1030,7 @@ export const useStore = defineStore('store', () => {
     // electrum server change keeps the same wallet, which would otherwise be left spending them
     pendingTokenSearch.value = undefined;
     pendingHistorySearch.value = undefined;
+    pendingUtxoSearch.value = undefined;
     tokenList.value = null;
     bcmrRegistries.value = {};
     answeredMetadataCategories.value = new Set();
@@ -2247,6 +2250,7 @@ export const useStore = defineStore('store', () => {
     walletInitFailed,
     pendingTokenSearch,
     pendingHistorySearch,
+    pendingUtxoSearch,
     pendingFaqQuestion,
     dappConnectionStoresInitDone,
     latestGithubRelease,

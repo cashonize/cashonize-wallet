@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Menggunakan alamat baru untuk setiap pembayaran membantu melindungi privasi Anda.",
     "currentTag": "saat ini",
     "showHistory": "Tampilkan di riwayat",
+    "showUtxos": "Lihat UTXO",
     "receiving": "Penerima",
     "change": "Kembalian",
     "usedAddresses": "Terpakai",
@@ -1096,7 +1097,7 @@
     "revealedTagInfo": "Alamat ini pernah dipakai mengirim, sehingga kunci publiknya menjadi publik. Koin di alamat ini tidak lagi dilindungi oleh hash",
     "revealedHolding": "Koin di {count} alamat dengan kunci publik yang terungkap: | Koin di {count} alamat dengan kunci publik yang terungkap:",
     "revealedSplit": "Dari alamat ini, {receiving} di tab {receivingTab} dan {change} di tab {changeTab}",
-    "revealedNone": "Tidak ada koin di alamat dengan kunci publik yang terungkap.",
+    "revealedNone": "Tidak ada koin di alamat yang kunci publiknya terungkap oleh pengeluaran.",
     "revealedChecking": "Memeriksa kunci publik yang terungkap...",
     "revealedCheckFailed": "Tidak semua alamat dapat diperiksa kunci publiknya.",
     "revealedInfo": "Pengeluaran dari sebuah alamat membuat kunci publiknya menjadi publik. Hanya pengeluaran dalam riwayat dompet ini yang dihitung.",
@@ -1320,7 +1321,7 @@
         "answer": "Tidak perlu panik. Serangan semacam itu akan menghitung kunci privat dari kunci publiknya, dengan komputer kuantum atau dengan matematika yang lebih baik yang ditemukan dengan AI, dan alamat Bitcoin Cash hanya menunjukkan hash dari kunci publik. Koin di alamat yang hanya pernah menerima dilindungi oleh hash itu, dan dompet HD menjaganya dengan memakai alamat baru untuk setiap pembayaran dan untuk kembalian.\n\nYang perlu diperhatikan adalah kunci publik yang sudah ditunjukkan. Itu terjadi saat Anda pertama kali mengirim dari sebuah alamat, jadi koin yang perlu dilihat adalah yang tertinggal di alamat yang sudah pernah dipakai mengirim, yang di dompet alamat tunggal berarti semuanya setelah pengiriman pertama.",
         "moreTitle": "Hal lain yang menunjukkan kunci publik",
         "more": "Menandatangani pesan atau membuat janji donasi Flipstarter menunjukkan kunci dari satu alamat yang dipakai. Mengekspor xpub atau memasangkan dApp dengan WizardConnect menunjukkan kunci semua alamat Anda sekaligus, termasuk yang belum dipakai.",
-        "closing": "Dalam jangka panjang Bitcoin Cash akan beralih ke tanda tangan yang dibuat untuk menahan serangan ini, dan ada waktu untuk melakukannya dengan hati-hati. Sampai saat itu, kebiasaan alamat yang baik memberi sebagian besar perlindungan."
+        "closing": "Dalam jangka panjang Bitcoin Cash diperkirakan akan beralih ke tanda tangan yang dibuat untuk menahan serangan ini, dan ada waktu untuk melakukannya dengan hati-hati. Sampai saat itu, kebiasaan alamat yang baik memberi sebagian besar perlindungan."
       },
       "bchForTokens": {
         "question": "Saya hanya punya token. Mengapa perlu BCH untuk mengirimnya?",

@@ -1072,6 +1072,7 @@
     "infoPrivacyNote": "Usar una nueva dirección para cada pago ayuda a proteger la privacidad.",
     "currentTag": "actual",
     "showHistory": "Ver en el historial",
+    "showUtxos": "Ver UTXOs",
     "receiving": "Recepción",
     "change": "Cambio",
     "usedAddresses": "Usadas",
@@ -1096,7 +1097,7 @@
     "revealedTagInfo": "Se ha gastado desde esta dirección, lo que hizo pública su clave pública. Las monedas en ella ya no están protegidas por el hash",
     "revealedHolding": "Monedas en {count} dirección con la clave pública revelada: | Monedas en {count} direcciones con la clave pública revelada:",
     "revealedSplit": "De estas direcciones, {receiving} en la pestaña {receivingTab} y {change} en la pestaña {changeTab}",
-    "revealedNone": "Ninguna moneda en una dirección con la clave pública revelada.",
+    "revealedNone": "Ninguna moneda en una dirección cuya clave pública se reveló con un gasto.",
     "revealedChecking": "Buscando claves públicas reveladas...",
     "revealedCheckFailed": "No se pudo comprobar la clave pública de todas las direcciones.",
     "revealedInfo": "Un gasto desde una dirección hace pública su clave pública. Solo se cuentan los gastos del historial de esta billetera.",
@@ -1320,7 +1321,7 @@
         "answer": "No hay motivo para el pánico. Un ataque así calcularía una clave privada a partir de su clave pública, con un ordenador cuántico o con mejores matemáticas halladas con IA, y una dirección de Bitcoin Cash solo muestra un hash de la clave pública. Las monedas en una dirección en la que solo has recibido están protegidas por ese hash, y una billetera HD lo mantiene así al usar una dirección nueva para cada pago y para el cambio.\n\nLo que merece atención es una clave pública que ya se ha mostrado. Eso ocurre la primera vez que gastas desde una dirección, así que las monedas que conviene revisar son las que quedan en una dirección desde la que ya gastaste, que en una billetera de una sola dirección es todo después del primer envío.",
         "moreTitle": "Otras formas en que se muestra una clave pública",
         "more": "Firmar un mensaje o hacer una promesa de Flipstarter muestra la clave de la única dirección usada. Exportar el xpub o emparejar una dApp con WizardConnect muestra las claves de todas tus direcciones a la vez, incluidas las que aún no se han usado.",
-        "closing": "A largo plazo, Bitcoin Cash pasará a firmas hechas para resistir estos ataques, y hay tiempo para hacerlo con cuidado. Hasta entonces, los buenos hábitos con las direcciones dan la mayor parte de la protección."
+        "closing": "A largo plazo, se espera que Bitcoin Cash pase a firmas hechas para resistir estos ataques, y hay tiempo para hacerlo con cuidado. Hasta entonces, los buenos hábitos con las direcciones dan la mayor parte de la protección."
       },
       "bchForTokens": {
         "question": "Solo tengo tokens. ¿Por qué necesito BCH para enviarlos?",

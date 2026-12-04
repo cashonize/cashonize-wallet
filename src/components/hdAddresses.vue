@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, computed, watchEffect } from 'vue';
+  import { ref, computed, onActivated, onDeactivated, watch, watchEffect } from 'vue';
   import { copyToClipboard, satsToBch, formatFiatAmount, formatNumber } from 'src/utils/utils';
   import { useStore } from 'src/stores/store'
   import { useSettingsStore } from 'src/stores/settingsStore';
@@ -138,6 +138,11 @@
     store.changeView(3);
   }
 
+  function openUtxos(row: AddressRow) {
+    store.pendingUtxoSearch = row.address;
+    store.changeView(7);
+  }
+
   const qrDialogAddress = computed(() => {
     const row = qrDialogRow.value;
     if (!row) return "";
@@ -201,40 +206,49 @@
   });
 
   // Which addresses have spent, and so shown their public key (utils/wallet/revealedKeys.ts).
-  // The few addresses whose coins leave it open are answered from their transactions, by address
+  // The few addresses whose coins leave it open are answered from their transactions. An answer
+  // is kept under the history it was read from, so a later transaction leaves it open again.
   const revealedByTransactions = ref<Record<string, boolean>>({});
   const revealCheckFailed = ref(false);
+  const historyKey = (row: AddressRow) => `${row.address}:${row.historyTxids.join()}`;
   function keyRevealed(row: AddressRow): boolean | undefined {
-    return keyRevealedByCoins(row.historyTxids, row.utxos) ?? revealedByTransactions.value[row.address];
+    return keyRevealedByCoins(row.historyTxids, row.utxos) ?? revealedByTransactions.value[historyKey(row)];
   }
   const allAddresses = computed(() => [...receivingAddresses.value, ...changeAddresses.value]);
   const revealUndecided = computed(() => allAddresses.value.some(row => keyRevealed(row) === undefined));
-  // the answer the option is turned on for: the coins still on a revealed key, over both chains
-  const revealedHolding = computed(() => allAddresses.value.filter(row => row.utxos.length > 0 && keyRevealed(row)));
+  // the answer the option is turned on for: the coins still on a revealed key, over both tabs
+  const holdsOnRevealedKey = (row: AddressRow) => row.utxos.length > 0 && keyRevealed(row) === true;
+  const revealedHolding = computed(() => allAddresses.value.filter(holdsOnRevealedKey));
   const revealedHoldingBalance = computed(() => revealedHolding.value.reduce((sum, row) => sum + row.balance, 0n));
-  // the count is over both tabs, so it says how many are on each
-  const revealedHoldingReceiving = computed(() => revealedHolding.value.filter(row => receivingAddresses.value.includes(row)).length);
+  const revealedHoldingReceiving = computed(() => receivingAddresses.value.filter(holdsOnRevealedKey).length);
 
-  let revealCheck = 0;
-  watchEffect(() => {
-    if (!showRevealedKeys.value) return;
-    const hdWallet = store.wallet;
-    if (!(hdWallet instanceof HDWallet)) return;
-    const undecided = allAddresses.value.filter(row => keyRevealedByCoins(row.historyTxids, row.utxos) === undefined);
-    const check = ++revealCheck;
+  // Answers that arrive after the addresses changed again are dropped
+  let latestRevealCheck = 0;
+  async function checkUndecidedAddresses() {
+    const check = ++latestRevealCheck;
     revealCheckFailed.value = false;
-    void (async () => {
-      try {
-        const answers: Record<string, boolean> = {};
-        for (const row of undecided) {
-          answers[row.address] = await spendsFromAddress(hdWallet.provider, row.address, row.historyTxids);
-        }
-        if (check === revealCheck) revealedByTransactions.value = answers;
-      } catch (error) {
-        console.error("Failed to check for revealed public keys:", error);
-        if (check === revealCheck) revealCheckFailed.value = true;
+    try {
+      const hdWallet = store.wallet;
+      const answers: Record<string, boolean> = {};
+      for (const row of allAddresses.value) {
+        if (keyRevealedByCoins(row.historyTxids, row.utxos) !== undefined) continue;
+        answers[historyKey(row)] = await spendsFromAddress(hdWallet.provider, row.address, row.historyTxids);
       }
-    })();
+      if (check !== latestRevealCheck) return;
+      revealedByTransactions.value = answers;
+    } catch (error) {
+      if (check !== latestRevealCheck) return;
+      console.error("Failed to check for revealed public keys:", error);
+      revealCheckFailed.value = true;
+    }
+  }
+  // the view is kept alive, so the transactions are read only while it is the one shown, and
+  // only while the option asks for them
+  const pageShown = ref(false);
+  onActivated(() => { pageShown.value = true; });
+  onDeactivated(() => { pageShown.value = false; });
+  watch([showRevealedKeys, pageShown, allAddresses], () => {
+    if (showRevealedKeys.value && pageShown.value) void checkUndecidedAddresses();
   });
 
   // the why and the limits of the check are an FAQ answer, too long for a popup
@@ -340,29 +354,32 @@
       </div>
     </div>
 
-    <!-- no verdict while an address is undecided: "none" would be a claim not yet checked -->
-    <div v-if="showRevealedKeys" class="info-box revealed-box"><div>
-      <template v-if="revealedHolding.length">
-        <span class="revealed-warning">{{ t('hdAddresses.revealedHolding', { count: revealedHolding.length }) }}</span>
-        <span class="mono">{{ ' ' + formatNumber(satsToBch(revealedHoldingBalance), 8) + ' ' + bchDisplayUnit }}</span>
-        {{ ' ' }}
-      </template>
-      <template v-else-if="revealCheckFailed">{{ t('hdAddresses.revealedCheckFailed') }}</template>
-      <template v-else-if="revealUndecided">{{ t('hdAddresses.revealedChecking') }}</template>
-      <template v-else>{{ t('hdAddresses.revealedNone') }}</template>
-      <InfoPopup>
-        <div style="max-width: 320px;">{{ t('hdAddresses.revealedInfo') }}</div>
-      </InfoPopup>
-      <div v-if="revealedHolding.length" class="revealed-split">
-        {{ t('hdAddresses.revealedSplit', {
-          receiving: revealedHoldingReceiving, receivingTab: t('hdAddresses.receiving'),
-          change: revealedHolding.length - revealedHoldingReceiving, changeTab: t('hdAddresses.change'),
-        }) }}
-      </div>
+    <!-- no "none" while an address is undecided, and a total says when it is not yet complete -->
+    <div v-if="showRevealedKeys" class="info-box revealed-box">
       <div>
-        <button type="button" class="plain-button action-link" @click="openRevealedKeysFaq">{{ t('hdAddresses.revealedFaq') }} →</button>
+        <template v-if="revealedHolding.length">
+          <span class="revealed-warning">{{ t('hdAddresses.revealedHolding', { count: revealedHolding.length }) }}</span>
+          <span class="mono">{{ ' ' + formatNumber(satsToBch(revealedHoldingBalance), 8) + ' ' + bchDisplayUnit + ' ' }}</span>
+        </template>
+        <template v-else-if="revealCheckFailed">{{ t('hdAddresses.revealedCheckFailed') }}</template>
+        <template v-else-if="revealUndecided">{{ t('hdAddresses.revealedChecking') }}</template>
+        <template v-else>{{ t('hdAddresses.revealedNone') }}</template>
+        <InfoPopup>
+          <div style="max-width: 320px;">{{ t('hdAddresses.revealedInfo') }}</div>
+        </InfoPopup>
+        <div v-if="revealedHolding.length" class="revealed-split">
+          {{ t('hdAddresses.revealedSplit', {
+            receiving: revealedHoldingReceiving, receivingTab: t('hdAddresses.receiving'),
+            change: revealedHolding.length - revealedHoldingReceiving, changeTab: t('hdAddresses.change'),
+          }) }}
+        </div>
+        <div v-if="revealedHolding.length && revealCheckFailed">{{ t('hdAddresses.revealedCheckFailed') }}</div>
+        <div v-else-if="revealedHolding.length && revealUndecided">{{ t('hdAddresses.revealedChecking') }}</div>
+        <div>
+          <button type="button" class="plain-button action-link" @click="openRevealedKeysFaq">{{ t('hdAddresses.revealedFaq') }} →</button>
+        </div>
       </div>
-    </div></div>
+    </div>
 
     <div v-if="!addressGroups.length" class="description">{{ searching ? t('hdAddresses.noMatch') : t('hdAddresses.noAddresses') }}</div>
 
@@ -440,6 +457,10 @@
                     <q-item v-if="row.txCount > 0" clickable v-close-popup @click="openHistory(row)">
                       <q-item-section side><q-icon name="history" size="20px" /></q-item-section>
                       <q-item-section>{{ t('hdAddresses.showHistory') }}</q-item-section>
+                    </q-item>
+                    <q-item v-if="row.utxos.length" clickable v-close-popup @click="openUtxos(row)">
+                      <q-item-section side><q-icon name="layers" size="20px" /></q-item-section>
+                      <q-item-section>{{ t('hdAddresses.showUtxos') }}</q-item-section>
                     </q-item>
                     <q-item clickable v-close-popup @click="openLabelDialog(row)">
                       <q-item-section side><q-icon name="edit" size="20px" /></q-item-section>
@@ -641,14 +662,6 @@
   white-space: nowrap;
 }
 
-.revealed-tag {
-  background-color: var(--surface-strong);
-  opacity: 0.8;
-  border-radius: 10px;
-  padding: 0 8px;
-  margin-left: 6px;
-  white-space: nowrap;
-}
 .revealed-tag.holding {
   background-color: rgba(230, 162, 60, 0.15);
   color: #e6a23c;
@@ -665,7 +678,8 @@
   opacity: 0.65;
 }
 
-.marked-tag {
+.marked-tag,
+.revealed-tag {
   background-color: var(--surface-strong);
   opacity: 0.8;
   border-radius: 10px;
