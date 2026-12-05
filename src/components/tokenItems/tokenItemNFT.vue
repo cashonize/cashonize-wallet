@@ -111,7 +111,11 @@
   const httpsUrlTokenIcon = computed(() => {
     let tokenIconUri = tokenMetaData.value?.uris?.icon ?? guardedMetadata.value?.uris?.icon;
     if(isSingleNft.value){
-      const nftIconUri = nftMetadata.value?.uris?.icon;
+      // The indexer matches a type by the whole commitment, so a parsable NFT's type icon falls back to the local parse.
+      // Read the matched entry directly: nftMetadata falls back to the collection's metadata, whose icon would win
+      const commitment = tokenData.value.nfts?.[0]?.token?.nft?.commitment;
+      const parsedIconUri = parseResult.value?.success ? parseResult.value.nftTypeIcon : undefined;
+      const nftIconUri = tokenMetaData.value?.nfts?.[commitment ?? ""]?.uris?.icon ?? parsedIconUri;
       if(nftIconUri) tokenIconUri = nftIconUri;
     }
     if (!tokenIconUri) return undefined;

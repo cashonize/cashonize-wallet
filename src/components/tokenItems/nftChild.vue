@@ -72,7 +72,9 @@
   })
   const httpsUrlTokenIcon = computed(() => {
     let tokenIconUri = tokenMetaData.value?.uris?.icon;
-    const nftIconUri = nftMetadata.value?.uris?.icon;
+    // The indexer matches a type by the whole commitment, so a parsable NFT's type icon falls back to the local parse
+    const parsedIconUri = parseResult.value?.success ? parseResult.value.nftTypeIcon : undefined;
+    const nftIconUri = nftMetadata.value?.uris?.icon ?? parsedIconUri;
     if(nftIconUri) tokenIconUri = nftIconUri;
     if (!tokenIconUri) return undefined;
     return gatewayUrl(tokenIconUri, settingsStore.ipfsGateway);
