@@ -7,4 +7,10 @@ export default defineCapacitorConfig({
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    SystemBars: {
+      // the app's CSS reads the --safe-area-inset-* variables, which only this mode injects
+      insetsHandling: 'css',
+    },
+  },
 });

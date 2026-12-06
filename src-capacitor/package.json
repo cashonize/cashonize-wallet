@@ -4,10 +4,10 @@
   "description": "Cashonize: Your entry point to CashTokens and Bitcoin Cash DeFi",
   "private": true,
   "dependencies": {
-    "@capacitor/android": "^8.5.3",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/cli": "^8.5.3",
-    "@capacitor/core": "^8.5.3"
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
   },
   "author": "Mathieu Geukens"
 }
