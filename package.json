@@ -46,8 +46,8 @@
   },
   "devDependencies": {
     "@bch-wc2/interfaces": "^0.0.16",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.5.3",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@quasar/app-vite": "^3.10.4",
