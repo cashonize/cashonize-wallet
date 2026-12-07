@@ -48,7 +48,7 @@ function walletOfNetwork(_walletId: string, options?: { network?: string }) {
   return Promise.resolve(mockMainnetWallet)
 }
 export const mockWalletFromId = vi.fn(walletOfNetwork)
-export const mockHDWalletFromId = vi.fn(walletOfNetwork)
+const mockHDWalletFromId = vi.fn(walletOfNetwork)
 
 // Mock localStorage
 export const localStorageMock = {
@@ -148,7 +148,7 @@ export const mockDeleteNamedWallet = vi.fn()
 export const mockPruneDeletedWalletCaches = vi.fn().mockResolvedValue(undefined)
 
 // Wallets exist in IndexedDB by default, override per-test to exercise the missing-wallet guard
-export const mockNamedWalletExistsInDb = vi.fn().mockResolvedValue(true)
+const mockNamedWalletExistsInDb = vi.fn().mockResolvedValue(true)
 function defaultGetNamedWalletId(
   _name: string,
   dbName: 'bitcoincash' | 'bchtest' | 'bchtest4'
@@ -195,7 +195,7 @@ vi.mock('src/stores/settingsStore', () => ({
 }))
 
 // Mock walletconnectStore
-export const mockEndWalletConnectSessions = vi.fn().mockResolvedValue(undefined)
+const mockEndWalletConnectSessions = vi.fn().mockResolvedValue(undefined)
 vi.mock('src/stores/walletconnectStore', () => ({
   useWalletconnectStore: vi.fn(() => ({
     initweb3wallet: vi.fn().mockResolvedValue(undefined),

@@ -4,7 +4,6 @@
       "back": "Volver",
       "search": "Buscar",
       "send": "Enviar",
-      "confirm": "Confirmar",
       "broadcastAgain": "Transmitir de nuevo",
       "dismiss": "Cerrar",
       "done": "Listo"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Algunas dApps devuelven UTXOs que combinan BCH con tokens, causando que el BCH no aparezca en tu saldo.",
-      "warningCount": "{count} UTXO con BCH + Tokens combinados | {count} UTXOs con BCH + Tokens combinados",
       "warningCountSingle": "{count} UTXO con BCH + Tokens combinados",
       "warningCountPlural": "{count} UTXOs con BCH + Tokens combinados",
       "splittableAmount": "Tienes {bch} BCH que se pueden separar de los UTXOs de tokens.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Comisión de red:",
       "lowFeeWarning": "Esta transacción paga {rate} sat/byte. Los nodos retransmiten transacciones a 1 sat/byte de forma predeterminada, por lo que puede ser rechazada al difundirse.",
       "highFeeWarning": "Esta transacción paga {rate} sat/byte, mucho más que el 1 sat/byte que pagan normalmente las transacciones.",
-      "unverifiedTokenNote": "{count, plural, one {Token} other {Tokens}} no {count, plural, one {está} other {están}} en tu billetera. Se obtuvieron nuevos metadatos para vista previa.",
       "unverifiedTokenNoteSingular": "El token no está en tu billetera. Se obtuvieron nuevos metadatos para vista previa.",
       "unverifiedTokenNotePlural": "Los tokens no están en tu billetera. Se obtuvieron nuevos metadatos para vista previa.",
       "identityKeyReturns": "Esto usa tu clave de identidad, que vuelve a tu billetera.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Reservado: un NFT de acuñación, que crea nuevos NFTs de esta categoría",
       "nft": "Reservado: un NFT de esta categoría",
       "errors": {
-        "invalidAmount": "Introduce una cantidad válida.",
         "overReserve": "Eso es más de lo que tiene la reserva.",
         "overBalance": "Eso es más de lo que esta billetera puede gastar de este token."
       },

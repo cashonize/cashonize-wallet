@@ -401,7 +401,6 @@
     await runAction('issue', async () => {
       const decimals = tokenDecimals.value;
       const amount = parseTokenAmountToBigInt(issueAmount.value, decimals);
-      if (amount <= 0n) throw new Error(t('identities.reserve.errors.invalidAmount'));
       if (amount > reserve.value) throw new Error(t('identities.reserve.errors.overReserve'));
       const address = validateTokenRecipientAddress(issueDestination.value, store.wallet.networkPrefix);
       const confirmed = await confirmDialog(
@@ -427,7 +426,6 @@
     await runAction('addToReserve', async () => {
       const decimals = tokenDecimals.value;
       const amount = parseTokenAmountToBigInt(addToReserveAmount.value, decimals);
-      if (amount <= 0n) throw new Error(t('identities.reserve.errors.invalidAmount'));
       // fungible coins only: one carrying an NFT beside its amount is not what the reserve takes in
       const categoryUtxos = (store.spendableUtxos ?? []).filter(
         utxo => utxo.token?.category === props.identity.category && utxo.token.amount && !utxo.token.nft

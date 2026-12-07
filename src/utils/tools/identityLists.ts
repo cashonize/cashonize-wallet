@@ -123,7 +123,7 @@ export function updateIdentityMap<T>(
   return stored;
 }
 
-// Every identity list and map on both networks: a future wallet created under the same name must
+// Every identity list and map on every network: a future wallet created under the same name must
 // not inherit the old wallet's identities
 export function removeIdentityData(walletName: string) {
   for (const network of appNetworks) {

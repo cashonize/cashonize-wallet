@@ -140,7 +140,6 @@
         unit: nftName ? '' : nftInfo.category.slice(0, 8),
         token: { category: nftInfo.category, iconUrl: httpsUrlTokenIcon.value },
       }
-      // confirm payment if setting is enabled
       if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
 
       notifySending();

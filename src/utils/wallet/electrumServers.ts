@@ -8,7 +8,7 @@ import type { AppNetwork } from "src/utils/wallet/networks"
 
 export type ElectrumServerMode = 'automatic' | 'preferred' | 'single'
 
-export const electrumServerModes: readonly ElectrumServerMode[] = ['automatic', 'preferred', 'single']
+const electrumServerModes: readonly ElectrumServerMode[] = ['automatic', 'preferred', 'single']
 
 // Short on purpose: every server failed over to sees all of a wallet's addresses
 export const curatedElectrumServers: Record<AppNetwork, readonly string[]> = {
@@ -60,7 +60,7 @@ export function electrumServersOf(network: AppNetwork, mode: ElectrumServerMode,
 // State rather than an option, so not among the settings menu keys
 const lastGoodKey = (network: AppNetwork) => `electrumLastGood-${network}`
 
-export function loadLastGoodElectrumServer(network: AppNetwork): string | null {
+function loadLastGoodElectrumServer(network: AppNetwork): string | null {
   return localStorage.getItem(lastGoodKey(network))
 }
 

@@ -11,7 +11,7 @@ const { t } = i18n.global;
 // A category's fungible supply is capped at the largest signed 64-bit integer
 export const maxTokenSupply = 9223372036854775807n;
 // BCMR gives no upper bound; 18 is where every wallet's number formatting still copes
-export const maxDecimals = 18;
+const maxDecimals = 18;
 
 export interface GenesisAmounts {
   supply: bigint;

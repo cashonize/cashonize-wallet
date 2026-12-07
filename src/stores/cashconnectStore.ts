@@ -113,7 +113,8 @@ export const useCashconnectStore = defineStore("cashconnectStore", () => {
     try {
       await startPromise;
     } catch (error) {
-      // forgotten, so the next wallet initialization starts it again, as WalletConnect's init is
+      // a failed start is forgotten, so the next wallet initialization starts it again, as
+      // WalletConnect's failed init is
       if (cashConnectWallet.value === instance) await stop();
       throw error;
     }
@@ -335,7 +336,7 @@ export const useCashconnectStore = defineStore("cashconnectStore", () => {
   //       1. Provide a sandbox for Consolidation TXs/Category Genesis TXs.
   //       2. Generate a <payoutLockingBytecode> placeholder variable.
   function getChangeTemplateDirective() {
-    // Get the latest deposit address.
+    // Get the change address.
     const changeAddress = mainStore.wallet.getChangeAddress();
     // Get the Private Key for this Change Address.
     const addressKeyPair = mainStore.wallet.walletCache.get(changeAddress);

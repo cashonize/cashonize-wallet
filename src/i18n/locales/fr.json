@@ -4,7 +4,6 @@
       "back": "Retour",
       "search": "Rechercher",
       "send": "Envoyer",
-      "confirm": "Confirmer",
       "broadcastAgain": "Diffuser à nouveau",
       "dismiss": "Fermer",
       "done": "Terminé"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Certaines dApps renvoient des UTXOs qui combinent BCH avec des tokens, ce qui fait que le BCH n'apparaît pas dans votre solde.",
-      "warningCount": "{count} UTXO avec BCH + Tokens combinés | {count} UTXOs avec BCH + Tokens combinés",
       "warningCountSingle": "{count} UTXO avec BCH + Tokens combinés",
       "warningCountPlural": "{count} UTXOs avec BCH + Tokens combinés",
       "splittableAmount": "Vous avez {bch} BCH qui peuvent être séparés des UTXOs de tokens.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Frais de réseau :",
       "lowFeeWarning": "Cette transaction paie {rate} sat/octet. Les nœuds relaient les transactions à 1 sat/octet par défaut, elle peut donc être rejetée lors de sa diffusion.",
       "highFeeWarning": "Cette transaction paie {rate} sat/octet, bien plus que le 1 sat/octet que paient normalement les transactions.",
-      "unverifiedTokenNote": "{count, plural, one {Le token} other {Les tokens}} ne {count, plural, one {figure} other {figurent}} pas dans votre portefeuille. De nouvelles métadonnées ont été obtenues pour l'aperçu.",
       "unverifiedTokenNoteSingular": "Le token ne figure pas dans votre portefeuille. De nouvelles métadonnées ont été obtenues pour l'aperçu.",
       "unverifiedTokenNotePlural": "Les tokens ne figurent pas dans votre portefeuille. De nouvelles métadonnées ont été obtenues pour l'aperçu.",
       "identityKeyReturns": "Ceci utilise votre clé d'identité, qui revient dans votre portefeuille.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Réservé : un NFT de frappe, qui crée de nouveaux NFT de cette catégorie",
       "nft": "Réservé : un NFT de cette catégorie",
       "errors": {
-        "invalidAmount": "Saisissez un montant valide.",
         "overReserve": "C'est plus que ce que contient la réserve.",
         "overBalance": "C'est plus que ce que ce portefeuille peut dépenser de ce jeton."
       },

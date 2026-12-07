@@ -140,13 +140,11 @@ function signedAmount(baseUnits: bigint, decimals: number | undefined): string {
     <q-card class="dialogCard">
       <fieldset class="cc-modal-fieldset">
         <legend class="cc-modal-fieldset-legend">
-          <!-- Render title if available -->
           <template v-if="response.meta?.title">
             <span v-for="(segment, i) in response.meta?.title" :key="i">
               {{ formatSegmentCustom(segment) }}
             </span>
           </template>
-          <!-- Otherwise show "Untitled Action" -->
           <template v-else>
             {{ t('cashConnect.executeAction.untitledAction') }}
           </template>
@@ -169,14 +167,12 @@ function signedAmount(baseUnits: bigint, decimals: number | undefined): string {
         <hr style="margin-top:1em; margin-bottom: 1em" />
 
         <div class="wrapping-pre" style="font-size: medium;">
-          <!-- Render Description if available -->
           <template v-if="response.meta?.description">
             <template v-for="(segment, i) in response.meta?.description" :key="i">
               <span v-if="typeof segment === 'string'">{{ segment }}</span>
               <span v-else class="green" style="font-weight:bold">{{ formatSegmentCustom(segment) }}</span>
             </template>
           </template>
-          <!-- Otherwise show "No description available" -->
           <template v-else>
             {{ t('cashConnect.executeAction.noDescription') }}
           </template>
@@ -188,7 +184,6 @@ function signedAmount(baseUnits: bigint, decimals: number | undefined): string {
           <div class="cc-modal-heading" style="margin-top: 1rem;">{{ t('cashConnect.executeAction.balanceChange') }}</div>
           <div>
             {{ signedAmount(balanceChanges.bch, 8) + ' BCH ' }}
-            <!-- Only show fiat equivalent if an exchange rate is available. -->
             <template v-if="exchangeRate">
               ({{ formatFiatAmount(convertToCurrency(balanceChanges.bch, exchangeRate), settingsStore.currency) }})
             </template>

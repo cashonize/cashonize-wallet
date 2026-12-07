@@ -11,7 +11,7 @@
 
   defineProps<{
     dotColor: string
-    // undefined while the block height is unknown or the lock is still unconfirmed
+    // undefined while the block height is unknown
     unlockDisplay: string | undefined
     valueDisplay: string
     shareDisplay: string | undefined

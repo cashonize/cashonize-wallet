@@ -4,7 +4,6 @@
       "back": "Zurück",
       "search": "Suchen",
       "send": "Senden",
-      "confirm": "Bestätigen",
       "broadcastAgain": "Erneut senden",
       "dismiss": "Schließen",
       "done": "Fertig"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Einige dApps geben UTXOs zurück, die BCH mit Tokens kombinieren, wodurch das BCH nicht in deinem Guthaben angezeigt wird.",
-      "warningCount": "{count} UTXO mit kombiniertem BCH + Tokens | {count} UTXOs mit kombiniertem BCH + Tokens",
       "warningCountSingle": "{count} UTXO mit kombiniertem BCH + Tokens",
       "warningCountPlural": "{count} UTXOs mit kombiniertem BCH + Tokens",
       "splittableAmount": "Du hast {bch} BCH, die von Token-UTXOs abgespalten werden können.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Netzwerkgebühr:",
       "lowFeeWarning": "Diese Transaktion zahlt {rate} sat/Byte. Knoten leiten Transaktionen standardmäßig ab 1 sat/Byte weiter, daher kann sie beim Senden abgelehnt werden.",
       "highFeeWarning": "Diese Transaktion zahlt {rate} sat/Byte, weit mehr als das 1 sat/Byte, das Transaktionen normalerweise zahlen.",
-      "unverifiedTokenNote": "{count, plural, one {Token} other {Tokens}} nicht in deinem Wallet. Neue Metadaten zur Vorschau abgerufen.",
       "unverifiedTokenNoteSingular": "Token nicht in deinem Wallet. Neue Metadaten zur Vorschau abgerufen.",
       "unverifiedTokenNotePlural": "Tokens nicht in deinem Wallet. Neue Metadaten zur Vorschau abgerufen.",
       "identityKeyReturns": "Dies verwendet deinen Identitätsschlüssel, der in dein Wallet zurückkehrt.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Reserviert: ein Minting-NFT, das neue NFTs dieser Kategorie erzeugt",
       "nft": "Reserviert: ein NFT dieser Kategorie",
       "errors": {
-        "invalidAmount": "Gib einen gültigen Betrag ein.",
         "overReserve": "Das ist mehr, als die Reserve enthält.",
         "overBalance": "Das ist mehr, als dieses Wallet von diesem Token ausgeben kann."
       },

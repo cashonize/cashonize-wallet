@@ -273,10 +273,8 @@
         unit: nftName || 'NFTs',
         token: { category, iconUrl: store.tokenIconUrl(category) },
       }
-      // confirm payment if setting is enabled
       if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
 
-      // Get selected NFTs from the full list
       const selectedNftsList = tokenData.value.nfts?.filter(nft =>
         selectedNfts.value.has(getNftKey(nft.txid, nft.vout))
       ) ?? [];
@@ -332,7 +330,6 @@
         unit: nftName ? '' : category.slice(0, 8),
         token: { category, iconUrl: httpsUrlTokenIcon.value },
       }
-      // confirm payment if setting is enabled
       if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
 
       const nftUtxo = tokenData.value.nfts[0]!;

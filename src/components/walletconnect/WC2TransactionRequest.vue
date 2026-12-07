@@ -47,8 +47,8 @@
   const requestParams = props.transactionRequest;
   const { transaction:wcTransactionItem, sourceOutputs } = requestParams;
 
-  // We can use decodeTransactionUnsafe because we already perform validation in isValidSignTransactionRequest
-  // So we never expect decodeTransactionUnsafe to throw an error here.
+  // We can use decodeTransactionUnsafe because the calling store already validated the transaction
+  // (isValidSignTransactionRequest or validateWizTransaction), so we never expect it to throw here.
   const txDetails = typeof wcTransactionItem === "string" ? decodeTransactionUnsafe(hexToBin(wcTransactionItem)) : wcTransactionItem;
 
   const abs = (value: bigint) => (value < 0n) ? -value : value;

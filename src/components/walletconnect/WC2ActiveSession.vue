@@ -36,14 +36,12 @@
     const session = activeSessions.value[props.sessionId] as SessionTypes.Struct;
     const sessionName = session.peer.metadata.name;
 
-    // Check if there's another session with the same name but a different topic
     const sessions = activeSessions.value;
     const hasDuplicateName = Object.entries(sessions).some(([key, otherSession]) =>
       otherSession.peer.metadata.name === sessionName &&
       key !== session.topic
     );
 
-    // If duplicated, return part of the session id
     const sessionPrefix = !isMobilePhone.value ? t('walletConnect.sessions.session') + ' ' : ''
     return hasDuplicateName? `- ${sessionPrefix} ${session.topic.slice(0, 6)}`: '';
   });

@@ -28,7 +28,7 @@ only" mode never contacts another server.
 
 **A few hosts are fixed:**
 - the desktop app checks GitHub's releases API for a newer version;
-- the chipnet Cauldron indexer has no alternative to choose from;
+- the price chart fetches its history from CoinGecko (`api.coingecko.com`), only while the chart is open;
 - the dApp relays below.
 
 ## dApp relays

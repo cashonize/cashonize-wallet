@@ -107,7 +107,7 @@ Metadata arrives after the coins and transactions it describes and changes how t
 ### Parsable NFTs
 When the indexer returns `nft_type: "parsable"` with `token.nfts` parse info (bytecode, types, fields), the wallet runs the parsing bytecode locally in a libauth VM to extract and display structured data from NFT commitments.
 
-The parsing engine is `src/parsing/nftParsing.ts` (`NftParseInfo`, `parseNft`), over the spec types in `src/parsing/bcmr-v2.schema.ts`.
+The parsing engine is `src/parsing/nftParsing.ts` (`NftParseInfo`, `parseNft`), with its own parse-info types; `src/parsing/bcmr-v2.schema.ts` supplies the `IdentitySnapshot` the extensions receive.
 
 A few collections whose registries carry no parse info get a stand-in in `src/parsing/`: Emerald DAO keycards and HoneyBadgers. Parse info a registry does publish takes precedence.
 

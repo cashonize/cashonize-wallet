@@ -454,7 +454,7 @@
       groups.set(key, entry)
       entries.push(entry)
     }
-    // a kind with one position is that position's row, as before
+    // a kind with one position is that position's row
     for (const entry of entries) if (entry.rows.length === 1) delete entry.group
     return entries.sort((a, b) => b.value - a.value)
   })

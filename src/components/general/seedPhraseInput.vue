@@ -19,7 +19,6 @@
   // Template refs for input elements, used to programmatically focus the next field after paste
   const inputRefs = ref<(HTMLInputElement | null)[]>([])
 
-  // Constructed full seed phrase from individual word inputs
   const constructedSeedPhrase = computed(() => {
     return seedWords.value.map(w => w.trim().toLowerCase()).filter(w => w).join(' ')
   })
@@ -30,7 +29,6 @@
     return isValidBip39Mnemonic(filledWords.join(' '))
   })
 
-  // Emit changes to parent
   watch(constructedSeedPhrase, (value) => {
     emit('update:modelValue', value)
   })
@@ -67,12 +65,10 @@
       // A paste overflowing the 12 word layout is meant for 24: cut to its first 12 words, those
       // pass the checksum about 1 time in 16 and would import a different, empty wallet
       if (seedWordCount.value === 12 && index + words.length > 12) changeSeedWordCount(24)
-      // Distribute words starting from current index
       for (let i = 0; i < words.length && (index + i) < seedWords.value.length; i++) {
         const word = words[i]
         if (word) seedWords.value[index + i] = word
       }
-      // Focus the next empty field or the field after last distributed word
       const nextIndex = Math.min(index + words.length, seedWords.value.length - 1)
       const nextInput = inputRefs.value[nextIndex]
       if (nextInput) nextInput.focus()
@@ -81,7 +77,6 @@
 
   function changeSeedWordCount(count: 12 | 24) {
     seedWordCount.value = count
-    // Preserve existing words, expand or truncate array
     seedWords.value = Array.from({ length: count }, (_, i) => seedWords.value[i] ?? '')
   }
 </script>

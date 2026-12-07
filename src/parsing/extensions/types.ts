@@ -5,14 +5,8 @@ import type { IdentitySnapshot } from "../bcmr-v2.schema";
  * Minimal Electrum client interface for extensions
  */
 export interface ElectrumClient {
-  /**
-   * Get UTXOs for an address
-   */
   getUTXOs(address: string): Promise<ElectrumUtxo[]>;
-
-  /**
-   * Get raw transaction hex
-   */
+  // hex-encoded
   getRawTransaction(txid: string): Promise<string>;
 }
 

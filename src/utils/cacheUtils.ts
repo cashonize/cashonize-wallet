@@ -130,7 +130,6 @@ export async function cachedFetch(input: string, ttlMs: number = CACHE_TTL_MS): 
   // If item exists in localStorage and is still valid, return it
   if (cached?.simpleResponse?.status && now - cached.timestamp < ttlMs) {
     const { simpleResponse } = cached;
-    // create a new Response object from the cached data
     const resp = new Response(simpleResponse.responseText, {
       status: simpleResponse.status,
       headers: { 'Content-Type': 'application/json' },

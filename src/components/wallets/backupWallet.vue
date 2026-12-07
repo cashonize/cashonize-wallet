@@ -21,7 +21,6 @@
   const persistentStorageSupported = typeof navigator !== 'undefined' && !!navigator.storage?.persist
   const persistentStorageStatus = ref<'unknown' | 'granted' | 'denied'>('unknown')
 
-  // Brave browser detection
   const isBrave = ref(false)
 
   onMounted(async () => {
@@ -71,7 +70,6 @@
     return t('backupWallet.derivationPath.custom');
   })
 
-  // Computed property to check if current wallet's seed has been backed up
   const backupStatus = computed(() => settingsStore.getBackupStatus(store.activeWalletName));
   const hasSeedBackedUp = computed(() => backupStatus.value === 'verified' || backupStatus.value === 'imported');
   // A development wallet holds no real funds, so its backup reminder can be turned off
@@ -113,7 +111,6 @@
     })
   }
 
-  // Seedphrase display state
   const displaySeedphrase = ref(false);
   const showBackupVerification = ref(false);
   const verificationIndices = ref<number[]>([]);
@@ -127,16 +124,13 @@
   async function toggleShowSeedphrase() {
     // with the app lock on, showing the seed phrase asks for its PIN
     if (!displaySeedphrase.value && !await appLock.confirmPin()) return;
-    // Close verification if open
     if (showBackupVerification.value) resetVerificationState();
     displaySeedphrase.value = !displaySeedphrase.value;
   }
 
   function toggleBackupVerification() {
-    // Close seedphrase if open
     displaySeedphrase.value = false;
 
-    // Toggle verification
     if (showBackupVerification.value) {
       resetVerificationState();
     } else {

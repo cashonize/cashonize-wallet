@@ -110,11 +110,9 @@
   }
 
   function savePreferencesAndFinish() {
-    // Save currency
     settingsStore.currency = selectedCurrency.value;
     localStorage.setItem("currency", selectedCurrency.value);
 
-    // Save number format
     settingsStore.numberFormat = selectedNumberFormat.value;
     localStorage.setItem("numberFormat", selectedNumberFormat.value);
 

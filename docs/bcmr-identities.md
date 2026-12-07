@@ -114,7 +114,7 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   resolve proves the match. This is the one hosting fetch the open pass makes, every other
   waits for a page visit, and it is allowed because only a publication this wallet made is
   fetched for, so the host reached is one the user chose when publishing, or the configured
-  IPFS gateway; each publication is tried once per session, twenty authbases at most. A chain
+  IPFS gateway; each publication is tried once per wallet load, twenty authbases at most. A chain
   that never published, or whose file no location serves, is listed by the user adding its
   authbase.
 - **Followed as a held token's identity.** The identity of every token the wallet holds is

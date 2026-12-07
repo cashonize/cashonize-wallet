@@ -10,7 +10,7 @@ function readSessionWallets() {
   return JSON.parse(localStorage.getItem(WC_SESSION_WALLETS_STORAGE_KEY) ?? "{}") as Record<string, string>;
 }
 
-export function sessionWalletKey(network: AppNetwork, walletName: string) {
+function sessionWalletKey(network: AppNetwork, walletName: string) {
   return `${network}:${walletName}`;
 }
 

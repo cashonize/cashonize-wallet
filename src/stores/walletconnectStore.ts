@@ -86,7 +86,6 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
         await web3wallet.value.respondSessionRequest({ topic: cancellationRequestTopic, response });
         return;
       }
-      // Hide the pending dialog if it matches this request
       if (pendingDialog?.id === request.id) {
         pendingDialog.handle.hide();
       }
@@ -406,7 +405,6 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
         const validOrErrorMessage = isValidSignMessageRequest(event);
         if (typeof validOrErrorMessage === "string") {
           const errorMessage = validOrErrorMessage
-          // respond with error to dapp
           const wcErrorMessage = 'Message signing request aborted with error: ' + errorMessage;
           // There is no suitable code for failed message signing, so we'll use 7 which is UNKNOWN_TYPE
           const response = { id, jsonrpc: '2.0', error: { message : wcErrorMessage, code: 7 } };
@@ -479,7 +477,6 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
         const validOrErrorMessage = isValidSignTransactionRequest(event);
         if(typeof validOrErrorMessage === "string"){
           const errorMessage = validOrErrorMessage
-          // respond with error to dapp
           const wcErrorMessage = 'Transaction signing request aborted with error: ' + errorMessage;
           // There is no suitable code for failed transaction signing, so we'll use 7 which is UNKNOWN_TYPE
           const response = { id, jsonrpc: '2.0', error: { message : wcErrorMessage, code: 7 } };
@@ -514,7 +511,6 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
             void rejectRequest(event);
             return;
           }
-          // Decrement request count if applicable
           if (settingsStore.getAutoApproveState(topic)?.mode === "count") {
             settingsStore.decrementAutoApproveRequest(topic);
           }
@@ -652,7 +648,6 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
       userPrompt: wcTransactionObj.userPrompt,
       txid: hash,
     };
-    // send transaction
     if (wcTransactionObj.broadcast) {
       try{
         Notify.create({
@@ -734,7 +729,7 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
       console.error("Error rejecting request:", error);
     });
   }
-  return { web3wallet, activeSessions, initweb3wallet, wcRequest, deleteSession, endSessionsOfWallet, dismissPendingRequest }
+  return { web3wallet, activeSessions, initweb3wallet, deleteSession, endSessionsOfWallet, dismissPendingRequest }
 });
 
 function getNamespaces(sessionProposal: WalletKitTypes.SessionProposal) {

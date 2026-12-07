@@ -51,7 +51,6 @@
     }
   }
 
-  // Load saved settings on mount
   onMounted(() => {
     const state = settingsStore.getAutoApproveState(sessionId.value);
     if (!state) return
@@ -76,7 +75,6 @@
     }
   });
 
-  // Update localStorage whenever the mode or values change
   watch([enableAutoApprovals, autoMode, autoCount, autoDuration], () => {
     if (!enableAutoApprovals.value) return;
 

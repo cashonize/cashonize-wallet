@@ -113,38 +113,6 @@ describe("invokeExtensions", () => {
     const result = await invokeExtensions(mockUtxo, identity, mockClient, "bchtest");
     expect(result).toBe(mockUtxo);
   });
-
-  it("skips disabled extensions", async () => {
-    const identity: IdentitySnapshot = {
-      name: "Test Token",
-      extensions: {
-        paryonusd: {
-          fetchLoanState: {
-            lockingBytecode: "aa20",
-          },
-        },
-      },
-    };
-
-    const mockClient = {
-      getUTXOs: vi.fn(),
-      getRawTransaction: vi.fn(),
-    };
-
-    const result = await invokeExtensions(
-      mockUtxo,
-      identity,
-      mockClient,
-      "bchtest",
-      { paryonusd: false },
-    );
-
-    // Should not have called any electrum methods
-    expect(mockClient.getUTXOs).not.toHaveBeenCalled();
-    expect(mockClient.getRawTransaction).not.toHaveBeenCalled();
-    // Should return the original UTXO
-    expect(result).toBe(mockUtxo);
-  });
 });
 
 // ========== fetchLoanState integration tests ==========

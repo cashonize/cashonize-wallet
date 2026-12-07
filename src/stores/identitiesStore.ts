@@ -53,7 +53,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
 
   // The identities the wallet follows, by authbase: the ones it holds and the ones it only
   // watches, tokens or not. Only the categories persist; where each authhead sits now is
-  // rebuilt from Chaingraph every time (see utils/tools/authchainIdentity.ts).
+  // rebuilt from Chaingraph or the electrum walk every time (see utils/tools/authchainIdentity.ts).
   const identityCategories = ref([] as string[]);
   // Categories the user took off the list, which the automatic detection must not put back
   const dismissedIdentities = ref([] as string[]);
@@ -212,7 +212,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // bytes and the forward resolve proves the match. Only this wallet's own publications are
   // fetched, so the host reached is one the user published to.
   const namedPerRegistryCap = 20;
-  // once per session, so a file no location serves is not asked for at every open
+  // once per wallet load, so a file no location serves is not asked for at every open
   let publicationsTried: string[] = [];
   async function nameFromPublications(detected: DetectedIdentity[]): Promise<DetectedIdentity[]> {
     const heldOutputZeroTxids = (mainStore.walletUtxos ?? []).filter(utxo => utxo.vout === 0).map(utxo => utxo.txid);

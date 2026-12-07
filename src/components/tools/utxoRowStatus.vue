@@ -1,6 +1,6 @@
 <script setup lang="ts">
   // The status column every UTXO list shares: what is holding a coin back, or the marker and the
-  // trigger for the actions on a coin nothing is. One copy so the four lists cannot drift apart.
+  // trigger for the actions on a coin nothing is. One copy so the two lists cannot drift apart.
   // The actions menu itself stays with the row, which is what opens it, and the actions belong to
   // the page, so this only says which ones it offers.
   import { computed } from 'vue'

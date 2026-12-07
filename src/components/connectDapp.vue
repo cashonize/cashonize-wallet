@@ -120,7 +120,6 @@
 
   // Handle Props.
   function isSessionRequest(uri: string): boolean {
-    // Check if the URI contains the `?requestId=` parameter, which indicates a signing request
     const isSigningRequest = uri.includes("?requestId=");
     return !isSigningRequest;
   }
@@ -133,7 +132,6 @@
     if(isWalletConnectUri(dappUriUrlParam) && !isSessionRequest(dappUriUrlParam)) return;
     await pairDapp(dappUriUrlParam);
   }
-  // Check for dappUriUrlParam on component mount and watch for changes.
   await checkDappUriUrlParam()
   watch(props, async() => {
     await checkDappUriUrlParam()

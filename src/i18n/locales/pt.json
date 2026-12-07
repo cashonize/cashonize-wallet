@@ -4,7 +4,6 @@
       "back": "Voltar",
       "search": "Pesquisar",
       "send": "Enviar",
-      "confirm": "Confirmar",
       "broadcastAgain": "Transmitir novamente",
       "dismiss": "Fechar",
       "done": "Concluído"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Alguns dApps retornam UTXOs que combinam BCH com tokens, fazendo com que o BCH não apareça no seu saldo.",
-      "warningCount": "{count} UTXO com BCH + Tokens combinados | {count} UTXOs com BCH + Tokens combinados",
       "warningCountSingle": "{count} UTXO com BCH + Tokens combinados",
       "warningCountPlural": "{count} UTXOs com BCH + Tokens combinados",
       "splittableAmount": "Você tem {bch} BCH que pode ser separado dos UTXOs de tokens.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Taxa de rede:",
       "lowFeeWarning": "Esta transação paga {rate} sat/byte. Os nós retransmitem transações a 1 sat/byte por padrão, por isso pode ser rejeitada ao ser difundida.",
       "highFeeWarning": "Esta transação paga {rate} sat/byte, muito mais do que o 1 sat/byte que as transações pagam normalmente.",
-      "unverifiedTokenNote": "{count, plural, one {Token} other {Tokens}} não presente na sua carteira. Novos metadados obtidos para pré-visualização.",
       "unverifiedTokenNoteSingular": "Token não presente na sua carteira. Novos metadados obtidos para pré-visualização.",
       "unverifiedTokenNotePlural": "Tokens não presentes na sua carteira. Novos metadados obtidos para pré-visualização.",
       "identityKeyReturns": "Isto usa a sua chave de identidade, que volta para a sua carteira.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Reservado: um NFT de cunhagem, que cria novos NFTs desta categoria",
       "nft": "Reservado: um NFT desta categoria",
       "errors": {
-        "invalidAmount": "Informe um valor válido.",
         "overReserve": "Isso é mais do que a reserva tem.",
         "overBalance": "Isso é mais do que esta carteira pode gastar deste token."
       },

@@ -2,9 +2,9 @@ import { PROTOCOL_HANDLER } from '@cashconnect-js/nostr';
 
 // URI schemes of the supported dApp connection methods, defined once so the deep-link /
 // URL-param filter (WalletPage) and the connect handling (connectDapp) can't drift apart.
-export const WALLETCONNECT_SCHEME = 'wc:';
+const WALLETCONNECT_SCHEME = 'wc:';
 export const CASHCONNECT_SCHEME = PROTOCOL_HANDLER;
-export const WIZARDCONNECT_SCHEME = 'wiz:';
+const WIZARDCONNECT_SCHEME = 'wiz:';
 
 export function isWalletConnectUri(uri: string): boolean {
   return uri.startsWith(WALLETCONNECT_SCHEME);

@@ -407,7 +407,6 @@
   }
   function applyCauldronIndexer(indexerUrl: string){
     settingsStore.setCauldronIndexer(activeNetwork, indexerUrl);
-    // refetch token prices from the newly selected indexer
     void store.fetchCauldronPricesForTokens();
   }
   function changeTokenMetadataIndexer(){
@@ -447,7 +446,6 @@
   function toggleShowCauldronFTValue(){
     localStorage.setItem("showCauldronFTValue", selectedShowCauldronFTValue.value? "true" : "false");
     settingsStore.showCauldronFTValue = selectedShowCauldronFTValue.value;
-    // Trigger fetch if enabling
     if (selectedShowCauldronFTValue.value) {
       void store.fetchCauldronPricesForTokens();
     }
@@ -501,7 +499,8 @@
       // WalletConnect session database
       indexedDB.deleteDatabase("WALLET_CONNECT_V2_INDEXED_DB");
 
-      // CashConnect session databases (named "cashconnect-{publicKey}")
+      // CashConnect session databases left by older versions (named "cashconnect-{publicKey}");
+      // the sessions now live in localStorage
       if (indexedDB.databases) {
         const dbs = await indexedDB.databases();
         for (const db of dbs) {
@@ -522,7 +521,6 @@
     indexedDbCacheSizeMB.value = await calculateIndexedDBSizeMB();
   }
   function clearMetadataCache(){
-    // remove cachedFetch- keys from localStorage
     Object.keys(localStorage).forEach(key => {
       if (key.startsWith('cachedFetch')) localStorage.removeItem(key);
     });
@@ -564,11 +562,12 @@
     const timeout = new Promise(resolve => setTimeout(resolve, 3000));
     await Promise.race([gracefulDisconnect, timeout]);
 
-    // Wipe the dApp-connection databases. WalletKit/CashConnect keep these open, so the
-    // delete is finalized on the reload below (same pattern as confirmDeleteWallets).
+    // Wipe WalletKit's database. WalletKit keeps it open, so the delete is finalized on the
+    // reload below (same pattern as confirmDeleteWallets).
     indexedDB.deleteDatabase("WALLET_CONNECT_V2_INDEXED_DB");
     // after the race: the disconnect above may not finish, and reaches only the active network's sessions
     removeAllCashConnectSessions();
+    // the CashConnect databases older versions left
     if (indexedDB.databases) {
       const dbs = await indexedDB.databases();
       for (const db of dbs) {

@@ -4,7 +4,6 @@
       "back": "Kembali",
       "search": "Cari",
       "send": "Kirim",
-      "confirm": "Konfirmasi",
       "broadcastAgain": "Siarkan ulang",
       "dismiss": "Tutup",
       "done": "Selesai"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Beberapa dApp mengembalikan UTXO yang menggabungkan BCH dengan token, sehingga BCH tersebut tidak muncul di saldo Anda.",
-      "warningCount": "{count} UTXO dengan gabungan BCH + Token | {count} UTXO dengan gabungan BCH + Token",
       "warningCountSingle": "{count} UTXO dengan gabungan BCH + Token",
       "warningCountPlural": "{count} UTXO dengan gabungan BCH + Token",
       "splittableAmount": "Anda memiliki {bch} BCH yang dapat dipisahkan dari UTXO token.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Biaya Jaringan:",
       "lowFeeWarning": "Transaksi ini membayar {rate} sat/byte. Node secara default meneruskan transaksi pada 1 sat/byte, jadi transaksi ini mungkin ditolak saat disiarkan.",
       "highFeeWarning": "Transaksi ini membayar {rate} sat/byte, jauh lebih banyak daripada 1 sat/byte yang biasanya dibayar transaksi.",
-      "unverifiedTokenNote": "{count, plural, one {Token} other {Token}} tidak ada di dompet Anda. Metadata baru diambil untuk pratinjau.",
       "unverifiedTokenNoteSingular": "Token tidak ada di dompet Anda. Metadata baru diambil untuk pratinjau.",
       "unverifiedTokenNotePlural": "Token-token tidak ada di dompet Anda. Metadata baru diambil untuk pratinjau.",
       "identityKeyReturns": "Ini menggunakan kunci identitas Anda, yang kembali ke dompet Anda.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Dicadangkan: NFT minting, yang membuat NFT baru dari kategori ini",
       "nft": "Dicadangkan: NFT dari kategori ini",
       "errors": {
-        "invalidAmount": "Masukkan jumlah yang valid.",
         "overReserve": "Itu melebihi isi cadangan.",
         "overBalance": "Itu melebihi jumlah token ini yang dapat dibelanjakan dompet ini."
       },

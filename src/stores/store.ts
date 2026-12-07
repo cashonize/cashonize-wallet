@@ -195,7 +195,7 @@ export const useStore = defineStore('store', () => {
   // Every txid of the wallet's history, loaded or not, for what only asks whether a transaction is
   // the wallet's
   const walletTxids = shallowRef(new Set() as ReadonlySet<string>);
-  // Private notes on the active wallet's transactions, keyed by txid (see utils/txNotes.ts)
+  // Private notes on the active wallet's transactions, keyed by txid (see utils/history/txNotes.ts)
   const txNotes = ref({} as Record<string, string>);
   // What the active wallet signed for dapps, newest first (see utils/dapp/dappActivity.ts)
   const dappActivity = ref([] as DappActivityEntry[]);
@@ -212,7 +212,7 @@ export const useStore = defineStore('store', () => {
     return byTxid;
   });
   // Receive addresses the user marked as used and address labels, keyed by cashaddr
-  // (see utils/addressManagement.ts)
+  // (see utils/wallet/addressManagement.ts)
   const addressMarks = ref([] as string[]);
   const addressLabels = ref({} as Record<string, string>);
   // Coins held back from coin selection by a stored reservation, keyed by outpoint
@@ -460,14 +460,12 @@ export const useStore = defineStore('store', () => {
     ));
   }
 
-  // Create a callback that triggers when we switch networks.
   let networkChangeCallbacks: Array<() => Promise<void>> = [];
   // The dApp cleanup of the resets so far, which a later reset waits for too, so quick switches
   // still finish in the order they were made
   let dappConnectionsCleanup: Promise<unknown> = Promise.resolve();
 
   function changeView(newView: number) {
-    // Skip if already on this view
     if (viewStack.length > 0 && viewStack[viewStack.length - 1] === newView) return;
 
     // Remove newView from its current position (move-to-front)
@@ -973,7 +971,6 @@ export const useStore = defineStore('store', () => {
     const newTokens = newTokenItems(added, heldTokens, bcmrRegistries.value);
     if (!newTokens.length) return;
     await fetchTokenMetadata(newTokens, true);
-    // fetch Cauldron prices for new FTs
     void fetchCauldronPricesForTokens();
   }
 
@@ -1068,7 +1065,6 @@ export const useStore = defineStore('store', () => {
       await dappConnectionsCleanup;
     }
 
-    // cancel active listeners
     await cancelWalletSubscriptions();
   }
 
@@ -1143,7 +1139,6 @@ export const useStore = defineStore('store', () => {
   }
 
   async function switchWallet(walletName: string): Promise<SwitchWalletResult> {
-    // Get the current network from localStorage (default to mainnet)
     const currentNetwork = storedAppNetwork();
 
     // The network follows the wallet: it opens on its own network, mainnet for an older wallet
@@ -1171,7 +1166,7 @@ export const useStore = defineStore('store', () => {
   }
 
   async function refreshAvailableWallets() {
-    // Get wallet info from both mainnet and chipnet databases
+    // Get wallet info from every network's database
     availableWallets.value = await getAllWalletsWithNetworkInfo();
   }
 
@@ -1194,7 +1189,6 @@ export const useStore = defineStore('store', () => {
     removeWizardConnectSessions(walletName);
     await useWalletconnectStore().endSessionsOfWallet(walletName);
     settingsStore.clearWalletSettings(walletName);
-    // Refresh the available wallets list
     await refreshAvailableWallets();
     // Also deletes the cached keys of wallets deleted before deleteNamedWallet cleared them.
     // The wallet is already gone by now, so a failure here is not a failed deletion.
@@ -1474,7 +1468,6 @@ export const useStore = defineStore('store', () => {
   }
 
   function updateTokenList() {
-    // Uses the walletUtxos to create a tokenList
     if(!walletUtxos.value) return // should never happen
     const newTokenList = tokenListFromUtxos(walletUtxos.value, reservedUtxos.value);
     // sort tokenList with featuredTokens first
@@ -1804,11 +1797,9 @@ export const useStore = defineStore('store', () => {
 
   function toggleFavorite(tokenId: string) {
     if(!tokenList.value) return // should never happen
-    // Remove token from featuredTokens if it's already there, otherwise add it
     const newFeaturedTokens = settingsStore.featuredTokens.includes(tokenId) ?
       settingsStore.featuredTokens.filter(id => id !== tokenId) :
       [...settingsStore.featuredTokens, tokenId];
-    // save the new featuredTokens to local storage
     localStorage.setItem("featuredTokens", JSON.stringify(newFeaturedTokens));
     settingsStore.featuredTokens = newFeaturedTokens;
     // If favoriting, also unhide the token (mutual exclusivity)
@@ -1817,16 +1808,14 @@ export const useStore = defineStore('store', () => {
       localStorage.setItem("hiddenTokens", JSON.stringify(newHiddenTokens));
       settingsStore.hiddenTokens = newHiddenTokens;
     }
-    // actually change the UI list by updating the state
+    // the token list does not follow the settings on its own
     sortTokenList(tokenList.value);
   }
 
   function toggleHidden(tokenId: string) {
-    // Remove token from hiddenTokens if it's already there, otherwise add it
     const newHiddenTokens = settingsStore.hiddenTokens.includes(tokenId) ?
       settingsStore.hiddenTokens.filter(id => id !== tokenId) :
       [...settingsStore.hiddenTokens, tokenId];
-    // save the new hiddenTokens to local storage
     localStorage.setItem("hiddenTokens", JSON.stringify(newHiddenTokens));
     settingsStore.hiddenTokens = newHiddenTokens;
     // If hiding, also unfavorite the token (mutual exclusivity)
@@ -2040,8 +2029,8 @@ export const useStore = defineStore('store', () => {
   // broadcast, so a failure leaves the coin held rather than released into the next unrelated send.
   async function sendSingleCoin(utxo: Utxo, cashaddr: string) {
     const afterBroadcast = async () => {
-      // The coin is gone, so refresh before dropping the reservation: otherwise the spendable
-      // pool still holds it and the max-amount refresh asks the server about a spent outpoint
+      // The coin is gone, so refresh before dropping the reservation: otherwise the token list
+      // and the max amount are worked out from a snapshot that still holds it
       await updateWalletUtxos();
       const outpoint = outpointOf(utxo);
       if (outpoint in reservedUtxos.value) await dropReservation(outpoint);
@@ -2234,7 +2223,6 @@ export const useStore = defineStore('store', () => {
     markDappActivitySeen,
     addressMarks,
     addressLabels,
-    currentAddressIndex,
     currentDepositAddress,
     currentTokenDepositAddress,
     markAddressUsed,

@@ -27,8 +27,8 @@ const { t } = i18n.global;
 // 'held' is an authhead this wallet holds directly and keeps out of coin selection. 'heldViaKey'
 // is an authhead locked in an AuthGuard covenant whose AuthKey this wallet holds, which is
 // authority over the identity without the UTXO. 'burned' is an identity output that is an OP_RETURN, which nothing can spend: whoever
-// held the identity ended it, and its last publication is final. 'unresolved' is a failed
-// Chaingraph query, which says nothing about where the authhead is.
+// held the identity ended it, and its last publication is final. 'unresolved' is a lookup that
+// failed, which says nothing about where the authhead is.
 export type IdentityStatus = 'held' | 'heldViaKey' | 'notHeld' | 'burned' | 'unresolved';
 
 export interface IdentityState {
@@ -312,7 +312,7 @@ export interface AuthchainBackends {
   prefix: CashAddressNetworkPrefix;
 }
 
-export async function resolveAuthHeads(tokenIds: string[], backends: AuthchainBackends, linksLimit = RECENT_LINKS_LIMIT) {
+async function resolveAuthHeads(tokenIds: string[], backends: AuthchainBackends, linksLimit = RECENT_LINKS_LIMIT) {
   if (backends.chaingraphUrl) {
     try {
       const answered = await queryAuthHeadsWithOutputs(tokenIds, backends.chaingraphUrl, linksLimit);

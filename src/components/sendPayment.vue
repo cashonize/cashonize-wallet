@@ -189,11 +189,9 @@
         return;
       }
 
-      // Set the address (without query params)
       selectAsset("");
       destinationAddr.value = parsed.address;
 
-      // Set the amount if present
       if(requestedSatoshis !== undefined){
         bchSendAmount.value = satoshisToTypedAmount(requestedSatoshis, settingsStore.bchUnit);
         void setCurrencyAmount();
@@ -254,7 +252,6 @@
     }
     if(store.maxAmountToSend && store.balance){
       bchSendAmount.value = satoshisToTypedAmount(store.maxAmountToSend, settingsStore.bchUnit);
-      // update currency balance & set currency amount
       if (store.exchangeRate !== undefined) {
         currencySendAmount.value = fiatToTypedAmount(convertToCurrency(store.maxAmountToSend, store.exchangeRate));
       }
@@ -291,7 +288,6 @@
     });
   }
   async function sendBch(){
-    // check for valid inputs
     if(!destinationAddr.value) throw new Error(t('wallet.errors.noDestination'))
     if(currencyError.value) throw new Error(currencyError.value)
     if(!bchSendAmount.value.trim()) throw new Error(t('wallet.errors.noAmount'))
@@ -314,14 +310,12 @@
       unit: bchDisplayUnit.value.trim(),
       fiat: 'amount' in typedCurrency.value ? formatFiatAmount(Number(typedCurrency.value.amount), settingsStore.currency) : undefined,
     }
-    // confirm payment if setting is enabled
     if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
 
     const sendBchOutput = { cashaddr: address, value:amountSats } ;
     notifySending(t('wallet.sendingTransaction'));
     const { txId } = await store.spend.send([ sendBchOutput ]);
     const alertMessage = t('wallet.sent', { amount: formattedAmount + displayUnitLong.value, address })
-    // reset fields
     bchSendAmount.value = "";
     currencySendAmount.value = "";
     destinationAddr.value = "";

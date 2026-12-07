@@ -136,7 +136,6 @@ function nftMetadataUrl(tokenMetadataIndexer: string, category: string, commitme
   return `${tokenMetadataIndexer}/tokens/${category}/${typeKey || "empty"}/`;
 }
 
-// Fetch NFT metadata for a specific category and commitment
 export async function fetchNftMetadata(
   category: string,
   commitment: string,

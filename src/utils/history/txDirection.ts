@@ -5,12 +5,12 @@ export type TxDirection = 'received' | 'sent' | 'combined';
 
 // Direction is judged per asset flow: the BCH change and every token change count
 // separately. A transaction with flows both ways (a swap, loan or mint) is combined
-export function txHasIncoming(transaction: TransactionHistoryItem): boolean {
+function txHasIncoming(transaction: TransactionHistoryItem): boolean {
   if (transaction.valueChange > 0) return true;
   return transaction.tokenAmountChanges.some(change => change.amount > 0n || change.nftAmount > 0n);
 }
 
-export function txHasOutgoing(transaction: TransactionHistoryItem): boolean {
+function txHasOutgoing(transaction: TransactionHistoryItem): boolean {
   if (transaction.valueChange < 0) return true;
   return transaction.tokenAmountChanges.some(change => change.amount < 0n || change.nftAmount < 0n);
 }
@@ -27,7 +27,7 @@ export function txDirection(transaction: TransactionHistoryItem): TxDirection {
 // What a transaction paid the wallet from coins not its own, for the received notices. With an
 // input of the wallet, what comes back to it is change, also of a send made elsewhere on the same
 // keys. The satoshis are those of its BCH-only outputs: an NFT's dust is not BCH received.
-export function receivedFromOthers(
+function receivedFromOthers(
   transaction: TransactionHistoryItem,
   hasWalletAddress: (address: string) => boolean
 ): { satoshis: bigint, tokenType: 'NFT' | 'tokens' | undefined } | undefined {
@@ -79,7 +79,7 @@ export function isSelfSend(
 
 // An airdrop pays one asset to many recipients in one transaction, in any amounts: the token
 // category the wallet received, or BCH on its own. What goes back to the sender is change
-export const AIRDROP_MIN_RECIPIENTS = 20;
+const AIRDROP_MIN_RECIPIENTS = 20;
 export function airdropKind(
   transaction: TransactionHistoryItem,
   hasWalletAddress: (address: string) => boolean
@@ -130,7 +130,7 @@ export function isDappInteraction(
 
 // What the library puts in place of the address of a coin that has none: a P2S contract, and the
 // rarer P2PK and bare multisig
-export const SCRIPT_ADDRESS_PREFIX = "SCRIPT: ";
+const SCRIPT_ADDRESS_PREFIX = "SCRIPT: ";
 
 // The locking bytecode of an OP_RETURN output, in hex, which is where the protocol announcements
 // are read; undefined for any other output

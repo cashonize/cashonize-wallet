@@ -222,7 +222,6 @@ export async function createNewWallet(name: string, network: AppNetwork = 'mainn
     await store.resetWalletState();
     await store.setWallet(newWallet);
 
-    // Refresh available wallets list
     await store.refreshAvailableWallets();
 
     // A new wallet can take the name of a deleted one, and everything per wallet is keyed by
@@ -231,7 +230,6 @@ export async function createNewWallet(name: string, network: AppNetwork = 'mainn
     // Fire-and-forget: don't wait on full wallet initialization
     void store.initializeWallet();
 
-    // Store wallet creation date
     settingsStore.setWalletCreatedAt(trimmedName);
 
     return { success: true, walletName: trimmedName };
@@ -298,7 +296,6 @@ export async function importWallet(params: ImportWalletParams): Promise<WalletOp
     await store.resetWalletState();
     await store.setWallet(importedWallet);
 
-    // Refresh available wallets list
     await store.refreshAvailableWallets();
 
     settingsStore.clearWalletSettings(trimmedName);

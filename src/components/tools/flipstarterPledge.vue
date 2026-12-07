@@ -317,7 +317,6 @@
       >
     </div>
 
-    <!-- What the template actually says -->
     <template v-if="template">
       <div class="section divided" style="margin-top: 18px;">
         <div class="description">{{ t('flipstarter.step', { current: 2, total: 3 }) }}</div>
@@ -380,7 +379,6 @@
       >
     </template>
 
-    <!-- The signed pledge to hand back to the campaign -->
     <div v-if="signedPledge" class="section divided" style="margin-top: 18px;">
       <div class="description">{{ t('flipstarter.step', { current: 3, total: 3 }) }}</div>
       <div><strong>{{ t('flipstarter.signedPledge.title') }}</strong></div>

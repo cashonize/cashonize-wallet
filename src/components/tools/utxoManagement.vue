@@ -246,10 +246,10 @@
     return store.walletUtxos.filter(utxo => utxo.token?.category && utxo.satoshis > significantBchOnTokenUtxo);
   });
 
-  // The wallet tools menu marks this page when token utxos hold BCH, and that is all the mark
-  // ever means, so the half it points at is the one to open. The utxos load after the page
-  // does, hence the watch, and it runs for the first set of each wallet only: after that the
-  // shown half is the user's to pick and nothing switches under them.
+  // The wallet tools menu marks this page when a token utxo holds over 100,000 sats; the token
+  // half opens from the page's own lower threshold, which takes in every utxo the mark is for.
+  // The utxos load after the page does, hence the watch, and it runs for the first set of each
+  // wallet only: after that the shown half is the user's to pick and nothing switches under them.
   let openedOnAlert = false;
   watch(utxosWithBchAndTokens, (affectedUtxos) => {
     if (openedOnAlert || affectedUtxos === undefined) return;
@@ -328,7 +328,6 @@
         type: 'positive',
         message: t('utxoManagement.notifications.consolidatedSuccess')
       })
-      // update wallet state
       await store.updateWalletUtxos()
       // update wallet history as fire-and-forget promise
       void store.updateWalletHistory();
@@ -699,8 +698,7 @@
           <q-icon name="expand_more" class="chevron" :class="{ collapsed: collapsedLists.tokens }" />
         </div>
         <template v-if="!collapsedLists.tokens">
-          <div v-if="tokenCategoryGroups?.length === 0" class="description">{{ t('utxoManagement.tokenList.empty') }}</div>
-          <div v-else-if="tokenCategoryGroups?.length" class="utxo-grid grid-categories">
+          <div v-if="tokenCategoryGroups?.length" class="utxo-grid grid-categories">
             <div class="utxo-row heading">
               <span>{{ t('utxoManagement.tableHeaders.token') }}</span>
               <span>{{ t('utxoManagement.tableHeaders.utxoCount') }}</span>

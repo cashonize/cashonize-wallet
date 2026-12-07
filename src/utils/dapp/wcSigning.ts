@@ -48,7 +48,7 @@ export function createSignedWcTransaction(
   const { privateKey, pubkeyCompressed } = signingInfo;
 
   const unsignedTransaction = typeof wcTransactionItem === "string" ? decodeTransaction(hexToBin(wcTransactionItem)) : wcTransactionItem;
-  // If unsignedTransaction is still a string that means decodeTransaction failed
+  // libauth returns a decode error as a string rather than throwing
   if(typeof unsignedTransaction == "string") {
     throw new Error("Transaction template error: " + unsignedTransaction);
   }

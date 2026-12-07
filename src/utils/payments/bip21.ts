@@ -48,17 +48,14 @@ export function parseBip21Uri(uri: string): Bip21ParseResult {
     throw new Error('URI must be a non-empty string');
   }
 
-  // Check for valid scheme
   const lowerUri = uri.toLowerCase();
   const scheme = VALID_SCHEMES.find(s => lowerUri.startsWith(s));
   if (!scheme) {
     throw new Error(`Invalid URI scheme. Expected one of: ${VALID_SCHEMES.join(', ')}`);
   }
 
-  // Split into address and query parts
   const [address, queryString] = uri.split("?");
 
-  // Validate address has something after the scheme
   if (!address || address.length <= scheme.length) {
     throw new Error('URI must contain an address');
   }
@@ -68,7 +65,6 @@ export function parseBip21Uri(uri: string): Bip21ParseResult {
     hasUnknownRequired: false,
   };
 
-  // Parse query parameters if present
   if (queryString) {
     const params = new URLSearchParams(queryString);
     const otherParams: Record<string, string> = {};
@@ -77,7 +73,6 @@ export function parseBip21Uri(uri: string): Bip21ParseResult {
     for (const [key, value] of params.entries()) {
       const lowerKey = key.toLowerCase();
 
-      // Detect duplicate keys
       if (seenKeys.has(lowerKey)) {
         result.hasDuplicateKeys = true;
       }

@@ -139,7 +139,6 @@
       walletToLoad = fallbackWallet.name;
       walletNetworks = fallbackWallet.networks;
       walletExists = true;
-      // Update stored active wallet name
       store.activeWalletName = walletToLoad;
       localStorage.setItem('activeWalletName', walletToLoad);
     }
@@ -159,7 +158,6 @@
     store.changeView(1);
     // fire-and-forget promise does not wait on full wallet initialization
     void store.initializeWallet();
-    // Refresh the list of available wallets
     void store.refreshAvailableWallets();
   }
 
@@ -168,7 +166,6 @@
   }
   // If no wallet exists, displayView stays undefined and onboarding is shown
   
-  // check if session request in URL params passed through props
   if(props?.uri && isDappConnectionUri(props.uri)){
     if(walletExists){
       dappUriUrlParam.value = props.uri
@@ -185,7 +182,6 @@
       })
     }
   }
-  // check if BCH send request is passed through props
   if(props?.uri?.startsWith('bitcoincash:')){
     if(walletExists){
       bchSendRequest.value = props.uri
@@ -198,7 +194,6 @@
       })
     }
   }
-  // check if sweep request is passed through props
   if(props?.uri?.startsWith('bch-wif:')){
     if(walletExists){
       wifToSweep.value = props.uri
@@ -215,17 +210,14 @@
   watch(props, () => {
     // check live wallet state, not the setup-time walletExists: a wallet may have been created via onboarding since
     if(!store._wallet) return
-    // check if session request in URL params passed through props
     if(props?.uri && isDappConnectionUri(props.uri)){
       dappUriUrlParam.value = props.uri
       store.changeView(4);
     }
-    // check if BCH send request is passed through props
     if(props?.uri?.startsWith('bitcoincash:')){
       bchSendRequest.value = props.uri
       store.changeView(23);
     }
-    // check if sweep request is passed through props
     if(props?.uri?.startsWith('bch-wif:')){
       wifToSweep.value = props.uri
       store.changeView(8);

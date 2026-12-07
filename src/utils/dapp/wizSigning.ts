@@ -44,7 +44,7 @@ export function createSignedWizTransaction(
   const { transaction: wizTransactionItem, sourceOutputs } = wizTransactionObj;
 
   const unsignedTransaction = typeof wizTransactionItem === "string" ? decodeTransaction(hexToBin(wizTransactionItem)) : wizTransactionItem;
-  // If unsignedTransaction is still a string that means decodeTransaction failed
+  // libauth returns a decode error as a string rather than throwing
   if(typeof unsignedTransaction == "string") {
     throw new Error("Transaction decode error: " + unsignedTransaction);
   }
@@ -89,7 +89,7 @@ export function createSignedWizTransaction(
     } else if (signingKey) {
       // P2PKH input the dapp asked us to sign (listed in inputPaths).
       // For P2PKH the coveredBytecode is the locking script itself. The derived key is not checked
-      // against the locking bytecode: with SIGHASH_UTXOS a wrong-key signature is simply invalid.
+      // against the locking bytecode: a wrong-key signature simply fails to unlock the input.
       const signature = signInput(context, correspondingSourceOutput.lockingBytecode, signingKey.privateKey);
       input.unlockingBytecode = Uint8Array.from([
         ...encodeDataPush(signature),

@@ -130,7 +130,6 @@
           ? t('tokenItem.alerts.mintedNftWithCommitment', { tokenId: displayId, commitment: nftCommitment })
           : t('tokenItem.alerts.mintedNft', { tokenId: displayId });
       }
-      // reset input fields
       mintCapability.value = "none";
       mintCommitment.value = "";
       mintQuantity.value = undefined;

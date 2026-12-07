@@ -22,7 +22,7 @@
 
 <!-- One ParyonUSD staking receipt row in the portfolio asset list.
   The stake recorded on the receipt can have been reduced since, so the value is
-  displayed as an estimate and stays out of the chart and total.
+  displayed as an estimate and stays out of the chart and total unless the user includes it.
   Row styling comes from portfolioView's asset-list :deep() rules. -->
 <template>
   <div class="asset-row">

@@ -4,7 +4,6 @@
       "back": "Back",
       "search": "Search",
       "send": "Send",
-      "confirm": "Confirm",
       "broadcastAgain": "Broadcast again",
       "dismiss": "Dismiss",
       "done": "Done"
@@ -979,7 +978,6 @@
     },
     "combined": {
       "description": "Some dApps return UTXOs that combine BCH with tokens, causing the BCH to not show in your balance.",
-      "warningCount": "{count} UTXO with combined BCH + Tokens | {count} UTXOs with combined BCH + Tokens",
       "warningCountSingle": "{count} UTXO with combined BCH + Tokens",
       "warningCountPlural": "{count} UTXOs with combined BCH + Tokens",
       "splittableAmount": "You have {bch} BCH that can be split from token UTXOs.",
@@ -1552,7 +1550,6 @@
       "networkFee": "Network Fee:",
       "lowFeeWarning": "This transaction pays {rate} sat/byte. Nodes relay transactions at 1 sat/byte by default, so it may be rejected when it is broadcast.",
       "highFeeWarning": "This transaction pays {rate} sat/byte, far more than the 1 sat/byte that transactions normally pay.",
-      "unverifiedTokenNote": "{count, plural, one {Token} other {Tokens}} not in your wallet. New metadata fetched for preview.",
       "unverifiedTokenNoteSingular": "Token not in your wallet. New metadata fetched for preview.",
       "unverifiedTokenNotePlural": "Tokens not in your wallet. New metadata fetched for preview.",
       "identityKeyReturns": "This uses your identity key, which returns to your wallet.",
@@ -2001,7 +1998,6 @@
       "mintingNft": "Reserved: a minting NFT, which creates new NFTs of this category",
       "nft": "Reserved: an NFT of this category",
       "errors": {
-        "invalidAmount": "Enter a valid amount.",
         "overReserve": "That is more than the reserve holds.",
         "overBalance": "That is more than this wallet can spend of this token."
       },

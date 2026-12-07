@@ -345,7 +345,7 @@ export type BcmrTokenResponse = z.infer<typeof BcmrTokenResponseSchema>;
 export const BcmrIndexerResponseSchema = z.union([BcmrTokenResponseSchema, ErrorSchema]);
 
 
-/* BitpayRatesSchema */
+/* Exchange rate schemas, one per rate provider */
 
 export const BitpayRatesSchema = z.object({
   data: z.array(z.object({
@@ -354,11 +354,15 @@ export const BitpayRatesSchema = z.object({
   }))
 });
 
-
-/* CoinGeckoRatesSchema */
-
 export const CoinGeckoRatesSchema = z.object({
   "bitcoin-cash": z.record(z.string(), z.number())
+});
+
+export const CoinbaseRatesSchema = z.object({
+  data: z.object({
+    currency: z.string(),
+    rates: z.record(z.string(), z.string())
+  })
 });
 
 
@@ -368,16 +372,6 @@ export const CoinGeckoRatesSchema = z.object({
 export const PriceHistorySchema = z.object({
   prices: z.array(z.tuple([z.number().positive(), z.number().positive()])).min(2)
     .refine((prices) => prices.every(([time], index) => index === 0 || time >= prices[index - 1]![0]), "Must be in time order")
-});
-
-
-/* CoinbaseRatesSchema */
-
-export const CoinbaseRatesSchema = z.object({
-  data: z.object({
-    currency: z.string(),
-    rates: z.record(z.string(), z.string())
-  })
 });
 
 

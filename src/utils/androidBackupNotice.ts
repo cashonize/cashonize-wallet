@@ -5,10 +5,10 @@
 
 const storageKey = 'androidBackupNotice'
 const dismissed = 'dismissed'
-export const androidBackupNoticeSnoozeMs = 24 * 60 * 60 * 1000
+const androidBackupNoticeSnoozeMs = 24 * 60 * 60 * 1000
 
 // stored: nothing yet, "dismissed", or the time until which the notice is snoozed
-export function androidBackupNoticeDue(stored: string | null, walletExists: boolean, now: number): boolean {
+function androidBackupNoticeDue(stored: string | null, walletExists: boolean, now: number): boolean {
   if (stored === dismissed) return false
   if (stored === null) return walletExists
   return now >= Number(stored)

@@ -22,7 +22,7 @@ export const priceRanges = Object.keys(rangeSources) as PriceRange[];
 export interface PricePoint { time: number, price: number } // time in milliseconds
 export interface PriceHistory { points: PricePoint[], fetchedAt: number }
 
-export class PriceHistoryError extends Error {}
+class PriceHistoryError extends Error {}
 
 const cache = new Map<string, PriceHistory>();
 

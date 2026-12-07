@@ -422,8 +422,8 @@
       <div style="margin-top: 12px;">
         <b>{{ t('identities.learn.holdingLead') }}</b> {{ t('identities.learn.holding') }}
       </div>
-      <!-- The chain itself, the picture of the paragraph above, which used to spell it out link by
-           link. Its terms are the spec's and stand untranslated, as they do in the rest of this page. -->
+      <!-- The chain itself, the picture of the paragraph above. Its terms are the spec's and stand
+           untranslated, as they do in the rest of this page. -->
       <button type="button" class="plain-button chain-head" :aria-expanded="showChain" @click="showChain = !showChain">
         <span>{{ t('identities.learn.chainToggle') }}</span>
         <q-icon name="expand_more" class="chevron" :class="{ open: showChain }" />

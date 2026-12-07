@@ -333,7 +333,6 @@
       {{ t('sweepPrivateKey.errors.uncompressedKey') }}
     </div>
 
-    <!-- Passphrase of an encrypted (BIP38) key, until it is unlocked -->
     <div v-if="isEncryptedKey && !isUnlocked && !isUncompressedKey" style="margin-top: 12px;">
       <div style="color: grey;">
         <q-icon name="lock" size="1.1em" style="margin-right: 4px; vertical-align: text-bottom;"/>

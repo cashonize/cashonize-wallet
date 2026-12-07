@@ -103,7 +103,6 @@ export interface ParseResult {
  * First tries strict decoding, then falls back to lenient decoding for fixed-length fields.
  */
 function decodePotentiallyPaddedVmNumber(bytes: Uint8Array): bigint {
-  // Try strict decoding first
   const strictResult = vmNumberToBigInt(bytes);
   if (typeof strictResult !== "string") {
     return strictResult;
@@ -119,7 +118,6 @@ function decodePotentiallyPaddedVmNumber(bytes: Uint8Array): bigint {
   const lastByte = bytes[bytes.length - 1]!;
   const isNegative = (lastByte & 0x80) !== 0;
 
-  // Process bytes in little-endian order
   for (let i = 0; i < bytes.length; i++) {
     const rawByte = bytes[i]!;
     const byte =
@@ -132,8 +130,7 @@ function decodePotentiallyPaddedVmNumber(bytes: Uint8Array): bigint {
   return isNegative ? -result : result;
 }
 
-// Helper function to parse individual field values based on encoding
-export function parseFieldValue(
+function parseFieldValue(
   fieldValue: string,
   encoding: FieldEncoding,
 ): ParsedValue | undefined {
@@ -271,7 +268,6 @@ export function parseFieldValue(
   }
 }
 
-// Main NFT parsing function that works with full outputs
 export function parseNft(
   nftOutput: Output,
   parseInfo?: NftParseInfo,
@@ -365,11 +361,9 @@ export function parseNft(
       return { success: false, error: `VM Error: ${errorMessage}` };
     }
 
-    // Parse bytecodes may leave multiple items on the main stack, which the VM
-    // reports as an error ("unexpected number of items on the stack").
-    // This is expected — we only care about the altstack contents.
-    // Only tolerate this specific benign error; treat all others as real
-    // failures, since partial execution may leave unreliable data on the altstack.
+    // Parse bytecodes may leave several items on the main stack, which the VM reports as an
+    // error; only the altstack is read, so that error is tolerated, but any other fails the
+    // parse, since partial execution may leave unreliable data on the altstack.
     if (finalState.error) {
       const isBenignStackDepthError = finalState.error.includes(
         "unexpected number of items on the stack",
@@ -400,19 +394,16 @@ export function parseNft(
         nftTypeName = typeDefinition.name || nftType;
         nftTypeDescription = typeDefinition.description;
 
-        // Only use type-specific icon if defined
         if (typeDefinition.uris?.icon) {
           nftTypeIcon = typeDefinition.uris.icon;
         }
 
-        // Map all fields from altstack
         namedFields = fields.map((fieldValue: string, index: number) => {
           const fieldId = typeDefinition.fields?.[index];
           let fieldName: string | undefined = undefined;
           let fieldDescription: string | undefined = undefined;
           let parsedValue: ParsedValue | undefined = undefined;
 
-          // Look up field definition in parseInfo.fields if we have a field ID
           if (fieldId && parseInfo.fields?.[fieldId]) {
             const fieldDef = parseInfo.fields[fieldId];
             fieldName = fieldDef.name;

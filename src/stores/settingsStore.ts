@@ -387,11 +387,12 @@ export const useSettingsStore = defineStore('settingsStore', () => {
     chaingraph.value[network] = chaingraphUrl;
     localStorage.setItem(`chaingraph-${network}`, chaingraphUrl);
   }
-  // "" is no indexer, which turns token metadata off
+  // "" is no indexer, which turns Cauldron token prices off
   function setCauldronIndexer(network: AppNetwork, indexerUrl: string) {
     cauldronIndexer.value[network] = indexerUrl;
     localStorage.setItem(cauldronIndexerKeys[network], indexerUrl);
   }
+  // "" is no indexer, which turns token metadata off
   function setTokenMetadataIndexer(network: AppNetwork, indexerUrl: string) {
     tokenMetadataIndexer.value[network] = indexerUrl;
     localStorage.setItem(tokenMetadataIndexerKeys[network], indexerUrl);
@@ -726,13 +727,11 @@ export const useSettingsStore = defineStore('settingsStore', () => {
     hasInstalledPWA,
     getBackupStatus,
     setBackupStatus,
-    clearBackupStatus,
     getWalletMetadata,
     snoozeBackupReminder,
     setWalletCreatedAt,
     getWalletType,
     setWalletType,
-    clearWalletMetadata,
     clearWalletSettings,
     mintNfts,
     followTokenIdentities,

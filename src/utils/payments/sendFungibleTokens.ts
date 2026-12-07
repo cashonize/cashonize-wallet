@@ -45,7 +45,6 @@ export async function sendFungibleTokens(category: string, destination: string, 
     fiat: fiatValue === null ? undefined : formatFiatAmount(fiatValue, settingsStore.currency),
     token: { category, iconUrl: store.tokenIconUrl(category) },
   }
-  // confirm payment if setting is enabled
   if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
 
   notifySending();

@@ -21,7 +21,6 @@
 
   const selectedPath = ref<DerivationPathType>(props.modelValue)
 
-  // Emit changes to parent
   watch(selectedPath, (value) => {
     emit('update:modelValue', value)
   })
