@@ -58,12 +58,14 @@
   })
 
   // An on-screen keyboard that resizes the page would lift the bar over the form being filled in,
-  // so the bar steps aside while a text field has focus
+  // so the bar steps aside while a text field has focus. Most of the app's buttons are
+  // <input type="button">, which take focus when tapped and open no keyboard.
+  const inputTypesWithoutKeyboard = ['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image']
   const textFieldFocused = ref(false)
   function onFocusChange() {
     const element = document.activeElement
     textFieldFocused.value = element instanceof HTMLTextAreaElement
-      || (element instanceof HTMLInputElement && !['checkbox', 'radio'].includes(element.type))
+      || (element instanceof HTMLInputElement && !inputTypesWithoutKeyboard.includes(element.type))
   }
   onMounted(() => {
     document.addEventListener('focusin', onFocusChange)
