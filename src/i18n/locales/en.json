@@ -207,6 +207,8 @@
     "available": "Available: {amount}",
     "useMax": "use max",
     "notEnoughBch": "Not enough BCH in wallet to send",
+    "notTokenAddress": "This is a regular address, not a token address (starting with z)",
+    "notTokenAddressFaq": "Why can't I send tokens here?",
     "sendingTransaction": "Sending transaction...",
     "sent": "Sent {amount} to {address}",
     "transactionSuccess": "Transaction successfully sent!",

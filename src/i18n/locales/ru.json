@@ -207,6 +207,8 @@
     "available": "Доступно: {amount}",
     "useMax": "использовать максимум",
     "notEnoughBch": "Недостаточно BCH в кошельке для отправки",
+    "notTokenAddress": "Это обычный адрес, а не адрес для токенов (начинается с z)",
+    "notTokenAddressFaq": "Почему сюда нельзя отправить токены?",
     "sendingTransaction": "Отправка транзакции...",
     "sent": "Отправлено {amount} на {address}",
     "transactionSuccess": "Транзакция успешно отправлена!",

@@ -207,6 +207,8 @@
     "available": "Disponible: {amount}",
     "useMax": "usar máximo",
     "notEnoughBch": "No hay suficiente BCH en la billetera para enviar",
+    "notTokenAddress": "Esta es una dirección normal, no una dirección de tokens (que empieza por z)",
+    "notTokenAddressFaq": "¿Por qué no puedo enviar tokens aquí?",
     "sendingTransaction": "Enviando transacción...",
     "sent": "Enviado {amount} a {address}",
     "transactionSuccess": "¡Transacción enviada correctamente!",

@@ -207,6 +207,8 @@
     "available": "Tersedia: {amount}",
     "useMax": "gunakan maks",
     "notEnoughBch": "BCH di dompet tidak cukup untuk dikirim",
+    "notTokenAddress": "Ini alamat biasa, bukan alamat token (yang diawali z)",
+    "notTokenAddressFaq": "Mengapa saya tidak bisa mengirim token ke sini?",
     "sendingTransaction": "Mengirim transaksi...",
     "sent": "Terkirim {amount} ke {address}",
     "transactionSuccess": "Transaksi berhasil dikirim!",

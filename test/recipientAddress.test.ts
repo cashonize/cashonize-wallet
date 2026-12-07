@@ -1,6 +1,7 @@
 import { Base58AddressFormatVersion, encodeBase58AddressFormat, encodeCashAddress, hexToBin } from "@bitauth/libauth";
 import {
   getCashAddressScanError,
+  isAddressWithoutTokenSupport,
   validateRecipientAddress,
   validateTokenRecipientAddress,
 } from "../src/utils/payments/recipientAddress";
@@ -84,5 +85,27 @@ describe("getCashAddressScanError", () => {
 
   it("refuses a scan that is not a cashaddr at all", () => {
     expect(getCashAddressScanError("https://example.com", "bitcoincash")).toBe("Not a cashaddress on current network");
+  });
+});
+
+// The send form's warning: it should show exactly where Send would refuse the address as not a token address
+describe("isAddressWithoutTokenSupport", () => {
+  it("flags a plain address, with or without its prefix", () => {
+    expect(isAddressWithoutTokenSupport(plainAddress, "bitcoincash")).toBe(true);
+    expect(isAddressWithoutTokenSupport(plainAddress.split(":")[1]!, "bitcoincash")).toBe(true);
+    expect(() => validateTokenRecipientAddress(plainAddress, "bitcoincash")).toThrow("Not a Token Address");
+  });
+
+  it("leaves a token address alone", () => {
+    expect(isAddressWithoutTokenSupport(tokenAddress, "bitcoincash")).toBe(false);
+    expect(isAddressWithoutTokenSupport(testnetTokenAddress, "bchtest")).toBe(false);
+  });
+
+  // those are refused on Send with their own reason, not as a missing token address
+  it("leaves addresses that are invalid for another reason alone", () => {
+    expect(isAddressWithoutTokenSupport("", "bitcoincash")).toBe(false);
+    expect(isAddressWithoutTokenSupport(plainAddress.slice(0, -3), "bitcoincash")).toBe(false);
+    expect(isAddressWithoutTokenSupport(testnetAddress, "bitcoincash")).toBe(false);
+    expect(isAddressWithoutTokenSupport(legacyAddress, "bitcoincash")).toBe(false);
   });
 });

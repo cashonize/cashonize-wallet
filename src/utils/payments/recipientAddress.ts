@@ -46,3 +46,19 @@ export function validateRecipientAddress(destinationAddr: string, networkPrefix:
 export function validateTokenRecipientAddress(destinationAddr: string, networkPrefix: string) {
   return validateAddress(destinationAddr, networkPrefix, true);
 }
+
+/**
+ * Whether the recipient as typed is a valid address in its plain form, which a token send refuses:
+ * the send form says so while the address is filled in, before any amount or tap on Send.
+ */
+export function isAddressWithoutTokenSupport(destinationAddr: string, networkPrefix: string) {
+  try {
+    const { decodedAddress } = normalizeCashAddressForNetwork(destinationAddr, networkPrefix, {
+      invalidAddress: '', wrongNetwork: '', legacyAddress: '',
+    });
+    return decodedAddress.type === 'p2pkh' || decodedAddress.type === 'p2sh';
+  } catch {
+    // an address that does not decode is refused on Send with its own reason
+    return false;
+  }
+}

@@ -207,6 +207,8 @@
     "available": "Disponible : {amount}",
     "useMax": "utiliser le maximum",
     "notEnoughBch": "Pas assez de BCH dans le portefeuille pour envoyer",
+    "notTokenAddress": "Ceci est une adresse normale, pas une adresse de tokens (qui commence par z)",
+    "notTokenAddressFaq": "Pourquoi ne puis-je pas envoyer de tokens ici ?",
     "sendingTransaction": "Envoi de la transaction...",
     "sent": "Envoyé {amount} à {address}",
     "transactionSuccess": "Transaction envoyée avec succès !",

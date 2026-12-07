@@ -4,10 +4,10 @@
   import { ref, computed, watch } from 'vue'
   import { convert } from '@cashonize/bch-wallet-lib'
   import { CurrencySymbols, CurrencyShortNames } from 'src/interfaces/interfaces'
-  import { formatFiatAmount, formatNumber, formatTokenAmount, formatTokenAmountFromBigInt, convertToCurrency, fiatToTypedAmount, readTypedSatoshis, satoshisToTypedAmount, hiddenAmount } from 'src/utils/utils';
+  import { formatFiatAmount, formatNumber, formatTokenAmount, formatTokenAmountFromBigInt, parseTokenAmountToBigInt, convertToCurrency, fiatToTypedAmount, readTypedSatoshis, satoshisToTypedAmount, hiddenAmount } from 'src/utils/utils';
   import { readTypedAmount, toTypedAmount, typedAmountMessage } from 'src/utils/numberFormat';
   import { parseBip21Uri, isBip21Uri } from 'src/utils/payments/bip21';
-  import { getCashAddressScanError } from 'src/utils/payments/recipientAddress';
+  import { getCashAddressScanError, isAddressWithoutTokenSupport } from 'src/utils/payments/recipientAddress';
   import { parsePayProParams, getPaymentRequestValidationError } from 'src/utils/payments/paymentRequest';
   import { sendFungibleTokens, sendableFungibleTokens } from 'src/utils/payments/sendFungibleTokens';
   import { normalizeCashAddressForNetwork } from 'src/utils/addressValidation';
@@ -99,6 +99,32 @@
       component: TokenSelectDialog,
       componentProps: { title: t('wallet.selectAsset'), hint: t('wallet.selectAssetHint'), forSending: true },
     }).onOk((category: string) => selectAsset(category));
+  }
+  // Said as soon as both are filled in, however the address got there: a plain address is refused
+  // when sending a token, and found out only on Send it costs an amount typed for nothing
+  const showNotTokenAddress = computed(() =>
+    !!selectedCategory.value && isAddressWithoutTokenSupport(destinationAddr.value, store.wallet.networkPrefix)
+  );
+  // Said while the amount is typed, like the BCH amount; one that does not read as an amount yet
+  // is refused on Send with its reason
+  const tokenAmountTooHigh = computed(() => {
+    if (!selectedCategory.value || !tokenSendAmount.value.trim()) return false;
+    try {
+      return parseTokenAmountToBigInt(tokenSendAmount.value, tokenDecimals.value) > tokenBalance.value;
+    } catch {
+      return false;
+    }
+  });
+  // a token travels on a coin of BCH dust, and the fee is paid in BCH: said as soon as a token is
+  // picked, since no amount helps
+  const needsBchForTokenFee = computed(() =>
+    !!selectedCategory.value && store.spendableBalance !== undefined && store.spendableBalance < 550n
+  );
+  // the answer also warns off exchanges, where a pasted address most likely comes from; the form is
+  // kept alive, so going back finds it as it was left
+  function openTokenAddressFaq() {
+    store.pendingFaqQuestion = 'tokenSupport';
+    store.changeView(21);
   }
   // The view is kept alive, and a picked token belongs to the wallet and network it was picked on
   watch(() => store._wallet, () => selectAsset(""));
@@ -351,6 +377,10 @@
       >
       <QrScanButton @click="showQrCodeDialog = true" />
     </div>
+    <div v-if="showNotTokenAddress" class="notTokenAddress">
+      <div>{{ t('wallet.notTokenAddress') }}</div>
+      <button type="button" class="plain-button action-link" @click="openTokenAddressFaq">{{ t('wallet.notTokenAddressFaq') }} →</button>
+    </div>
     <span v-if="selectedCategory" class="sendAmountGroup">
       <span style="position: relative; width: 100%;">
         <input v-model="tokenSendAmount" type="text" inputmode="decimal" :placeholder="t('wallet.amountPlaceholder')" name="tokenAmountInput" autocomplete="off">
@@ -374,6 +404,10 @@
       <div v-if="'satoshis' in typedBch && typedBch.satoshis > (store.maxAmountToSend ?? 0n)" style="color: red;">{{ t('wallet.notEnoughBch') }}</div>
       <div v-if="currencyError" style="color: red;">{{ currencyError }}</div>
     </template>
+    <template v-else>
+      <div v-if="tokenAmountTooHigh" style="color: red;">{{ t('tokenItem.errors.insufficientBalance') }}</div>
+      <div v-if="needsBchForTokenFee" style="color: red;">{{ t('tokenItem.errors.needBchForFee') }}</div>
+    </template>
     <!-- what the form accepts at most, which fills the amount in when clicked: for BCH less than
          the balance, by the fee and by what is held back -->
     <button v-if="availableDisplay" type="button" class="availableRow" @click="useMaxAmount()">
@@ -391,6 +425,11 @@
 </template>
 
 <style scoped>
+/* close under the address it is about, before the amount */
+.notTokenAddress {
+  color: red;
+  margin: 4px 0 8px;
+}
 /* its own gap above, like the row of what is available, which then follows it closely */
 .sendTokenValue {
   margin-top: 8px;
