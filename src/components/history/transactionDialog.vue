@@ -4,7 +4,7 @@
   import { useQuasar } from 'quasar'
   import { useSettingsStore } from 'src/stores/settingsStore';
   import { useWindowSize } from 'src/utils/composables'
-  import { convert, type TransactionHistoryItem } from '@cashonize/bch-wallet-lib';
+  import { type TransactionHistoryItem } from '@cashonize/bch-wallet-lib';
   import { type BcmrNftMetadata, type BcmrTokenMetadata } from 'src/interfaces/interfaces';
   import DialogNftIcon from '../tokenItems/dialogNftIcon.vue';
   import TokenIcon from '../general/TokenIcon.vue';
@@ -64,25 +64,17 @@
     return formatTokenAmount(amount, store.bcmrRegistries?.[category]?.token.decimals);
   }
 
-  // The fiat fee is cosmetic here (unlike the dapp signing dialogs), so a failed rate
-  // fetch falls back to the last known rate and never blocks opening the dialog
-  // Both paths round to 2 decimals, so a zero result means the real value is below 0.005
-  let feeIncurrency: number | undefined;
-  try {
-    feeIncurrency = await convert(props.historyItem.fee, "sat", settingsStore.currency);
-  } catch {
-    if (store.exchangeRate !== undefined) {
-      feeIncurrency = Number((satsToBch(props.historyItem.fee) * store.exchangeRate).toFixed(2));
-    }
-  }
-  let feeFiat: string | undefined;
-  if (feeIncurrency !== undefined) feeFiat = formatFiatAmount(feeIncurrency, settingsStore.currency);
-  if (feeIncurrency === 0) feeFiat = `< ${formatFiatAmount(0.01, settingsStore.currency)}`;
-
-  const feeSats = formatDecimal(props.historyItem.fee);
-  const feeText = feeFiat === undefined
-    ? t('transactionDialog.feeSats', { sats: feeSats })
-    : t('transactionDialog.feeSatsWithFiat', { fiat: feeFiat, sats: feeSats });
+  // The fiat fee is cosmetic here (unlike the dapp signing dialogs), so it uses the rate the store
+  // already holds rather than have the dialog wait on a rate fetch before it opens.
+  // Rounded to 2 decimals, so a zero result means the real value is below 0.005
+  const feeText = computed(() => {
+    const feeSats = formatDecimal(props.historyItem.fee);
+    if (store.exchangeRate === undefined) return t('transactionDialog.feeSats', { sats: feeSats });
+    const feeIncurrency = Number((satsToBch(props.historyItem.fee) * store.exchangeRate).toFixed(2));
+    let feeFiat = formatFiatAmount(feeIncurrency, settingsStore.currency);
+    if (feeIncurrency === 0) feeFiat = `< ${formatFiatAmount(0.01, settingsStore.currency)}`;
+    return t('transactionDialog.feeSatsWithFiat', { fiat: feeFiat, sats: feeSats });
+  });
 
   // Opens the token's full-size image, so it does nothing while token images are disabled
   const loadTokenMetadata = async (category: string, commitment: string | undefined) => {

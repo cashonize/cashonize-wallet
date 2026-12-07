@@ -22,6 +22,9 @@ import {
 import type { ElectrumNetworkProvider } from "@cashonize/bch-wallet-lib";
 import { opReturnChunks, opReturnHex } from "src/utils/history/txDirection";
 import type { ScannedTransaction } from "src/utils/history/transactionIndex";
+import { mapConcurrent } from "src/utils/concurrency";
+
+const LOOKUP_CONCURRENCY = 10;
 
 // OP_RETURN + the "hodl" Lokad id
 const HODL_ANNOUNCEMENT_PREFIX = "6a04686f646c";
@@ -125,15 +128,15 @@ export async function fetchHodlContractStates(
   provider: ElectrumNetworkProvider,
   candidates: { scriptHash: string, locktime: number }[]
 ) {
-  // every contract ever announced is asked about, the unlocked ones included, so all at once
-  const states = await Promise.all(candidates.map(async (candidate) => {
+  // every contract ever announced is asked about, the unlocked ones included, so the lookups are capped
+  const states = await mapConcurrent(candidates, LOOKUP_CONCURRENCY, async (candidate) => {
     const address = encodeCashAddress({
       prefix: "bitcoincash", type: "p2sh", payload: hexToBin(candidate.scriptHash), throwErrors: true
     }).address;
     const utxos = await provider.getUtxos(address);
     const satoshis = utxos.reduce((sum, utxo) => sum + utxo.satoshis, 0n);
     return { ...candidate, satoshis };
-  }));
+  });
   const contracts: HodlContract[] = states.filter(contract => contract.satoshis > 0n);
   return contracts;
 }

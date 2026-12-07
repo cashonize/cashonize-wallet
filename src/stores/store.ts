@@ -187,7 +187,8 @@ export const useStore = defineStore('store', () => {
   const _wallet = shallowRef(null as (WalletType | null));
   const balance = ref(undefined as (bigint | undefined));
   const maxAmountToSend = ref(undefined as (bigint | undefined));
-  const walletUtxos = ref(undefined as (Utxo[] | undefined));
+  // Replaced whole by each refresh, never changed in place, like walletHistory below
+  const walletUtxos = shallowRef(undefined as (Utxo[] | undefined));
   // Replaced whole by each load, never changed in place, so Vue need not proxy the thousands of
   // inputs and outputs a large history holds
   const walletHistory = shallowRef(undefined as (WalletHistoryReturnType | undefined));
@@ -1599,6 +1600,7 @@ export const useStore = defineStore('store', () => {
   const DEFI_LOOKUP_TTL_MS = 60_000;
   let cauldronPoolsLookup: { key: string, at: number } | undefined;
   let badgerLocksLookup: { key: string, at: number } | undefined;
+  let announcedAssetsLookup: { key: string, at: number } | undefined;
   function defiLookupKey(ownerPkhs: string[]) {
     const coins = (walletUtxos.value ?? []).map(outpointOf).sort();
     return `${currentInitialization}:${ownerPkhs.join()}:${coins.join()}`;
@@ -1668,8 +1670,13 @@ export const useStore = defineStore('store', () => {
   // wallet holds nothing that represents them, and both are announced by an OP_RETURN on a
   // transaction the wallet funded, so both are read off the wallet's own transactions. Only the
   // portfolio view shows them, so it drives the fetch. Both protocols are mainnet only. Each is
-  // null while its first lookup runs, and the two land independently.
-  async function fetchWalletAnnouncedAssets() {
+  // null while its first lookup runs, and the two land independently. The view does not wait on
+  // it, so a call during a run joins that run, keeping an older run from landing after a newer one.
+  const announcedAssets = sharedRun(lookUpAnnouncedAssets, () => currentInitialization);
+  function fetchWalletAnnouncedAssets() {
+    return announcedAssets.run({ again: true });
+  }
+  async function lookUpAnnouncedAssets() {
     if (!_wallet.value) return;
     if (network.value !== 'mainnet') {
       tapswapListings.value = [];
@@ -1725,12 +1732,17 @@ export const useStore = defineStore('store', () => {
 
     try {
       const ownerPkhs = walletPublicKeyHashes();
+      const lookupKey = defiLookupKey(ownerPkhs);
+      // after a failure both are null again, so a failed lookup is never reused
+      const landed = tapswapListings.value && hodlContracts.value;
+      if (landed && isFreshLookup(announcedAssetsLookup, lookupKey, DEFI_LOOKUP_TTL_MS)) return;
       const { announcements } = await indexedTransactions();
       if (initialization !== currentInitialization) return;
       await Promise.all([
         lookUpListings(announcements, ownerPkhs),
         lookUpHodlContracts(announcements, ownerPkhs),
       ]);
+      if (initialization === currentInitialization) announcedAssetsLookup = { key: lookupKey, at: Date.now() };
     } catch (error) {
       // shown inline in the portfolio view rather than toasted: this fetch re-runs on
       // every portfolio entry, so an unreachable server would toast on each visit

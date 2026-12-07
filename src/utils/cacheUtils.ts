@@ -7,6 +7,14 @@ const CACHE_TTL_MS = CACHE_TTL_DAYS * 24 * 60 * 60 * 1000;
 // the fetch for the browser's own timeout, minutes on some; the wallet init awaits these
 const CACHED_FETCH_TIMEOUT_MS = 15_000;
 
+// A response that was not ok, with its status for the callers that tell a 404 apart
+export class HttpStatusError extends Error {
+  constructor(readonly url: string, readonly status: number, statusText: string) {
+    super(`Fetch ${url} failed: ${status} ${statusText}`);
+    this.name = 'HttpStatusError';
+  }
+}
+
 // Whether a result kept with the key it was looked up for still answers a lookup for `key`
 export function isFreshLookup(lookup: { key: string, at: number } | undefined, key: string, ttlMs: number): boolean {
   return lookup?.key === key && Date.now() - lookup.at < ttlMs;
@@ -142,12 +150,7 @@ export async function cachedFetch(input: string, ttlMs: number = CACHE_TTL_MS): 
 
   const response = await fetch(input, { signal: AbortSignal.timeout(CACHED_FETCH_TIMEOUT_MS) });
 
-  if (!response.ok) {
-    const err = new Error(`Fetch ${input} failed: ${response.status} ${response.statusText}`)
-    type extendedError = Error & { url?: string };
-    (err as extendedError).url = response.url || input;
-    throw err;
-  }
+  if (!response.ok) throw new HttpStatusError(response.url || input, response.status, response.statusText);
   const clonedResponse = response.clone();
   let shouldCache = true;
   let responseData: unknown;

@@ -10,6 +10,9 @@ import { invokeExtensions } from "src/parsing/extensions/index"
 import { createElectrumAdapter } from "src/parsing/electrumAdapter"
 import type { IdentitySnapshot } from "src/parsing/bcmr-v2.schema"
 import { honeyBadgersTypeKey } from "src/parsing/honeyBadgers"
+import { mapConcurrent } from "src/utils/concurrency";
+
+const NFT_LOOKUP_CONCURRENCY = 8;
 
 // A fungible entry says what the wallet can spend of a category and, apart from it, what its held
 // back coins carry: the list shows the whole holding, the way the wallet page shows its balance
@@ -79,7 +82,8 @@ export async function fetchTokenMetadata(
 ) {
   // no indexer on the network (testnet4): tokens show without metadata
   if (!tokenMetadataIndexer) return bcmrRegistries;
-  const metadataPromises = [];
+  const categoryUrls: string[] = [];
+  const nftUrls: string[] = [];
   // the commitments each NFT lookup answers for, by its URL
   const commitmentsByUrl = new Map<string, string[]>();
   for (const item of tokenList) {
@@ -87,6 +91,7 @@ export async function fetchTokenMetadata(
       const listCommitments = item.nfts.map(nftItem => nftItem.token?.nft?.commitment ?? "")
       const uniqueCommitments = new Set(listCommitments);
       for(const nftCommitment of uniqueCommitments) {
+        if (bcmrRegistries[item.category]?.nfts?.[nftCommitment]) continue;
         const url = nftMetadataUrl(tokenMetadataIndexer, item.category, nftCommitment);
         const commitments = commitmentsByUrl.get(url);
         if (commitments) {
@@ -94,20 +99,23 @@ export async function fetchTokenMetadata(
           continue;
         }
         commitmentsByUrl.set(url, [nftCommitment]);
-        metadataPromises.push(cachedFetch(url));
+        nftUrls.push(url);
       }
     } else {
-      const metadataPromise = cachedFetch(`${tokenMetadataIndexer}/tokens/${item.category}/`);
-      metadataPromises.push(metadataPromise);
+      categoryUrls.push(`${tokenMetadataIndexer}/tokens/${item.category}/`);
     }
   }
-  // MetadataPromises promises can be rejected in 'cachedFetch', the function should still return all fulfilled promises
-  // so we use Promise.allSettled and handle the fulfilled results
-  const resolveMetadataPromises = Promise.allSettled(metadataPromises);
-  const resultsMetadata = await resolveMetadataPromises;
+  // A failed lookup only leaves its token or NFT without metadata. A collection can hold hundreds
+  // of commitments, each its own request, so those lookups are capped; the category lookups the
+  // wallet's opening load waits on are not
+  const lookUp = (url: string) => cachedFetch(url).catch(() => undefined);
+  const [categoryResponses, nftResponses] = await Promise.all([
+    Promise.all(categoryUrls.map(lookUp)),
+    mapConcurrent(nftUrls, NFT_LOOKUP_CONCURRENCY, lookUp),
+  ]);
+  const responses = [...categoryResponses, ...nftResponses];
   const registries = bcmrRegistries;
-  for(const settledResult of resultsMetadata) {
-    const response = settledResult.status == "fulfilled" ? settledResult.value : undefined;
+  for(const response of responses) {
     if(response?.status == 200) {
       // Invalid metadata is skipped without a user-facing toast: metadata is cosmetic
       // enrichment fetched in the background, and the token displays with the
