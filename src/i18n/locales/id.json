@@ -1982,6 +1982,7 @@
     },
     "unnamedIdentity": "Identitas tanpa nama",
     "authheadLabel": "UTXO identitas:",
+    "details": "Detail",
     "authheadAmount": "Berisi {amount}",
     "status": {
       "held": "Dikendalikan dompet ini",
@@ -2230,7 +2231,8 @@
       "title": "Hapus dari daftar ini?",
       "message": "Identitas dihapus dari daftar ini. Tambahkan kembali melalui authbase-nya.",
       "messageHeld": "Identitas dihapus dari daftar ini dan UTXO-nya tidak lagi dijauhkan dari pemilihan koin, sehingga pengiriman biasa berikutnya dapat membelanjakannya dan menyerahkan identitas kepada siapa pun penerima pengiriman tersebut. Dompet ini tidak akan menahannya lagi dengan sendirinya; tambahkan kembali melalui authbase-nya.",
-      "button": "Hapus"
+      "button": "Hapus",
+      "unresolved": "Tersedia setelah identitas ini dapat dicari lagi: sampai saat itu dompet tidak tahu koin mana yang ditahannya"
     },
     "errors": {
       "invalidCategory": "Itu bukan id transaksi. Tempel authbase 64 karakter, id token, atau kategori AuthKey.",

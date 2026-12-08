@@ -377,7 +377,7 @@
                 {{ t('history.balanceLabel') }} {{ formatBchAmount(transaction.balance) }} {{ bchDisplayUnit }}
               </div>
             </div>
-            <div class="tx-badges-line" v-if="isDappTransaction(transaction) || transaction.blockHeight < 0 || isBelowRelayFee(transaction)">
+            <div class="tx-badges-line" v-if="isDappTransaction(transaction) || identityOperation(transaction) || transaction.blockHeight < 0 || isBelowRelayFee(transaction)">
               <span v-if="isDappTransaction(transaction)" class="dapp-badge" :title="store.dappActivityByTxid.get(transaction.hash)?.userPrompt">{{ dappBadgeText(transaction) }}</span>
               <span v-if="identityOperation(transaction)" class="identity-badge">{{ identityOperation(transaction) }}</span>
               <InfoPopup v-if="transaction.blockHeight < 0" @click.stop>
@@ -588,6 +588,7 @@ fieldset.item {
 
 /* the line spaces its badges with a gap, so they drop their own left margin */
 .tx-badges-line .dapp-badge,
+.tx-badges-line .identity-badge,
 .tx-badges-line .warning-badge {
   margin-left: 0;
 }
@@ -769,6 +770,7 @@ body.dark .negative {
 @media only screen and (max-width: 400px) {
   /* the badges leave the crowded label line for their own line at the card bottom */
   .tx-type .dapp-badge,
+  .tx-type .identity-badge,
   .tx-type .badge-popup {
     display: none;
   }

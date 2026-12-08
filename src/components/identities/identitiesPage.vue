@@ -521,7 +521,7 @@
         <div>
           <b>{{ t('identities.create.tokenLead') }}</b> <i18n-t keypath="identities.create.tokenPointer" tag="span">
             <template #link>
-              <span class="action-link" @click="() => store.changeView(6)">{{ t('identities.create.tokenPointerLink') }}</span>
+              <button type="button" class="plain-button action-link" @click="() => store.changeView(6)">{{ t('identities.create.tokenPointerLink') }}</button>
             </template>
           </i18n-t>
         </div>

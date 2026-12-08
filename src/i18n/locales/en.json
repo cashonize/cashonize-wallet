@@ -1982,6 +1982,7 @@
     },
     "unnamedIdentity": "Unnamed identity",
     "authheadLabel": "Identity UTXO:",
+    "details": "Details",
     "authheadAmount": "Holds {amount}",
     "status": {
       "held": "Controlled by this wallet",
@@ -2230,7 +2231,8 @@
       "title": "Remove from this list?",
       "message": "The identity is removed from this list. Add it back by its authbase.",
       "messageHeld": "The identity is removed from this list and its UTXO is no longer kept out of coin selection, so the next ordinary send may spend it and hand the identity to whoever receives that send. This wallet will not hold it back again on its own; add it back by its authbase.",
-      "button": "Remove"
+      "button": "Remove",
+      "unresolved": "Available once this identity can be looked up again: until then the wallet does not know which coin it holds back"
     },
     "errors": {
       "invalidCategory": "That is not a transaction id. Paste the 64-character authbase, a token id, or an AuthKey category.",

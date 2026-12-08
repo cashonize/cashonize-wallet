@@ -72,6 +72,11 @@ wallet, with the approval dialog naming the identity and what its output carries
 and after; a key is signed when the same NFT comes back, since the covenant needs it as an
 input. The only releases are the identity's own transfer and Remove on the identities page,
 and the one the wallet makes itself for a contract's chain, under Spec versus convention.
+Remove waits for the identity to resolve, since only a resolved state names the coin to
+release, unless it was watched at the last complete resolve and so holds no coin here; one that
+never resolves stays listed. An AuthKey whose identity moved to a covenant another key opens stays
+held, also once that identity is removed, and nothing in the app releases it: it opens nothing any
+more, and holding back its dust is the safe side.
 
 ## What the wallet does and does not do
 
