@@ -500,12 +500,14 @@
     "exploreDapps": "Список dApp на BCH — на {link}.",
     "uriPlaceholder": "URI подключения",
     "connectButton": "Подключить новое dApp",
+    "connecting": "Подключение к dApp…",
     "sessionsTitle": "Сессии dApp",
     "noActiveSessions": "Нет активных сессий.",
     "errors": {
       "invalidUri": "Недействительный URI WalletConnect, CashConnect или WizardConnect",
       "notValidUri": "Это не действительный URI WalletConnect, CashConnect или WizardConnect",
-      "walletSwitched": "Кошелёк был переключён, пока этот запрос был открыт, поэтому он не был одобрен."
+      "walletSwitched": "Кошелёк был переключён, пока этот запрос был открыт, поэтому он не был одобрен.",
+      "relayTimeout": "Не удалось связаться с relay подключения, попробуйте снова"
     },
     "wizardConnectNeedsHd": {
       "title": "Для WizardConnect нужен HD-кошелёк",

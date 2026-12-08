@@ -500,12 +500,14 @@
     "exploreDapps": "Explore a lista de dApps BCH em {link}.",
     "uriPlaceholder": "URI de conexão",
     "connectButton": "Conectar novo dApp",
+    "connecting": "Conectando ao dApp…",
     "sessionsTitle": "Sessões de dApps",
     "noActiveSessions": "Nenhuma sessão ativa no momento.",
     "errors": {
       "invalidUri": "URI de WalletConnect, CashConnect ou WizardConnect inválida",
       "notValidUri": "URI de WalletConnect, CashConnect ou WizardConnect inválida",
-      "walletSwitched": "A carteira foi trocada enquanto este pedido estava aberto, por isso não foi aprovado."
+      "walletSwitched": "A carteira foi trocada enquanto este pedido estava aberto, por isso não foi aprovado.",
+      "relayTimeout": "Não foi possível contatar o relay de conexão, tente novamente"
     },
     "wizardConnectNeedsHd": {
       "title": "WizardConnect precisa de uma carteira HD",

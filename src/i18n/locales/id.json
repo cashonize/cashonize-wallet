@@ -500,12 +500,14 @@
     "exploreDapps": "Jelajahi daftar dApp BCH di {link}.",
     "uriPlaceholder": "URI koneksi",
     "connectButton": "Hubungkan dApp Baru",
+    "connecting": "Menghubungkan ke dApp…",
     "sessionsTitle": "Sesi dApp",
     "noActiveSessions": "Tidak ada sesi yang aktif saat ini.",
     "errors": {
       "invalidUri": "URI WalletConnect, CashConnect atau WizardConnect tidak valid",
       "notValidUri": "Bukan URI WalletConnect, CashConnect atau WizardConnect yang valid",
-      "walletSwitched": "Dompet diganti saat permintaan ini masih terbuka, sehingga tidak disetujui."
+      "walletSwitched": "Dompet diganti saat permintaan ini masih terbuka, sehingga tidak disetujui.",
+      "relayTimeout": "Relay koneksi tidak dapat dijangkau, coba lagi"
     },
     "wizardConnectNeedsHd": {
       "title": "WizardConnect memerlukan dompet HD",

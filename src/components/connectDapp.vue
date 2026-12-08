@@ -55,14 +55,27 @@
   // WizardConnect requires an HD wallet (see wizardconnectStore.pair)
   const isHdWallet = computed(() => settingsStore.getWalletType(store.activeWalletName) === 'hd');
 
+  // the relays' inits have no timeout of their own, so a hung one would keep a pairing waiting for good
+  const DAPP_INIT_TIMEOUT_MS = 20_000;
+  const connecting = ref(false);
+
   // Shared connect path for all entry points (URL param / deep link, URI input, QR scan).
   // Returns whether pairing succeeded; errors are surfaced as error notifications.
   async function pairDapp(dappUri: string): Promise<boolean> {
+    // a link arriving meanwhile is kept in the field, to connect with once this one is done
+    if (connecting.value) {
+      dappUriInput.value = dappUri;
+      return false;
+    }
+    connecting.value = true;
     try {
       // Wait for the dapp connection stores to finish their init attempt (success or failure);
       // pairing a protocol whose init failed will error below and surface a notification
       const { dappConnectionStoresInitDone } = storeToRefs(store);
-      await waitForInitialized(dappConnectionStoresInitDone);
+      await Promise.race([
+        waitForInitialized(dappConnectionStoresInitDone),
+        new Promise((_, reject) => setTimeout(() => reject(new Error(t('dapp.errors.relayTimeout'))), DAPP_INIT_TIMEOUT_MS)),
+      ]);
 
       // If the URI begins with "wc:" (walletconnect)...
       if(isWalletConnectUri(dappUri)) {
@@ -82,6 +95,7 @@
         // has to be pressed again
         if (!isHdWallet.value && dappsAvailableOn(store.network)) {
           dappUriInput.value = dappUri;
+          connecting.value = false;
           await offerConversionForWizardConnect();
           return false;
         }
@@ -97,12 +111,16 @@
     } catch(error) {
       const errorMessage = caughtErrorToString(error)
       console.error(errorMessage)
+      // kept in the field, so trying again is a press of Connect, also for a deep link or a scan
+      dappUriInput.value = dappUri;
       $q.notify({
         message: errorMessage,
         icon: 'warning',
         color: 'negative'
       })
       return false;
+    } finally {
+      connecting.value = false;
     }
   }
 
@@ -132,7 +150,7 @@
     if(isWalletConnectUri(dappUriUrlParam) && !isSessionRequest(dappUriUrlParam)) return;
     await pairDapp(dappUriUrlParam);
   }
-  await checkDappUriUrlParam()
+  void checkDappUriUrlParam()
   watch(props, async() => {
     await checkDappUriUrlParam()
   })
@@ -165,11 +183,14 @@
         </InfoPopup>
       </div>
       <div style="display: flex; gap: 0.5rem; ">
-        <input @keyup.enter="() => connectDappUriInput(dappUriInput)" v-model="dappUriInput" :placeholder="t('dapp.uriPlaceholder')" style="margin-bottom: 10px;">
-        <QrScanButton style="height: 43px;" @click="showQrCodeDialog = true" />
+        <input @keyup.enter="() => connectDappUriInput(dappUriInput)" v-model="dappUriInput" :placeholder="t('dapp.uriPlaceholder')" :disabled="connecting" style="margin-bottom: 10px;">
+        <QrScanButton style="height: 43px;" :disabled="connecting" @click="showQrCodeDialog = true" />
       </div>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-bottom: 5px">
-        <input @click="() => connectDappUriInput(dappUriInput)" type="button" class="primaryButton" :value="t('dapp.connectButton')">
+        <input @click="() => connectDappUriInput(dappUriInput)" type="button" class="primaryButton" :value="t('dapp.connectButton')" :disabled="connecting">
+      </div>
+      <div v-if="connecting" class="dapp-connecting">
+        {{ t('dapp.connecting') }} <q-spinner-dots size="16px" />
       </div>
     </fieldset>
 
@@ -196,6 +217,14 @@
 </template>
 
 <style>
+.dapp-connecting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: grey;
+}
   /* Shared heading style for the per-method sections rendered by the child components */
   .sessions-section-heading {
     font-weight: 600;

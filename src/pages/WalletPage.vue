@@ -28,8 +28,6 @@
   import priceChartView from 'src/components/priceChart.vue'
   import portfolioView from 'src/components/portfolio/portfolioView.vue'
   import { defineComponent, ref, computed, watch, watchEffect, nextTick, onMounted } from 'vue'
-  import { storeToRefs } from 'pinia'
-  import { waitForInitialized } from 'src/utils/utils'
   import { preloadIcons } from 'src/utils/icons/preloadIcons'
   import { namedWalletExists } from '@cashonize/bch-wallet-lib'
   import { getAllWalletsWithNetworkInfo } from 'src/utils/wallet/dbUtils'
@@ -168,11 +166,8 @@
   
   if(props?.uri && isDappConnectionUri(props.uri)){
     if(walletExists){
+      // the connect page waits for the relays itself, showing that it is connecting
       dappUriUrlParam.value = props.uri
-      // Wait for the dapp connection stores to finish their init attempt (success or failure)
-      // before switching to the connect view, so pairing there can proceed or error naturally
-      const { dappConnectionStoresInitDone } = storeToRefs(store);
-      await waitForInitialized(dappConnectionStoresInitDone);
       store.changeView(4);
     } else {
       $q.notify({
