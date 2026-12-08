@@ -200,7 +200,7 @@ describe('transaction index', () => {
         inputs: [{ txid: index === 0 ? 'e2'.repeat(32) : linkHash(index), vout: 0 }], outputs: [p2pkh()],
       })),
     ]
-    localStorageMock.setItem('transactionIndex-mainnet-w', '{"version":3}')
+    localStorageMock.setItem('transactionIndex-mainnet-w', '{"version":4}')
 
     const index = await updateTransactionIndex(walletOver(specs).wallet, 'mainnet', 'w')
 

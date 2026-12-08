@@ -195,10 +195,10 @@
     <div v-if="!addressGroups.length" class="description">{{ searching ? t('hdAddresses.noMatch') : t('hdAddresses.noAddresses') }}</div>
 
     <template v-for="group in addressGroups" :key="group.key">
-      <div v-if="props.allowChangeAddresses || searching" class="group-header" @click="toggleGroup(group.key)">
+      <button v-if="props.allowChangeAddresses || searching" type="button" class="plain-button group-header" :aria-expanded="!collapsedGroups[group.key] || searching" @click="toggleGroup(group.key)">
         {{ group.label }} ({{ group.rows.length }})
         <q-icon name="expand_more" class="chevron" :class="{ collapsed: collapsedGroups[group.key] }" />
-      </div>
+      </button>
       <!-- with the pills picking the group there is no header to fold it by, outside a search -->
       <template v-if="!collapsedGroups[group.key] || searching || !props.allowChangeAddresses">
         <template v-for="row in group.rows" :key="row.index">
@@ -210,12 +210,12 @@
           >
             <div class="index-badge mono">{{ row.index }}</div>
             <div class="address-info">
-              <div class="address-text mono">
+              <button type="button" class="plain-button address-text mono" :aria-pressed="selectedAddress === row.address" @click.stop="toggleAddress(row.address)">
                 {{ truncateAddress(row.address) }}
                 <span v-if="selectedAddress === row.address" class="selected-tag">{{ t('walletConnect.addressSelect.selectedTag') }}</span>
                 <!-- a dapp request spending this address's coins is refused, which the user should know before picking it -->
                 <span v-if="store.frozenAddresses.includes(row.address)" class="frozen-tag">{{ t('addressManagement.frozenTag') }}</span>
-              </div>
+              </button>
               <div class="address-sub">
                 <span class="mono">{{ formatNumber(satsToBch(row.spendableBalance), 8) }} {{ bchDisplayUnit }}</span>
                 <template v-if="row.reservedBalance">{{ ' ' + t('hdAddresses.available') }}</template>
@@ -237,10 +237,10 @@
                 </InfoPopup>
               </div>
             </div>
-            <span v-if="hasTokens(row)" class="tokens-button" @click.stop="toggleTokens(row)">
+            <button v-if="hasTokens(row)" type="button" class="plain-button tokens-button" :aria-expanded="isTokensExpanded(row)" @click.stop="toggleTokens(row)">
               {{ t('hdAddresses.tokenCount', tokenCategoryCount(row)) }}
               <q-icon name="expand_more" class="chevron" :class="{ open: isTokensExpanded(row) }" size="22px" />
-            </span>
+            </button>
             <div v-if="labelFor(row)" class="address-label" :title="labelFor(row)">{{ labelFor(row) }}</div>
           </div>
           <AddressTokenChips v-if="isTokensExpanded(row)" :utxos="row.utxos" />
@@ -294,6 +294,9 @@
 }
 
 .group-header {
+  display: block;
+  width: calc(100% - 4px);
+  text-align: left;
   text-transform: uppercase;
   font-size: 0.8em;
   font-weight: 600;

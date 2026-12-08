@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { InOutput } from '@cashonize/bch-wallet-lib'
-import { contractStateIdentities, detectIdentities } from '../src/utils/tools/identityDetection'
+import { contractStateIdentities, detectIdentities, isIdentityMarker } from '../src/utils/tools/identityDetection'
 import { authGuardLockingBytecodes } from '../src/utils/tools/authGuard'
 import { historyItem, opReturnOutput, p2pkhOutput, tokenOutput, spendOf } from './mocks/history.mocks'
 
@@ -35,6 +35,20 @@ describe('detectIdentities', () => {
     ]
 
     expect(detectIdentities(history).identities).toEqual([])
+  })
+
+  // an older category of this history sent along, listed first, is not the one created
+  it('finds the genesis behind a token of an older category it also carries', () => {
+    const olderCategoryItem = historyItem(otherCategory, [p2pkhOutput(), p2pkhOutput()])
+    const genesis = historyItem(spenderTxid,
+      [tokenOutput(otherCategory, { amount: 5n }), tokenOutput(genesisInputTxid, { amount: 1000n })],
+      [spendOf(otherCategory, 1), spendOf(genesisInputTxid, 0)])
+    const history = [fundingItem, olderCategoryItem, genesis]
+
+    expect(detectIdentities(history).identities).toEqual([
+      { authheadTxid: spenderTxid, category: genesisInputTxid, marker: 'genesis' },
+    ])
+    expect(isIdentityMarker(genesis, new Set(history.map(item => item.hash)))).toBe(true)
   })
 
   // a token sent onward is not a token created: the category is somebody else's outpoint

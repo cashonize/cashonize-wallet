@@ -273,16 +273,12 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
         accounts: wcAccounts,
       }
     }
-    try {
-      const session = await web3wallet.value?.approveSession({
-        id: sessionProposal.id,
-        namespaces: namespaces,
-      });
-      if (session) setSessionWallet(session.topic, sessionWalletKeyOf(wallet));
-      allSessions.value = web3wallet.value?.getActiveSessions();
-    } catch (error) {
-      console.log("Error in approveSession", error)
-    }
+    const session = await web3wallet.value?.approveSession({
+      id: sessionProposal.id,
+      namespaces: namespaces,
+    });
+    if (session) setSessionWallet(session.topic, sessionWalletKeyOf(wallet));
+    allSessions.value = web3wallet.value?.getActiveSessions();
   }
   async function deleteSession(sessionId :string){
     try {

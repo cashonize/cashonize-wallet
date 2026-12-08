@@ -28,9 +28,9 @@
               <div class="cc-session-description">{{ session.dapp.description }}</div>
             </div>
             <div class="cc-session-item-action-container">
-              <div class="cc-session-item-action-icon" @click="cashconnectStore.disconnectSession(topic)">
-                <img :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'" style="max-width: none" />
-              </div>
+              <button type="button" class="plain-button cc-session-item-action-icon" :aria-label="t('common.actions.disconnect')" @click="cashconnectStore.disconnectSession(topic)">
+                <img :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'" style="max-width: none" alt="" />
+              </button>
             </div>
           </div>
         </template>

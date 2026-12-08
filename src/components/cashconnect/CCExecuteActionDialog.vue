@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n';
 import { useAppLockStore } from 'src/stores/appLockStore';
 const { t } = useI18n()
 import CCExpansionItem from './CCExpansionItem.vue';
+import InfoPopup from 'src/components/general/InfoPopup.vue';
 
 const store = useStore()
 const settingsStore = useSettingsStore()
@@ -190,13 +191,13 @@ function signedAmount(baseUnits: bigint, decimals: number | undefined): string {
           </div>
           <div v-for="(tokenChange, category) of balanceChanges.tokens" :key="category">
             <div v-if="tokenChange.amount !== 0n">
-              <span>{{ signedAmount(tokenChange.amount, tokens[category]?.token?.decimals) }} <span>{{ getTokenName(category) }} <q-tooltip>{{ category }}</q-tooltip></span></span>
+              <span>{{ signedAmount(tokenChange.amount, tokens[category]?.token?.decimals) }} <InfoPopup><template #trigger><span class="info-popup-text-trigger">{{ getTokenName(category) }}</span></template><span style="overflow-wrap: anywhere">{{ category }}</span></InfoPopup></span>
             </div>
             <div v-for="(nft, index) of tokenChange.nftsConsumed" :key="'consumed-' + category + '-' + index">
-              <span>- {{ getTokenName(category) }} NFT <q-tooltip>{{ nftDetail(nft) }}</q-tooltip></span>
+              <span>- <InfoPopup><template #trigger><span class="info-popup-text-trigger">{{ getTokenName(category) }} NFT</span></template><span style="overflow-wrap: anywhere">{{ nftDetail(nft) }}</span></InfoPopup></span>
             </div>
             <div v-for="(nft, index) of tokenChange.nftsEmitted" :key="'emitted-' + category + '-' + index">
-              <span>+ {{ getTokenName(category) }} NFT <q-tooltip>{{ nftDetail(nft) }}</q-tooltip></span>
+              <span>+ <InfoPopup><template #trigger><span class="info-popup-text-trigger">{{ getTokenName(category) }} NFT</span></template><span style="overflow-wrap: anywhere">{{ nftDetail(nft) }}</span></InfoPopup></span>
             </div>
           </div>
 

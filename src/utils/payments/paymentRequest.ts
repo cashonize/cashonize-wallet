@@ -54,6 +54,8 @@ export function getPaymentRequestValidationError(parsed: Bip21ParseResult): stri
     if (!/^\d+$/.test(satoshis)) return t('bip21.errors.invalidAmountFormat');
     if (parsed.satoshis !== undefined) return t('bip21.errors.conflictingAmounts');
   }
+  const fungibleAmount = parsed.otherParams?.f ?? parsed.otherParams?.ft;
+  if (fungibleAmount !== undefined && !/^\d+$/.test(fungibleAmount)) return t('bip21.errors.invalidAmountFormat');
   const expiration = parsed.otherParams?.e;
   if (expiration !== undefined) {
     if (!/^\d+$/.test(expiration)) return t('bip21.errors.invalidExpiration');

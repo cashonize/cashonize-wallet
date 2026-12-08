@@ -69,9 +69,9 @@
               </div>
             </div>
             <div class="wiz-session-item-action-container">
-              <div class="wiz-session-item-action-icon" @click="wizardconnectStore.disconnectSession(String(connectionId))">
-                <img :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'" style="max-width: none" />
-              </div>
+              <button type="button" class="plain-button wiz-session-item-action-icon" :aria-label="t('common.actions.disconnect')" @click="wizardconnectStore.disconnectSession(String(connectionId))">
+                <img :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'" style="max-width: none" alt="" />
+              </button>
             </div>
           </div>
         </template>

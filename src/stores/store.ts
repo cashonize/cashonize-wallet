@@ -185,7 +185,6 @@ export const useStore = defineStore('store', () => {
   // wallet from before it reached this store. Vue cannot track that, so only swapping in
   // another wallet is reactive, nothing inside it is.
   const _wallet = shallowRef(null as (WalletType | null));
-  const balance = ref(undefined as (bigint | undefined));
   const maxAmountToSend = ref(undefined as (bigint | undefined));
   // Replaced whole by each refresh, never changed in place, like walletHistory below
   const walletUtxos = shallowRef(undefined as (Utxo[] | undefined));
@@ -327,6 +326,11 @@ export const useStore = defineStore('store', () => {
   const spendableUtxos = computed(() => {
     if (!walletUtxos.value) return undefined;
     return spendableFromUtxos(walletUtxos.value, reservedUtxos.value);
+  })
+
+  const balance = computed(() => {
+    if (!walletUtxos.value) return undefined;
+    return getBalanceFromUtxos(walletUtxos.value);
   })
 
   const reservedWalletUtxos = computed(() => {
@@ -922,7 +926,6 @@ export const useStore = defineStore('store', () => {
       if (initialization !== currentInitialization) return;
       // read before the coins change, to tell which tokens are new
       const heldTokens = allTokenList.value;
-      balance.value = getBalanceFromUtxos(utxos);
       walletUtxos.value = utxos;
       updateTokenList();
       if (baseline) {
@@ -1021,7 +1024,6 @@ export const useStore = defineStore('store', () => {
     // Stop the intervals and clear the state before the awaits below, so the views do not go on
     // showing the old wallet's balance and history for as long as cancelling takes.
     stopRefetchIntervals();
-    balance.value = undefined;
     maxAmountToSend.value = undefined;
     walletUtxos.value = undefined;
     // The reservations and frozen addresses stay: a wallet switch replaces them in setWallet, and an

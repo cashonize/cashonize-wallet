@@ -137,20 +137,20 @@ function publishes(transaction: ScannedTransaction) {
   return transaction.outputs.some(output => opReturnHex(output)?.startsWith(BCMR_OUTPUT_PREFIX));
 }
 
-// The first token category of its outputs that is a transaction of the history: the category a
-// genesis would create, which it is when the transaction spends that transaction's output 0
+// The category a genesis creates: a token category of its outputs that is a transaction of the
+// history whose output 0 it spends. Other categories it carries are only sent on.
 function createdCategoryOf(transaction: ScannedTransaction, historyTxids: ReadonlySet<string>) {
   return transaction.outputs
     .map(output => output.token?.category)
-    .find(category => category !== undefined && historyTxids.has(category));
+    .find(category => category !== undefined && historyTxids.has(category) && transaction.inputs.some(input =>
+      input.outpointIndex === 0 && input.outpointTransactionHash === category
+    ));
 }
 
 // What makes a transaction a marker, for keeping it without the rest of the history: it publishes,
 // or it is the genesis of the category it creates
 export function isIdentityMarker(transaction: ScannedTransaction, historyTxids: ReadonlySet<string>) {
-  if (publishes(transaction)) return true;
-  const category = createdCategoryOf(transaction, historyTxids);
-  return transaction.inputs.some(input => input.outpointIndex === 0 && input.outpointTransactionHash === category);
+  return publishes(transaction) || createdCategoryOf(transaction, historyTxids) !== undefined;
 }
 
 // The transactions may be the whole history or the ones kept for it (utils/history/transactionIndex.ts),
@@ -163,25 +163,16 @@ export function detectIdentities(
   const spenders = indexOutput0Spends(history);
   const detected = new Map<string, DetectedIdentity>();
   const publicationTxids: string[] = [];
-  const genesisCandidates: { transaction: ScannedTransaction, category: string }[] = [];
   for (const transaction of history) {
     const publication = publishes(transaction);
     if (publication) publicationTxids.push(transaction.hash);
 
     const createdCategory = createdCategoryOf(transaction, historyTxids);
     if (createdCategory) {
-      genesisCandidates.push({ transaction, category: createdCategory });
-      continue;
+      detected.set(transaction.hash, { authheadTxid: transaction.hash, category: createdCategory, marker: 'genesis' });
+    } else if (publication) {
+      detected.set(transaction.hash, publicationOf(transaction));
     }
-    if (publication) detected.set(transaction.hash, publicationOf(transaction));
-  }
-  for (const { transaction, category } of genesisCandidates) {
-    if (spenders.get(category) === transaction.hash) {
-      detected.set(transaction.hash, { authheadTxid: transaction.hash, category, marker: 'genesis' });
-      continue;
-    }
-    // a token sent onward is not a token created, but a publication on the way still counts
-    if (publicationTxids.includes(transaction.hash)) detected.set(transaction.hash, publicationOf(transaction));
   }
 
   // A chain this history holds several markers for, a genesis and the publications after it,

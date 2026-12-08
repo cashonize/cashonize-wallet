@@ -166,6 +166,7 @@ describe("parsePayProParams", () => {
 
 describe("getPaymentRequestValidationError", () => {
   const errorOf = (query: string) => getPaymentRequestValidationError(parseBip21Uri(`${testAddress}?${query}`));
+  const category = "3a29bd2fe2ca319181035844dcff236c518bae26f417911043dc653b1a9dedc7";
   // 2023-05-15T12:00:00Z, the expiration in the PayPro spec's examples
   const expiration = 1684152000;
 
@@ -181,6 +182,12 @@ describe("getPaymentRequestValidationError", () => {
 
   it("should accept an expiring request that uses s=, as the spec asks", () => {
     expect(errorOf(`s=123400&e=${expiration}`)).toBeNull();
+  });
+
+  it("should refuse a malformed f= or ft=", () => {
+    expect(errorOf(`c=${category}&f=1.5`)).toBe("Payment request has invalid amount format");
+    expect(errorOf(`c=${category}&ft=abc`)).toBe("Payment request has invalid amount format");
+    expect(errorOf(`c=${category}&f=250`)).toBeNull();
   });
 
   it("should refuse a malformed s=", () => {

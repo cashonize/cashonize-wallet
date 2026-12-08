@@ -293,7 +293,8 @@
     if(!bchSendAmount.value.trim()) throw new Error(t('wallet.errors.noAmount'))
     if('error' in typedBch.value) throw new Error(typedBch.value.error)
     const amountSats = typedBch.value.satoshis
-    if(amountSats > (store.maxAmountToSend ?? 0n)) throw new Error(t('wallet.errors.insufficientFunds'))
+    if(store.maxAmountToSend === undefined) throw new Error(t('wallet.errors.maxAmountUnknown'))
+    if(amountSats > store.maxAmountToSend) throw new Error(t('wallet.errors.insufficientFunds'))
     const { address } = normalizeCashAddressForNetwork(destinationAddr.value, store.wallet.networkPrefix, {
       invalidAddress: t('wallet.errors.invalidAddress'),
       wrongNetwork: t('wallet.errors.notCashaddress'),
@@ -395,7 +396,7 @@
     </span>
     <TokenFiatValue v-if="selectedCategory" :category="selectedCategory" :typed-amount="tokenSendAmount" class="sendTokenValue" />
     <template v-if="!selectedCategory">
-      <div v-if="'satoshis' in typedBch && typedBch.satoshis > (store.maxAmountToSend ?? 0n)" style="color: red;">{{ t('wallet.notEnoughBch') }}</div>
+      <div v-if="'satoshis' in typedBch && store.maxAmountToSend !== undefined && typedBch.satoshis > store.maxAmountToSend" style="color: red;">{{ t('wallet.notEnoughBch') }}</div>
       <div v-if="currencyError" style="color: red;">{{ currencyError }}</div>
     </template>
     <template v-else>

@@ -6,7 +6,8 @@
       "send": "Enviar",
       "broadcastAgain": "Transmitir de nuevo",
       "dismiss": "Cerrar",
-      "done": "Listo"
+      "done": "Listo",
+      "disconnect": "Desconectar"
     },
     "status": {
       "sending": "Enviando..."
@@ -220,6 +221,7 @@
       "noAmount": "No se proporcionó un monto válido",
       "invalidAmount": "Ingresa un monto positivo: satoshis enteros, o BCH con 8 decimales como máximo",
       "insufficientFunds": "No hay suficiente BCH en la billetera",
+      "maxAmountUnknown": "El monto disponible para enviar aún no se conoce, inténtalo de nuevo en un momento",
       "invalidAddress": "Se proporcionó una dirección BCH inválida",
       "notCashaddress": "No es una cashaddress en la red actual",
       "legacyAddress": "Las direcciones legacy se ven igual que las direcciones de Bitcoin (BTC). CashAddr es el formato de dirección estándar en BCH. Si estás seguro de que es una dirección BCH, conviértela con el conversor de direcciones en las herramientas de billetera."

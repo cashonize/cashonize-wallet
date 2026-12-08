@@ -6,7 +6,8 @@
       "send": "Kirim",
       "broadcastAgain": "Siarkan ulang",
       "dismiss": "Tutup",
-      "done": "Selesai"
+      "done": "Selesai",
+      "disconnect": "Putuskan koneksi"
     },
     "status": {
       "sending": "Mengirim..."
@@ -220,6 +221,7 @@
       "noAmount": "Jumlah yang valid tidak diisi",
       "invalidAmount": "Masukkan jumlah positif: satoshi bulat, atau BCH dengan paling banyak 8 desimal",
       "insufficientFunds": "BCH di dompet tidak cukup",
+      "maxAmountUnknown": "Jumlah yang tersedia untuk dikirim belum diketahui, coba lagi sebentar lagi",
       "invalidAddress": "Alamat BCH yang diberikan tidak valid",
       "notCashaddress": "Bukan cashaddress di jaringan saat ini",
       "legacyAddress": "Alamat legacy terlihat sama dengan alamat Bitcoin (BTC). CashAddr adalah format alamat standar di BCH. Jika Anda yakin ini alamat BCH, konversikan dengan Konverter Alamat di Alat dompet."

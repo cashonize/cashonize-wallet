@@ -6,7 +6,8 @@
       "send": "Send",
       "broadcastAgain": "Broadcast again",
       "dismiss": "Dismiss",
-      "done": "Done"
+      "done": "Done",
+      "disconnect": "Disconnect"
     },
     "status": {
       "sending": "Sending..."
@@ -220,6 +221,7 @@
       "noAmount": "No valid amount provided",
       "invalidAmount": "Enter a positive amount: whole satoshis, or BCH with at most 8 decimals",
       "insufficientFunds": "Not enough BCH in wallet",
+      "maxAmountUnknown": "The amount available to send is not known yet, try again in a moment",
       "invalidAddress": "Invalid BCH address provided",
       "notCashaddress": "Not a cashaddress on current network",
       "legacyAddress": "Legacy addresses look the same as Bitcoin (BTC) addresses. CashAddr is the standard address format on BCH. If you are sure this is a BCH address, convert it with the Address Converter in Wallet tools."

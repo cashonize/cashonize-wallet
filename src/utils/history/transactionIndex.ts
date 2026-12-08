@@ -35,7 +35,7 @@ export interface TransactionIndex {
 }
 
 // Raised when what is kept changes, so an index written by an earlier version is scanned again
-const INDEX_VERSION = 3;
+const INDEX_VERSION = 4;
 // Blocks below the last scan scanned again, so a reorg that shallow sorts itself out
 const REORG_DEPTH = 10;
 // Raw transactions fetched at once where the cache misses, as a history load does

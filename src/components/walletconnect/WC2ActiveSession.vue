@@ -76,14 +76,12 @@
       </div>
     </div>
     <div class="wc-session-actions">
-      <img style="cursor: pointer; max-width: none;"
-        @click="openSessionSettings()"
-        :src="settingsStore.darkMode? 'images/settingsLightGrey.svg': 'images/settings.svg'"
-      />
-      <img style="cursor: pointer; max-width: none;"
-        @click="emit('deleteSession', sessionId)"
-        :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'"
-      />
+      <button type="button" class="plain-button" style="display: flex;" :aria-label="t('walletConnect.sessionSettings.title')" @click="openSessionSettings()">
+        <img style="max-width: none;" alt="" :src="settingsStore.darkMode? 'images/settingsLightGrey.svg': 'images/settings.svg'" />
+      </button>
+      <button type="button" class="plain-button" style="display: flex;" :aria-label="t('common.actions.disconnect')" @click="emit('deleteSession', sessionId)">
+        <img style="max-width: none;" alt="" :src="settingsStore.darkMode? 'images/trashLightGrey.svg': 'images/trash.svg'" />
+      </button>
     </div>
   </div>
 
