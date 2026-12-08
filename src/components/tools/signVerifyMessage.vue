@@ -127,14 +127,19 @@
 
     <div v-if="mode === 'sign'" style="margin-top: 8px;">
       <label>{{ t('signVerifyMessage.addressLabel') }}</label>
-      <div
-        class="selected-address"
-        :class="{ 'no-selection': !signAddress, selectable: isHdWallet }"
-        :title="isHdWallet ? t('signVerifyMessage.selectAddress') : undefined"
-        @click="isHdWallet && openAddressSelectDialog()"
+      <button
+        v-if="isHdWallet"
+        type="button"
+        class="plain-button selected-address selectable"
+        :class="{ 'no-selection': !signAddress }"
+        :title="t('signVerifyMessage.selectAddress')"
+        @click="openAddressSelectDialog()"
       >
         <span>{{ signAddress || t('signVerifyMessage.noAddressSelected') }}</span>
-        <q-icon v-if="isHdWallet" name="expand_more" class="select-chevron" size="20px" />
+        <q-icon name="expand_more" class="select-chevron" size="20px" />
+      </button>
+      <div v-else class="selected-address" :class="{ 'no-selection': !signAddress }">
+        <span>{{ signAddress || t('signVerifyMessage.noAddressSelected') }}</span>
       </div>
     </div>
     <div v-else style="margin-top: 8px;">
@@ -219,6 +224,8 @@
 <style scoped>
 .selected-address {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
   gap: 8px;
   border: 1px solid var(--surface-line);

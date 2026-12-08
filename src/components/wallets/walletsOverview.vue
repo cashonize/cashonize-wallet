@@ -172,15 +172,15 @@
       </div>
     </div>
 
-    <div v-if="canAddMoreWallets" style="margin-bottom: 15px; cursor: pointer;" @click="() => store.changeView(9)">
+    <button v-if="canAddMoreWallets" type="button" class="plain-button" style="display: block; margin-bottom: 15px;" @click="store.changeView(9)">
       {{ t('walletsOverview.addNewWallet') }}
-    </div>
+    </button>
     <div v-else style="margin-bottom: 15px; color: #888;">
       {{ t('walletsOverview.walletLimitReached', { max: maxWallets }) }}
     </div>
-    <div v-if="canAddMoreWallets && hasDevWallets" style="margin-bottom: 15px; cursor: pointer;" @click="addDevWallet()">
+    <button v-if="canAddMoreWallets && hasDevWallets" type="button" class="plain-button" style="display: block; margin-bottom: 15px;" @click="addDevWallet()">
       {{ t('settings.developer.addDevWallet') }}
-    </div>
+    </button>
   </div>
 </template>
 

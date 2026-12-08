@@ -29,12 +29,13 @@ Cashonize can be locked with a PIN: an app lock asked when the wallet opens and 
 - **WizardConnect support** - Connect HD wallets to dApps through the Nostr-based WizardConnect protocol
 - **Open-source and non-custodial** - You control your keys
 - **Multi-wallet support** - Create and manage multiple wallets (single-address or HD)
-- **Hide balances** - Tap your balance to hide amounts when others can see your screen
 - **Minimalist design** - Easy to use with a clean, modern interface
 - **Fast and lightweight** - Quick startup, fast data loading, and snappy navigation
 - **Streamlined onboarding** - New users are guided through wallet creation and preferences setup
 - **Localization** - Available in English, Spanish, French, German, Portuguese, Indonesian and Russian
 - **Token management** - Favorite, hide and search tokens, with live Cauldron prices
+- **Hide balances** - Tap your balance to hide amounts when others can see your screen
+- **Keyboard navigation** - Send, receive, manage tokens and browse your history without a mouse
 - **Transaction history** - Filterable, searchable history with private transaction notes
 - **Minimal dependencies** - Fewer third-party packages means less code to trust and easier to audit
 - **Wallet tools** - Sign and verify messages, freeze and label coins, and transfer all assets to another wallet

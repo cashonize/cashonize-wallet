@@ -219,10 +219,10 @@
         </div>
 
         <template v-for="group in assetGroups" :key="group.key">
-          <div class="asset-group-header" @click="toggleGroup(group.key)">
+          <button type="button" class="plain-button asset-group-header" :aria-expanded="!isGroupCollapsed(group.key)" @click="toggleGroup(group.key)">
             {{ group.label }} ({{ group.tokens.length }})
             <q-icon name="expand_more" class="chevron" :class="{ collapsed: isGroupCollapsed(group.key) }" size="20px" />
-          </div>
+          </button>
           <template v-if="!isGroupCollapsed(group.key)">
             <div v-for="token in group.tokens" :key="token.category" class="transfer-asset-row">
               <TokenIcon
@@ -319,6 +319,9 @@
   vertical-align: middle;
 }
 .asset-group-header {
+  display: block;
+  width: 100%;
+  text-align: left;
   margin: 10px 0 4px;
   cursor: pointer;
   user-select: none;

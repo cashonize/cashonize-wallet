@@ -786,6 +786,14 @@ body.dark .identity-card {
 .actionBar :first-of-type {
   margin-left: 0;
 }
+/* a bar of buttons spaces them like the spans; a span after them is no longer the bar's first
+   item, though :first-of-type takes it for one */
+.actionBar > button {
+  margin: 0 20px;
+}
+.actionBar > button ~ span:first-of-type {
+  margin-left: 20px;
+}
 /* the token's name, the card's title */
 .tokenTitle {
   font-weight: 600;
@@ -940,8 +948,12 @@ body.dark .q-toggle--dense .q-toggle__inner:not(.q-toggle__inner--truthy) .q-tog
     flex: 1;
     min-width: 140px;
   }
-  .actionBar span {
+  .actionBar span,
+  .actionBar > button {
     margin: 0 10px;
+  }
+  .actionBar > button ~ span:first-of-type {
+    margin-left: 10px;
   }
   .inputGroup {
     display: block;

@@ -464,11 +464,11 @@
     <template v-else-if="activeFilter === 'bch'">
       <!-- with the consolidate block hidden by a search, the list is what ends the tab -->
       <div class="section" :class="{ closing: searchQuery.trim() }">
-        <div class="list-header" @click="toggleList('bch')">
+        <button type="button" class="plain-button list-header" :aria-expanded="!collapsedLists.bch" @click="toggleList('bch')">
           <strong>{{ t('utxoManagement.bchList.title') }}</strong>
           <span v-if="shownLists">({{ formatDecimal(shownLists.bch.length) }})</span>
           <q-icon name="expand_more" class="chevron" :class="{ collapsed: collapsedLists.bch }" />
-        </div>
+        </button>
         <template v-if="!collapsedLists.bch">
           <div v-if="bchUtxoCount === 0" class="description">{{ t('utxoManagement.bchList.empty') }}</div>
           <div v-else-if="shownLists?.bch.length === 0" class="description">{{ t('utxoManagement.noMatch') }}</div>
@@ -685,7 +685,7 @@
       </div>
 
       <div v-if="affectedUtxos?.length" class="section divided">
-        <div class="list-header" @click="toggleList('tokens')">
+        <button type="button" class="plain-button list-header" :aria-expanded="!collapsedLists.tokens" @click="toggleList('tokens')">
           <strong>{{ t('utxoManagement.tokenList.title') }}</strong>
           <span v-if="tokenCategoryGroups">({{ formatDecimal(tokenCategoryGroups.length) }})</span>
           <EmojiItem
@@ -696,7 +696,7 @@
             :title="t('utxoManagement.markers.bchOnToken')"
           />
           <q-icon name="expand_more" class="chevron" :class="{ collapsed: collapsedLists.tokens }" />
-        </div>
+        </button>
         <template v-if="!collapsedLists.tokens">
           <div v-if="tokenCategoryGroups?.length" class="utxo-grid grid-categories">
             <div class="utxo-row heading">
@@ -812,6 +812,7 @@
 /* same collapse affordance as the address groups on the HD addresses page */
 .list-header {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 5px;
   cursor: pointer;

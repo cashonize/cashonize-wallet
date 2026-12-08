@@ -61,7 +61,7 @@
       </span>
     </div>
     <div class="lock-forgot">
-      <span class="lock-link lock-forgot-link" @click="showForgot = !showForgot">{{ t('appLock.forgotPin') }}</span>
+      <button type="button" class="plain-button lock-link lock-forgot-link" :aria-expanded="showForgot" @click="showForgot = !showForgot">{{ t('appLock.forgotPin') }}</button>
       <div v-if="showForgot" class="description">{{ t('appLock.forgotPinHint') }}</div>
     </div>
   </div>

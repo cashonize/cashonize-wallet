@@ -463,62 +463,74 @@
             <div v-if="heldBackNft" style="color: grey;">{{ t('tokenItem.heldBack') }}</div>
           </div>
           <div v-if="(tokenData.nfts?.length ?? 0) > 1" class="showChildNfts">
-            <div @click="showChildNfts()" class="showChildNftsToggle">
+            <button type="button" class="plain-button showChildNftsToggle" :aria-expanded="displayChildNfts" @click="showChildNfts()">
               <span class="nrChildNfts">{{ t('tokenItem.info.numberNfts') }} {{ tokenData.nfts?.length }}</span>
               <span class="hide" style="margin-left: 10px;">
                 <img class="icon" :src="settingsStore.darkMode? (displayChildNfts? 'images/chevron-square-up-lightGrey.svg':'images/chevron-square-down-lightGrey.svg') :
                   (displayChildNfts? 'images/chevron-square-up.svg':'images/chevron-square-down.svg')">
               </span>
-            </div>
+            </button>
             <div v-if="loadingChildNftMetadata" class="loadingChildNftMetadata">
               <span class="hide-mobile">{{ t('tokenItem.loading.nftMetadata') }}</span>
               <span class="show-mobile">{{ t('tokenItem.loading.nftMetadataShort') }}</span>
             </div>
           </div>
         </div>
-        <span v-if="settingsStore.showTokenVisibilityToggle" @click="store.toggleHidden(tokenData.category)" class="boxStarIcon" :title="settingsStore.hiddenTokens.includes(tokenData.category) ? t('tokenItem.visibility.unhideToken') : t('tokenItem.visibility.hideToken')">
+        <button
+          v-if="settingsStore.showTokenVisibilityToggle" type="button" class="plain-button boxStarIcon"
+          :aria-pressed="settingsStore.hiddenTokens.includes(tokenData.category)"
+          :aria-label="t('tokenItem.visibility.hideToken')"
+          :title="settingsStore.hiddenTokens.includes(tokenData.category) ? t('tokenItem.visibility.unhideToken') : t('tokenItem.visibility.hideToken')"
+          @click="store.toggleHidden(tokenData.category)"
+        >
           <img :src="settingsStore.hiddenTokens.includes(tokenData.category)
             ? (settingsStore.darkMode ? 'images/eye-off-outline-lightGrey.svg' : 'images/eye-off-outline.svg')
             : (settingsStore.darkMode ? 'images/eye-outline-lightGrey.svg' : 'images/eye-outline.svg')">
-        </span>
-        <span @click="toggleFavorite" class="boxStarIcon" :title="settingsStore.featuredTokens.includes(tokenData.category) ? t('tokenItem.visibility.unfavoriteToken') : t('tokenItem.visibility.favoriteToken')">
+        </button>
+        <button
+          type="button" class="plain-button boxStarIcon"
+          :aria-pressed="settingsStore.featuredTokens.includes(tokenData.category)"
+          :aria-label="t('tokenItem.visibility.favoriteToken')"
+          :title="settingsStore.featuredTokens.includes(tokenData.category) ? t('tokenItem.visibility.unfavoriteToken') : t('tokenItem.visibility.favoriteToken')"
+          @click="toggleFavorite"
+        >
           <img :class="{ 'star-pop': starAnimating }" @animationend="starAnimating = false" :src="settingsStore.featuredTokens.includes(tokenData.category) ? 'images/star-full.svg' :
             settingsStore.darkMode? 'images/star-empty-grey.svg' : 'images/star-empty.svg'">
-        </span>
+        </button>
       </div>
 
       <div class="tokenActions">
         <div class="actionBar">
-          <span v-if="tokenData?.nfts?.length == 1 && !isIdentityKey" @click="displaySendNft = !displaySendNft" style="margin-left: 10px;">
-            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </span>
-          <span v-if="isIdentityKey" @click="openIdentityCard(guardedRows[0]!.category, 'transferKey')" style="margin-left: 10px; white-space: nowrap;">
+          <button type="button" class="plain-button" v-if="tokenData?.nfts?.length == 1 && !isIdentityKey" :aria-expanded="displaySendNft" @click="displaySendNft = !displaySendNft" style="margin-left: 10px;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </button>
+          <button type="button" class="plain-button" v-if="isIdentityKey" @click="openIdentityCard(guardedRows[0]!.category, 'transferKey')" style="margin-left: 10px; white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.authKey.transfer') }}
-          </span>
-          <span v-if="!isIdentityKey" @click="displayTokenInfo = !displayTokenInfo">
+          </button>
+          <button type="button" class="plain-button" v-if="!isIdentityKey" :aria-expanded="displayTokenInfo" @click="displayTokenInfo = !displayTokenInfo">
             <img class="icon" :src="settingsStore.darkMode? 'images/infoLightGrey.svg' : 'images/info.svg'"> {{ t('tokenItem.actions.info') }}
-          </span>
-          <span v-else @click="displayAuthKeyInfo = !displayAuthKeyInfo" style="white-space: nowrap;">
+          </button>
+          <button type="button" class="plain-button" :aria-expanded="displayAuthKeyInfo" v-else @click="displayAuthKeyInfo = !displayAuthKeyInfo" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/infoLightGrey.svg' : 'images/info.svg'"> {{ t('tokenItem.authKey.infoAction') }}
-          </span>
-          <span v-if="heldIdentityLine || isIdentityKey" @click="store.changeView(19)" style="white-space: nowrap;">
+          </button>
+          <button type="button" class="plain-button" v-if="heldIdentityLine || isIdentityKey" @click="store.changeView(19)" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'"> {{ t('tokenItem.identity.manage', manageIdentityCount) }}
-          </span>
-          <span v-if="(tokenData.nfts?.length ?? 0) > 1" @click="displayBatchTransfer = !displayBatchTransfer" style="margin-left: 10px;">
+          </button>
+          <button type="button" class="plain-button" v-if="(tokenData.nfts?.length ?? 0) > 1" :aria-expanded="displayBatchTransfer" @click="displayBatchTransfer = !displayBatchTransfer" style="margin-left: 10px;">
             <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.batchTransfer') }}{{ selectedNftCount > 0 ? ` (${selectedNftCount === tokenData.nfts?.length ? t('tokenItem.actions.all') : selectedNftCount})` : '' }}
-          </span>
-          <span v-if="selectedNftCount > 0 || displayBatchTransfer" @click="selectAllNfts()" class="batch-action-btn">
+          </button>
+          <button type="button" v-if="selectedNftCount > 0 || displayBatchTransfer" @click="selectAllNfts()" class="plain-button batch-action-btn">
             {{ t('tokenItem.actions.all') }}
-          </span>
-          <span v-if="selectedNftCount > 0 || displayBatchTransfer" @click="clearSelection()" class="batch-action-btn">
+          </button>
+          <button type="button" v-if="selectedNftCount > 0 || displayBatchTransfer" @click="clearSelection()" class="plain-button batch-action-btn">
             {{ t('tokenItem.actions.clear') }}
-          </span>
-          <span v-if="isSingleNft && tokenData?.nfts?.[0]?.token?.nft?.capability == 'minting' && settingsStore.mintNfts" @click="displayMintNfts = !displayMintNfts">
+          </button>
+          <button type="button" class="plain-button" v-if="isSingleNft && tokenData?.nfts?.[0]?.token?.nft?.capability == 'minting' && settingsStore.mintNfts" :aria-expanded="displayMintNfts" @click="displayMintNfts = !displayMintNfts">
             <img class="icon" :src="settingsStore.darkMode? 'images/hammerLightGrey.svg' : 'images/hammer.svg'"> {{ t('tokenItem.actions.mintNfts') }}
-          </span>
-          <span v-if="isSingleNft && settingsStore.tokenBurn" @click="displayBurnNft = !displayBurnNft" style="white-space: nowrap;">
+          </button>
+          <button type="button" class="plain-button" v-if="isSingleNft && settingsStore.tokenBurn" :aria-expanded="displayBurnNft" @click="displayBurnNft = !displayBurnNft" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/fireLightGrey.svg' : 'images/fire.svg'">
             <span>{{ t('tokenItem.actions.burnNft') }}</span>
-          </span>
+          </button>
         </div>
         <div v-if="displayAuthKeyInfo" class="tokenAction">
           <div></div>

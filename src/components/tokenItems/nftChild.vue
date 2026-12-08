@@ -247,21 +247,21 @@
 
       <div class="actionActions">
         <div class="actionBar">
-          <span @click="displaySendNft = !displaySendNft" style="margin-left: 10px;">
-            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </span>
-          <span v-if="nftMetadata || isParsable || parseResult?.success" @click="displayNftInfo = !displayNftInfo">
+          <button type="button" class="plain-button" :aria-expanded="displaySendNft" @click="displaySendNft = !displaySendNft" style="margin-left: 10px;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </button>
+          <button type="button" class="plain-button" v-if="nftMetadata || isParsable || parseResult?.success" :aria-expanded="displayNftInfo" @click="displayNftInfo = !displayNftInfo">
             <img class="icon" :src="settingsStore.darkMode? 'images/infoLightGrey.svg' : 'images/info.svg'"> {{ t('tokenItem.actions.info') }}
-          </span>
-          <span @click="displayMintNfts = !displayMintNfts" v-if="nftData?.token?.nft?.capability == 'minting' && settingsStore.mintNfts">
+          </button>
+          <button type="button" class="plain-button" :aria-expanded="displayMintNfts" @click="displayMintNfts = !displayMintNfts" v-if="nftData?.token?.nft?.capability == 'minting' && settingsStore.mintNfts">
             <img class="icon" :src="settingsStore.darkMode? 'images/hammerLightGrey.svg' : 'images/hammer.svg'"> {{ t('tokenItem.actions.mintNfts') }}
-          </span>
-          <span @click="displayBurnNft = !displayBurnNft" v-if="settingsStore.tokenBurn" style="white-space: nowrap;">
+          </button>
+          <button type="button" class="plain-button" :aria-expanded="displayBurnNft" @click="displayBurnNft = !displayBurnNft" v-if="settingsStore.tokenBurn" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/fireLightGrey.svg' : 'images/fire.svg'">
-            <span class="hidemobile">{{ t('tokenItem.actions.burnNft') }}</span>
-          </span>
-          <span @click="emit('toggle-select')" :class="{ 'nft-selected': isSelected }">
+            <span>{{ t('tokenItem.actions.burnNft') }}</span>
+          </button>
+          <button type="button" class="plain-button" :class="{ 'nft-selected': isSelected }" :aria-pressed="isSelected" :aria-label="t('tokenItem.actions.select')" @click="emit('toggle-select')">
             {{ isSelected ? t('tokenItem.actions.selected') + ' ✓' : t('tokenItem.actions.select') }}
-          </span>
+          </button>
         </div>
         <tokenInfoPanel
           v-if="displayNftInfo"
