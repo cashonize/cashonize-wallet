@@ -2,6 +2,7 @@
   import { ref, toRefs, computed, watch } from 'vue';
   import QrCodeDialog from '../qr/qrCodeScanDialog.vue';
   import QrScanButton from '../qr/qrScanButton.vue';
+  import OwnAddressNote from 'src/components/general/OwnAddressNote.vue';
   import TokenIcon from '../general/TokenIcon.vue';
   import TokenFiatValue from '../general/TokenFiatValue.vue';
   import tokenInfoPanel from './tokenInfoPanel.vue'
@@ -289,7 +290,7 @@
           <div class="inputGroup">
             <div class="addressInputFtSend">
               <span style="width: 100%; position: relative;">
-                <input v-model="destinationAddr" @input="parseAddrParams()" name="tokenAddress" autocomplete="off" :placeholder="t('tokenItem.sendTokens.addressPlaceholder')">
+                <input v-model="destinationAddr" @input="parseAddrParams()" name="tokenAddress" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('tokenItem.sendTokens.addressPlaceholder')">
               </span>
               <QrScanButton @click="showQrCodeDialog = true" />
             </div>
@@ -303,6 +304,7 @@
               <button @click="maxTokenAmount(true)">{{ t('tokenItem.actions.max') }}</button>
             </div>
           </div>
+          <OwnAddressNote :address="destinationAddr" />
           <!-- the value sits beside the button, under the amount it is the value of, so the button stays where it is -->
           <div class="sendTokenRow">
             <input @click="sendTokens()" type="button" class="primaryButton" :value="activeAction === 'sending' ? t('tokenItem.sendTokens.sendingButton') : t('tokenItem.sendTokens.sendButton')" :disabled="activeAction !== null">

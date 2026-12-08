@@ -7,6 +7,7 @@
   import { type Utxo } from "@cashonize/bch-wallet-lib"
   import QrCodeDialog from '../qr/qrCodeScanDialog.vue';
   import QrScanButton from '../qr/qrScanButton.vue';
+  import OwnAddressNote from 'src/components/general/OwnAddressNote.vue';
   import type { BcmrTokenMetadata, TokenActionType } from "src/interfaces/interfaces"
   import { useStore } from 'src/stores/store'
   import { useIdentitiesStore } from 'src/stores/identitiesStore'
@@ -275,11 +276,12 @@
           {{ t('tokenItem.sendNft.title') }}
           <div class="inputGroup">
             <div class="addressInputNftSend">
-              <input v-model="destinationAddr" @input="parseAddrParams()" name="tokenAddress" autocomplete="off" :placeholder="t('tokenItem.sendTokens.addressPlaceholder')">
+              <input v-model="destinationAddr" @input="parseAddrParams()" name="tokenAddress" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('tokenItem.sendTokens.addressPlaceholder')">
               <QrScanButton @click="showQrCodeDialog = true" />
             </div>
             <input @click="sendNft()" type="button" class="primaryButton" :value="activeAction === 'sending' ? t('tokenItem.sendNft.sendingButton') : t('tokenItem.sendNft.sendButton')" :disabled="activeAction !== null">
           </div>
+          <OwnAddressNote :address="destinationAddr" />
         </div>
         <nftMintForm v-if="displayMintNfts" :category="category" :identity-utxo="identityUtxo" v-model:active-action="activeAction" @minted="displayMintNfts = false"/>
         <div v-if="displayBurnNft" class="tokenAction">

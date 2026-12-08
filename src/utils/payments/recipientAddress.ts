@@ -62,3 +62,20 @@ export function isAddressWithoutTokenSupport(destinationAddr: string, networkPre
     return false;
   }
 }
+
+/**
+ * Whether the recipient as typed is an address of this wallet, which mostly means the user's own
+ * receive address was pasted instead of the recipient's. An HD wallet knows only the addresses it
+ * has derived, so false says nothing.
+ */
+export function isOwnAddress(destinationAddr: string, networkPrefix: string, ownsAddress: (address: string) => boolean) {
+  try {
+    // checked against the network first: an own address under another network's prefix is not one
+    const { address } = normalizeCashAddressForNetwork(addressFromUri(destinationAddr), networkPrefix, {
+      invalidAddress: '', wrongNetwork: '',
+    });
+    return ownsAddress(address);
+  } catch {
+    return false;
+  }
+}

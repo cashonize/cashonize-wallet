@@ -23,6 +23,7 @@
   import TokenSelectDialog from './general/tokenSelectDialog.vue';
   import QrCodeDialog from './qr/qrCodeScanDialog.vue';
   import QrScanButton from './qr/qrScanButton.vue';
+  import OwnAddressNote from 'src/components/general/OwnAddressNote.vue';
 
   const $q = useQuasar()
   const store = useStore()
@@ -371,11 +372,12 @@
     </button>
     <div style="display: flex; gap: 0.5rem;">
       <input
-        v-model="destinationAddr" @input="parseAddrParams()" name="addressInput" autocomplete="off"
+        v-model="destinationAddr" @input="parseAddrParams()" name="addressInput" autocomplete="off" autocapitalize="none" spellcheck="false"
         :placeholder="selectedCategory ? t('tokenItem.sendTokens.addressPlaceholder') : t('wallet.addressPlaceholder')"
       >
       <QrScanButton @click="showQrCodeDialog = true" />
     </div>
+    <OwnAddressNote :address="destinationAddr" />
     <div v-if="showNotTokenAddress" class="notTokenAddress">
       <div>{{ t('wallet.notTokenAddress') }}</div>
       <button type="button" class="plain-button action-link" @click="openTokenAddressFaq">{{ t('wallet.notTokenAddressFaq') }} →</button>

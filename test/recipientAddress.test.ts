@@ -2,6 +2,7 @@ import { Base58AddressFormatVersion, encodeBase58AddressFormat, encodeCashAddres
 import {
   getCashAddressScanError,
   isAddressWithoutTokenSupport,
+  isOwnAddress,
   validateRecipientAddress,
   validateTokenRecipientAddress,
 } from "../src/utils/payments/recipientAddress";
@@ -107,5 +108,20 @@ describe("isAddressWithoutTokenSupport", () => {
     expect(isAddressWithoutTokenSupport(plainAddress.slice(0, -3), "bitcoincash")).toBe(false);
     expect(isAddressWithoutTokenSupport(testnetAddress, "bitcoincash")).toBe(false);
     expect(isAddressWithoutTokenSupport(legacyAddress, "bitcoincash")).toBe(false);
+  });
+});
+
+describe("isOwnAddress", () => {
+  const owns = (address: string) => address === plainAddress || address === tokenAddress;
+
+  it("asks about the address read out of a payment request, its prefix added when typed without", () => {
+    expect(isOwnAddress(`${tokenAddress}?amount=1`, "bitcoincash", owns)).toBe(true);
+    expect(isOwnAddress(plainAddress.replace("bitcoincash:", ""), "bitcoincash", owns)).toBe(true);
+  });
+
+  it("says nothing for another address, another network or anything that is no address", () => {
+    expect(isOwnAddress(plainAddress, "bitcoincash", () => false)).toBe(false);
+    expect(isOwnAddress(testnetAddress, "bitcoincash", () => true)).toBe(false);
+    expect(isOwnAddress("not an address", "bitcoincash", () => true)).toBe(false);
   });
 });

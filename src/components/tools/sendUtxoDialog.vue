@@ -11,6 +11,7 @@
   import { displayAndLogError } from 'src/utils/errorHandling'
   import QrCodeDialog from '../qr/qrCodeScanDialog.vue'
   import QrScanButton from '../qr/qrScanButton.vue';
+  import OwnAddressNote from 'src/components/general/OwnAddressNote.vue';
 
   const props = defineProps<{ utxo: Utxo }>()
 
@@ -71,10 +72,12 @@
           <input
             v-model="destinationInput"
             type="text"
+            autocomplete="off" autocapitalize="none" spellcheck="false"
             :placeholder="t('utxoManagement.send.destinationPlaceholder')"
           >
           <QrScanButton @click="showQrCodeDialog = true" />
         </div>
+        <OwnAddressNote :address="destinationInput" />
         <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
           <input type="button" class="primaryButton" :value="t('common.actions.send')" :disabled="!destinationInput" @click="confirmSend">
           <input type="button" :value="t('utxoManagement.send.cancelButton')" @click="onDialogCancel">
