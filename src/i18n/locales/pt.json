@@ -1008,8 +1008,7 @@
       "consolidating": "Consolidando UTXOs de BCH...",
       "consolidatedSuccess": "UTXOs de BCH consolidados com sucesso!",
       "splitting": "Separando BCH dos UTXOs de tokens...",
-      "splitSuccess": "BCH separado do UTXO de token com sucesso!",
-      "somethingWentWrong": "algo deu errado"
+      "splitSuccess": "BCH separado do UTXO de token com sucesso!"
     }
   },
   "priceChart": {
@@ -1168,7 +1167,8 @@
       "incorrectPassphrase": "Senha incorreta, não é a senha com a qual esta chave foi protegida",
       "noPassphraseProvided": "Nenhuma senha fornecida para desbloquear a chave privada",
       "keyLocked": "Primeiro desbloqueie esta chave privada criptografada com sua senha",
-      "uncompressedKey": "Esta chave privada usa um endereço não comprimido, do qual o Cashonize ainda não consegue fazer sweep"
+      "uncompressedKey": "Esta chave privada usa um endereço não comprimido, do qual o Cashonize ainda não consegue fazer sweep",
+      "ownKey": "Esta chave privada pertence à carteira aberta, as suas moedas já estão aqui"
     },
     "qrErrors": {
       "notWif": "Não é um QR code com chave privada no formato WIF",
@@ -1783,6 +1783,7 @@
       "deleteAllButton": "Excluir Tudo",
       "pwaDeleteWarning": "Excluir todas as carteiras do 'App web instalado' também as excluirá do seu navegador!",
       "browserDeleteWarning": "Excluir todas as carteiras do navegador também as removerá de qualquer 'App web instalado'.",
+      "pwaInstalledNotice": "Usar o Cashonize como 'App web instalado' vincula os dados da carteira ao navegador. Apagar os dados do navegador também afetará o app web instalado.",
       "clearHistoryCache": "Limpar cache do histórico da carteira",
       "clearHistoryCacheFrom": "Limpar cache do histórico da carteira do {platform}",
       "clearHistoryCacheButton": "Limpar cache do histórico",

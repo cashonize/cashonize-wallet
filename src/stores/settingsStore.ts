@@ -355,7 +355,7 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   window.addEventListener('appinstalled', () => {
     localStorage.setItem('pwaInstalled', 'true');
     hasInstalledPWA.value = true
-    alert("Using Cashonize as an 'Installed Web app' links the wallet data to the browser usage. Deleting the browser data will also affect the installed web app.");
+    alert(t('settings.advanced.pwaInstalledNotice'));
   });
 
   for (const network of appNetworks) {

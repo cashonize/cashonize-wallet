@@ -14,7 +14,7 @@
   import { toTokenAddress } from 'src/utils/addressValidation';
   import { maxUtxoLabelLength } from 'src/utils/wallet/utxoLabels';
   import { confirmDialog, notifySending, handleTransactionBroadcastSuccess } from 'src/utils/txHelpers';
-  import { CancelledError, displayAndLogError } from 'src/utils/errorHandling';
+  import { displayAndLogError } from 'src/utils/errorHandling';
   import SendUtxoDialog from 'src/components/tools/sendUtxoDialog.vue';
   import InlineTextEdit from 'src/components/general/InlineTextEdit.vue';
   import { useStore } from 'src/stores/store'
@@ -332,14 +332,7 @@
       // update wallet history as fire-and-forget promise
       void store.updateWalletHistory();
     } catch(error){
-      if (error instanceof CancelledError) return;
-      console.log(error)
-      const errorMessage = typeof error == 'string' ? error : t('utxoManagement.notifications.somethingWentWrong');
-      $q.notify({
-        message: errorMessage,
-        icon: 'warning',
-        color: "red"
-      })
+      displayAndLogError(error);
     } finally {
       activeAction.value = null;
     }
@@ -388,14 +381,7 @@
       // update wallet history as fire-and-forget promise
       void store.updateWalletHistory();
     } catch(error){
-      if (error instanceof CancelledError) return;
-      console.log(error)
-      const errorMessage = typeof error == 'string' ? error : t('utxoManagement.notifications.somethingWentWrong');
-      $q.notify({
-        message: errorMessage,
-        icon: 'warning',
-        color: "red"
-      })
+      displayAndLogError(error);
     } finally {
       activeAction.value = null;
     }

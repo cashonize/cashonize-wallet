@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { Core } from '@walletconnect/core'
 import { WalletKit, type WalletKitTypes, type IWalletKit } from '@reown/walletkit'
 import type { SessionTypes } from '@walletconnect/types'
-import { BroadcastTimeoutError, SignedMessage } from "@cashonize/bch-wallet-lib";
+import { BroadcastTimeoutError, HDWallet, SignedMessage } from "@cashonize/bch-wallet-lib";
 import type { WalletType } from "src/interfaces/interfaces";
 import { appNetworkOf, dappsAvailableOn, type AppNetwork } from "src/utils/wallet/networks";
 import { useStore } from "./store"
@@ -210,9 +210,7 @@ export const useWalletconnectStore = defineStore("walletconnectStore", () => {
       })
       return;
     }
-    const activeWalletName = localStorage.getItem('activeWalletName') ?? '';
-    const isHD = settingsStore.getWalletType(activeWalletName) === 'hd';
-    if (isHD) {
+    if (wallet instanceof HDWallet) {
       Dialog.create({
         component: WC2AddressSelectDialog,
         componentProps: {

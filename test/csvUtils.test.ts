@@ -55,19 +55,31 @@ describe('historyToCsv', () => {
   it('should apply token symbol and decimals from the registry', () => {
     const tx = makeTx({ tokenAmountChanges: [{ category: categoryA, amount: 12345n, nftAmount: -1n }] });
     const csv = historyToCsv([tx], registries, "BCH", {}, sentTx);
-    expect(csv).toContain("+123.45 FURU; -1 FURU NFT");
+    expect(csv).toContain("FURU +123.45; FURU NFT -1");
   })
   it('should fall back to the category prefix for unknown tokens', () => {
     const tx = makeTx({ tokenAmountChanges: [{ category: categoryA, amount: -5n, nftAmount: 0n }] });
     const csv = historyToCsv([tx], undefined, "BCH", {}, sentTx);
-    expect(csv).toContain("-5 aabbccdd");
+    expect(csv).toContain("aabbccdd -5");
   })
   it('should strip formula-injection characters from token symbols', () => {
     const tx = makeTx({ tokenAmountChanges: [{ category: categoryB, amount: 1n, nftAmount: 0n }] });
     const csv = historyToCsv([tx], registries, "BCH", {}, sentTx);
     expect(csv).not.toContain("=cmd");
     expect(csv).not.toContain("|");
-    expect(csv).toContain("+1 cmdCcalcA0");
+    expect(csv).toContain("cmdCcalcA0 +1");
+  })
+  it('should never start a token-changes cell with a sign', () => {
+    const signed = { [categoryA]: { token: { symbol: "-A1", decimals: 0 } } } as unknown as Record<string, BcmrTokenMetadata>;
+    const tx = makeTx({ tokenAmountChanges: [{ category: categoryA, amount: -1n, nftAmount: 0n }] });
+    const tokenCell = historyToCsv([tx], signed, "BCH", {}, sentTx).split("\r\n")[1]!.split(",")[4];
+    expect(tokenCell).toBe("A1 -1");
+  })
+  it('should fall back to the category prefix when nothing of the symbol is left', () => {
+    const stripped = { [categoryA]: { token: { symbol: "-._", decimals: 0 } } } as unknown as Record<string, BcmrTokenMetadata>;
+    const tx = makeTx({ tokenAmountChanges: [{ category: categoryA, amount: -1n, nftAmount: 0n }] });
+    const tokenCell = historyToCsv([tx], stripped, "BCH", {}, sentTx).split("\r\n")[1]!.split(",")[4];
+    expect(tokenCell).toBe("aabbccdd -1");
   })
   it('should write the direction label and dapp marker columns', () => {
     const csv = historyToCsv([makeTx({})], undefined, "BCH", {}, () => ({ direction: "Combined", dapp: true }));

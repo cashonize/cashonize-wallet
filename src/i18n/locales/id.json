@@ -1008,8 +1008,7 @@
       "consolidating": "Mengonsolidasi UTXO BCH...",
       "consolidatedSuccess": "UTXO BCH berhasil dikonsolidasi!",
       "splitting": "Memisahkan BCH dari UTXO token...",
-      "splitSuccess": "BCH berhasil dipisahkan dari UTXO token!",
-      "somethingWentWrong": "terjadi kesalahan"
+      "splitSuccess": "BCH berhasil dipisahkan dari UTXO token!"
     }
   },
   "priceChart": {
@@ -1168,7 +1167,8 @@
       "incorrectPassphrase": "Frasa sandi salah, ini bukan frasa sandi yang digunakan untuk melindungi kunci ini",
       "noPassphraseProvided": "Tidak ada frasa sandi yang diberikan untuk membuka kunci privat",
       "keyLocked": "Buka dulu kunci privat terenkripsi ini dengan frasa sandinya",
-      "uncompressedKey": "Kunci privat ini menggunakan alamat tidak terkompresi, yang belum dapat di-sweep oleh Cashonize"
+      "uncompressedKey": "Kunci privat ini menggunakan alamat tidak terkompresi, yang belum dapat di-sweep oleh Cashonize",
+      "ownKey": "Kunci privat ini milik dompet yang sedang terbuka, koinnya sudah ada di sini"
     },
     "qrErrors": {
       "notWif": "Bukan kode QR yang berisi Kunci Privat dalam format WIF",
@@ -1783,6 +1783,7 @@
       "deleteAllButton": "Hapus Semua",
       "pwaDeleteWarning": "Menghapus semua dompet dari 'Aplikasi web terinstal' juga akan menghapusnya dari browser Anda!",
       "browserDeleteWarning": "Menghapus semua dompet dari browser juga akan menghapusnya dari 'Aplikasi web terinstal' mana pun.",
+      "pwaInstalledNotice": "Menggunakan Cashonize sebagai 'Aplikasi web terinstal' menautkan data dompet ke browser. Menghapus data browser juga akan memengaruhi aplikasi web terinstal.",
       "clearHistoryCache": "Hapus cache riwayat dompet",
       "clearHistoryCacheFrom": "Hapus cache riwayat dompet dari {platform}",
       "clearHistoryCacheButton": "Hapus cache riwayat",

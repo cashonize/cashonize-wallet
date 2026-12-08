@@ -1008,8 +1008,7 @@
       "consolidating": "BCH-UTXOs werden konsolidiert...",
       "consolidatedSuccess": "BCH-UTXOs erfolgreich konsolidiert!",
       "splitting": "BCH wird von Token-UTXOs abgespalten...",
-      "splitSuccess": "BCH erfolgreich von Token-UTXO abgespalten!",
-      "somethingWentWrong": "Etwas ist schiefgelaufen"
+      "splitSuccess": "BCH erfolgreich von Token-UTXO abgespalten!"
     }
   },
   "priceChart": {
@@ -1168,7 +1167,8 @@
       "incorrectPassphrase": "Falsche Passphrase, mit dieser wurde der Schlüssel nicht geschützt",
       "noPassphraseProvided": "Keine Passphrase zum Entsperren des privaten Schlüssels angegeben",
       "keyLocked": "Entsperre diesen verschlüsselten privaten Schlüssel zuerst mit seiner Passphrase",
-      "uncompressedKey": "Dieser private Schlüssel nutzt eine unkomprimierte Adresse, die Cashonize noch nicht sweepen kann"
+      "uncompressedKey": "Dieser private Schlüssel nutzt eine unkomprimierte Adresse, die Cashonize noch nicht sweepen kann",
+      "ownKey": "Dieser private Schlüssel gehört zum geöffneten Wallet, seine Coins sind schon hier"
     },
     "qrErrors": {
       "notWif": "Kein QR-Code, der einen privaten Schlüssel im WIF-Format enthält",
@@ -1783,6 +1783,7 @@
       "deleteAllButton": "Alles löschen",
       "pwaDeleteWarning": "Das Löschen aller Wallets aus der 'Installierten Web-App' löscht sie auch aus deinem Browser!",
       "browserDeleteWarning": "Das Löschen aller Wallets aus dem Browser entfernt sie auch aus jeder 'Installierten Web-App'.",
+      "pwaInstalledNotice": "Wenn du Cashonize als 'Installierte Web-App' nutzt, sind die Wallet-Daten an den Browser gebunden. Das Löschen der Browserdaten betrifft auch die installierte Web-App.",
       "clearHistoryCache": "Wallet-Historiencache leeren",
       "clearHistoryCacheFrom": "Wallet-Historiencache von {platform} leeren",
       "clearHistoryCacheButton": "Historiencache leeren",

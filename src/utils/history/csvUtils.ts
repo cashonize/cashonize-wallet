@@ -15,10 +15,10 @@ export function csvEscape(field: string): string {
   return /[",\n]/.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
 }
 
-// Token symbols come from attacker-controlled metadata. A cell starting with = + - @ is
-// treated as a formula by spreadsheet apps, so restrict symbols to plainly safe characters.
+// Spreadsheet apps read a cell starting with = + - @ as a formula. A token-changes cell starts
+// with the symbol, which comes from attacker-controlled metadata.
 function sanitizeSymbol(symbol: string): string {
-  return symbol.replace(/[^a-zA-Z0-9._-]/g, "");
+  return symbol.replace(/[^a-zA-Z0-9._-]/g, "").replace(/^[._-]+/, "");
 }
 
 // Prefix positive amounts with "+" so the direction of every change is explicit.
@@ -26,7 +26,7 @@ function withSign(amount: number | bigint): string {
   return amount > 0 ? `+${amount}` : `${amount}`;
 }
 
-// Render one token's fungible and/or NFT change as e.g. "+123.45 FURU; -1 FURU NFT".
+// Render one token's fungible and/or NFT change as e.g. "FURU +123.45; FURU NFT -1".
 function formatTokenChange(
   tokenChange: TokenAmountChange,
   bcmrRegistries: Record<string, BcmrTokenMetadata> | undefined
@@ -38,13 +38,13 @@ function formatTokenChange(
 
   const parts: string[] = [];
   // Show the fungible change for any nonzero amount. When there is no NFT change either,
-  // still show it (as "0 SYMBOL") so an entry never renders as an empty cell.
+  // still show it (as "SYMBOL 0") so an entry never renders as an empty cell.
   if (tokenChange.amount !== 0n || tokenChange.nftAmount === 0n) {
     const amount = formatTokenAmountFromBigInt(tokenChange.amount, decimals);
-    parts.push(`${tokenChange.amount > 0n ? '+' : ''}${amount} ${symbol}`);
+    parts.push(`${symbol} ${tokenChange.amount > 0n ? '+' : ''}${amount}`);
   }
   if (tokenChange.nftAmount !== 0n) {
-    parts.push(`${withSign(tokenChange.nftAmount)} ${symbol} NFT`);
+    parts.push(`${symbol} NFT ${withSign(tokenChange.nftAmount)}`);
   }
   return parts.join("; ");
 }

@@ -118,6 +118,8 @@
   async function withTempWallet<T>(wif: string, use: (tempWallet: Wallet) => Promise<T>): Promise<T> {
     const tempWallet = await Wallet.fromWIF(wif, { network: libraryNetwork(store.network) });
     try {
+      // the open wallet's own key would sweep its reserved coins along
+      if (store.walletHasAddress(tempWallet.cashaddr)) throw new Error(t('sweepPrivateKey.errors.ownKey'));
       return await use(tempWallet);
     } finally {
       tempWallet.stop().catch(() => {});
