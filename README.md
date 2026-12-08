@@ -30,6 +30,7 @@ Cashonize can be locked with a PIN: an app lock asked when the wallet opens and 
 - **Open-source and non-custodial** - You control your keys
 - **Multi-wallet support** - Create and manage multiple wallets (single-address or HD)
 - **Hide balances** - Tap your balance to hide amounts when others can see your screen
+- **Keyboard navigation** - Send, receive, manage tokens and browse your history without a mouse
 - **Minimalist design** - Easy to use with a clean, modern interface
 - **Fast and lightweight** - Quick startup, fast data loading, and snappy navigation
 - **Streamlined onboarding** - New users are guided through wallet creation and preferences setup

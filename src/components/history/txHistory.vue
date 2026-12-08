@@ -311,7 +311,13 @@
               </div>
               <div class="tx-info">
                 <div class="tx-type">
-                  {{ directionLabel(transaction) }}
+                  <!-- the row holds the note field and popups, so it cannot be a button itself: its label opens
+                       the details from the keyboard, named with the time and amount to tell the rows apart -->
+                  <button
+                    type="button" class="plain-button"
+                    :aria-label="`${directionLabel(transaction)}, ${transaction.timestamp ? formatTime(transaction.timestamp) : t('history.pending')}, ${formatBchAmount(transaction.valueChange, true)} ${bchDisplayUnit}`"
+                    @click.stop="selectedTransaction = transaction"
+                  >{{ directionLabel(transaction) }}</button>
                   <span v-if="isDappTransaction(transaction)" class="dapp-badge" :title="store.dappActivityByTxid.get(transaction.hash)?.userPrompt">{{ dappBadgeText(transaction) }}</span>
                   <span v-if="identityOperation(transaction)" class="identity-badge">{{ identityOperation(transaction) }}</span>
                   <!-- electrum reports height -1 for mempool transactions spending unconfirmed inputs -->
