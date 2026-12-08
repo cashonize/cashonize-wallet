@@ -23,6 +23,9 @@ import {
 import type { ElectrumNetworkProvider } from "@cashonize/bch-wallet-lib";
 import { opReturnChunks, opReturnHex } from "src/utils/history/txDirection";
 import type { ScannedTransaction } from "src/utils/history/transactionIndex";
+import { mapConcurrent } from "src/utils/concurrency";
+
+const LOOKUP_CONCURRENCY = 10;
 
 // OP_RETURN, "MPSW", version 4, then the first 4 bytes of the sha256 of the contract's constant
 // bytecode, pinning the exact contract version the rest of the announcement describes
@@ -104,9 +107,10 @@ export function listingsFromHistory(history: ScannedTransaction[], ownerPkhs: st
   return candidates;
 }
 
-// Keep the listings whose contract UTXO is still unspent, which the history cannot say
+// Keep the listings whose contract UTXO is still unspent, which the history cannot say. Every
+// listing ever made is a candidate, sold and cancelled ones included, so the lookups are capped
 export async function fetchActiveListings(provider: ElectrumNetworkProvider, candidates: TapswapListing[]) {
-  const contractUtxos = await Promise.all(candidates.map(candidate => provider.getUtxos(candidate.contractAddress)));
+  const contractUtxos = await mapConcurrent(candidates, LOOKUP_CONCURRENCY, candidate => provider.getUtxos(candidate.contractAddress));
   return candidates.filter((listing, index) =>
     contractUtxos[index]!.some(utxo => utxo.txid === listing.txid && utxo.vout === 0)
   );

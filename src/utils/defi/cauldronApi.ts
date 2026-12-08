@@ -1,5 +1,6 @@
 import { CauldronValueLockedSchema } from "../zodValidation";
-import { cachedFetch } from "../cacheUtils";
+import { cachedFetch, HttpStatusError } from "../cacheUtils";
+import { mapConcurrent } from "../concurrency";
 import { useSettingsStore } from "src/stores/settingsStore";
 import type { AppNetwork } from "src/utils/wallet/networks";
 
@@ -8,6 +9,10 @@ import type { AppNetwork } from "src/utils/wallet/networks";
 const MIN_LIQUIDITY_SATS_MAINNET = 100_000_000; // 1 BCH
 const MIN_LIQUIDITY_SATS_TEST_NETWORK = 1_000_000; // 0.01 tBCH
 const CAULDRON_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const LOOKUP_CONCURRENCY = 10;
+// When the indexer last said a token is not on Cauldron (404), by request URL. cachedFetch keeps
+// only answers that are ok, and most tokens a wallet holds are not on Cauldron
+const notOnCauldron = new Map<string, number>();
 
 export interface CauldronPriceData {
   satoshis: number;
@@ -31,12 +36,12 @@ export async function fetchCauldronPrices(
   let minLiquiditySats = MIN_LIQUIDITY_SATS_TEST_NETWORK;
   if (network === 'mainnet') minLiquiditySats = MIN_LIQUIDITY_SATS_MAINNET;
 
-  const fetchPromises = tokenIds.map(async (tokenId) => {
+  async function lookUpPrice(tokenId: string) {
+    const url = `${indexerUrl}/cauldron/valuelocked/${tokenId}`;
+    const notListedAt = notOnCauldron.get(url);
+    if (notListedAt !== undefined && Date.now() - notListedAt < CAULDRON_CACHE_TTL_MS) return { tokenId, data: null };
     try {
-      const response = await cachedFetch(
-        `${indexerUrl}/cauldron/valuelocked/${tokenId}`,
-        CAULDRON_CACHE_TTL_MS
-      );
+      const response = await cachedFetch(url, CAULDRON_CACHE_TTL_MS);
       const json: unknown = await response.json();
       const parsed = CauldronValueLockedSchema.safeParse(json);
       if (!parsed.success) {
@@ -45,15 +50,16 @@ export async function fetchCauldronPrices(
       }
       return { tokenId, data: parsed.data };
     } catch (error) {
-      // 404 = token not on Cauldron, other errors logged
-      if (!(error instanceof Error && error.message.includes('404'))) {
+      if (error instanceof HttpStatusError && error.status === 404) {
+        notOnCauldron.set(url, Date.now());
+      } else {
         console.error(`Cauldron fetch error for ${tokenId}:`, error);
       }
       return { tokenId, data: null };
     }
-  });
+  }
 
-  const responses = await Promise.all(fetchPromises);
+  const responses = await mapConcurrent(tokenIds, LOOKUP_CONCURRENCY, lookUpPrice);
 
   for (const { tokenId, data } of responses) {
     if (data) {
