@@ -3,6 +3,7 @@
   // them the same spend of the authhead. Closed, it shows its states; open, the details and the
   // actions. Which form is open and what is running are the page's, handed to every card.
   import { computed, inject, ref, watch } from 'vue'
+  import OwnAddressNote from 'src/components/general/OwnAddressNote.vue'
   import { identityActionStateKey, runIdentityAction, type CardAction, type Outcome } from './identityActions'
   import identityHistory from './identityHistory.vue'
   import { useStore } from 'src/stores/store'
@@ -902,7 +903,7 @@
         </select>
       </template>
       <div class="input-with-button">
-        <input v-model="destination" :placeholder="t('identities.transfer.destinationPlaceholder')">
+        <input v-model="destination" :placeholder="t('identities.transfer.destinationPlaceholder')" autocomplete="off" autocapitalize="none" spellcheck="false">
         <input
           @click="transferIdentity()"
           type="button"
@@ -910,6 +911,7 @@
           :disabled="busy || !destination"
         >
       </div>
+      <OwnAddressNote :address="destination" />
     </div>
 
     <div v-if="identity.status === 'heldViaKey'" class="section">
@@ -923,7 +925,7 @@
       <div v-if="isOpen('transferKey')" style="margin-top: 10px;">
         <div class="description">{{ t('identities.key.hint') }}</div>
         <div class="input-with-button">
-          <input v-model="keyDestination" :placeholder="t('identities.key.destinationPlaceholder')">
+          <input v-model="keyDestination" :placeholder="t('identities.key.destinationPlaceholder')" autocomplete="off" autocapitalize="none" spellcheck="false">
           <input
             @click="transferKey()"
             type="button"
@@ -931,6 +933,7 @@
             :disabled="busy || !keyDestination"
           >
         </div>
+        <OwnAddressNote :address="keyDestination" />
       </div>
     </div>
 
