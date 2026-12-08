@@ -122,7 +122,7 @@
     if (props.identity.genesisSupply === maxTokenSupply) {
       lines.push(t('identities.reserve.supplyOpenEnded'));
     } else if (token.amount) {
-      const amount = formatTokenAmountWithSymbol(token.amount, identityMetadata.value);
+      const amount = formatTokenAmountWithSymbol(token.amount, amountMetadata.value);
       lines.push(t('identities.reserve.supply', { amount }));
     }
     if (token.nft?.capability === 'minting') lines.push(t('identities.reserve.mintingNft'));
@@ -139,7 +139,7 @@
     if (!token || props.identity.genesisSupply !== maxTokenSupply) return undefined;
     const issued = maxTokenSupply - token.amount;
     if (issued <= 0n) return undefined;
-    return t('identities.reserve.issued', { amount: formatTokenAmountWithSymbol(issued, identityMetadata.value) });
+    return t('identities.reserve.issued', { amount: formatTokenAmountWithSymbol(issued, amountMetadata.value) });
   });
 
   // When the latest publication was mined: the chain's date, unlike the registry's own timestamp,
@@ -159,16 +159,21 @@
     const supply = props.identity.genesisSupply;
     if (!supply) return undefined;
     if (supply === maxTokenSupply) return t('identities.reserve.genesisSupplyOpenEnded');
-    const amount = formatTokenAmountWithSymbol(supply, identityMetadata.value);
+    const amount = formatTokenAmountWithSymbol(supply, amountMetadata.value);
     return t('identities.reserve.genesisSupply', { amount });
   });
 
-  const tokenDecimals = computed(() => identityMetadata.value?.token?.decimals ?? 0);
+  const tokenDecimals = computed(() => store.getTokenDecimals(props.identity.category));
+  // amounts are shown in the decimals the forms read them in, remembered ones included
+  const amountMetadata = computed(() => ({ token: { decimals: tokenDecimals.value, symbol: identityMetadata.value?.token?.symbol } }));
   const reserve = computed(() => identityUtxoOf(props.identity)?.token?.amount ?? 0n);
   // the typed form for the Max button, since an amount field takes no grouping; every amount the
   // card only shows is grouped and carries its symbol
-  const reserveInput = computed(() => toTypedAmount(formatTokenAmountFromBigInt(reserve.value, tokenDecimals.value)));
-  const reserveDisplay = computed(() => formatTokenAmountWithSymbol(reserve.value, identityMetadata.value));
+  const reserveInput = computed(() => {
+    if (tokenDecimals.value === undefined) return "";
+    return toTypedAmount(formatTokenAmountFromBigInt(reserve.value, tokenDecimals.value));
+  });
+  const reserveDisplay = computed(() => formatTokenAmountWithSymbol(reserve.value, amountMetadata.value));
 
   // each amount read in the decimals it was shown in then, which a publication between can change
   const reserveAmount = (amount: string | undefined, decimals: number | undefined) => {
@@ -329,6 +334,7 @@
     keyDestination.value = "";
     transferTokensAlong.value = false;
     currentRegistry.value = undefined;
+    if (action === 'issue' || action === 'addToReserve') store.retryTokenMetadata(props.identity.category);
     if (action !== 'publish' || !publication) return;
     // read what is published now, so the update can say what it changes
     const published = await fetchPublishedRegistry(publication.uris, settingsStore.ipfsGateway);
@@ -400,12 +406,13 @@
     if (!authUtxo?.token) return;
     await runAction('issue', async () => {
       const decimals = tokenDecimals.value;
+      if (decimals === undefined) throw new Error(t('tokenItem.errors.decimalsUnknown'));
       const amount = parseTokenAmountToBigInt(issueAmount.value, decimals);
       if (amount > reserve.value) throw new Error(t('identities.reserve.errors.overReserve'));
       const address = validateTokenRecipientAddress(issueDestination.value, store.wallet.networkPrefix);
       const confirmed = await confirmDialog(
         t('identities.reserve.issue.confirmTitle'),
-        t('identities.reserve.issue.confirmMessage', { amount: formatTokenAmountWithSymbol(amount, identityMetadata.value), address }),
+        t('identities.reserve.issue.confirmMessage', { amount: formatTokenAmountWithSymbol(amount, amountMetadata.value), address }),
         t('identities.reserve.issue.confirmButton')
       );
       if (!confirmed) return;
@@ -425,6 +432,7 @@
     if (!authUtxo?.token) return;
     await runAction('addToReserve', async () => {
       const decimals = tokenDecimals.value;
+      if (decimals === undefined) throw new Error(t('tokenItem.errors.decimalsUnknown'));
       const amount = parseTokenAmountToBigInt(addToReserveAmount.value, decimals);
       // fungible coins only: one carrying an NFT beside its amount is not what the reserve takes in
       const categoryUtxos = (store.spendableUtxos ?? []).filter(
@@ -434,7 +442,7 @@
       if (amount > available) throw new Error(t('identities.reserve.errors.overBalance'));
       const confirmed = await confirmDialog(
         t('identities.reserve.add.confirmTitle'),
-        t('identities.reserve.add.confirmMessage', { amount: formatTokenAmountWithSymbol(amount, identityMetadata.value) }),
+        t('identities.reserve.add.confirmMessage', { amount: formatTokenAmountWithSymbol(amount, amountMetadata.value) }),
         t('identities.reserve.add.confirmButton')
       );
       if (!confirmed) return;
@@ -824,6 +832,7 @@
 
     <div v-if="isOpen('issue')" class="section">
       <div class="description">{{ t('identities.reserve.issue.hint', { amount: reserveDisplay }) }}</div>
+      <div v-if="tokenDecimals === undefined" style="color: red;">{{ t('tokenItem.errors.decimalsUnknown') }}</div>
       <div class="issue-amount">
         <input v-model="issueAmount" inputmode="decimal" :placeholder="t('identities.reserve.issue.amountPlaceholder')">
         <button @click="issueAmount = reserveInput">{{ t('tokenItem.actions.max') }}</button>
@@ -852,6 +861,7 @@
 
     <div v-if="isOpen('addToReserve')" class="section">
       <div class="description">{{ t('identities.reserve.add.hint') }}</div>
+      <div v-if="tokenDecimals === undefined" style="color: red;">{{ t('tokenItem.errors.decimalsUnknown') }}</div>
       <div class="input-with-button">
         <input v-model="addToReserveAmount" inputmode="decimal" :placeholder="t('identities.reserve.add.amountPlaceholder')">
       </div>

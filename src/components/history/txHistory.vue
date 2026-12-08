@@ -341,7 +341,7 @@
               </div>
               <div class="tx-tokens" v-if="transaction.tokenAmountChanges.length">
                 <div class="token-chip" v-for="chip in tokenChangeChips(transaction, store.bcmrRegistries)" :key="chip.key">
-                  <template v-if="store.answeredMetadataCategories.has(chip.category)">
+                  <template v-if="store.metadataLookups.has(chip.category)">
                     <TokenIcon
                       :token-id="chip.category"
                       :icon-url="!settingsStore.disableTokenIcons ? store.tokenIconUrl(chip.category) : undefined"

@@ -30,7 +30,11 @@ export async function sendFungibleTokens(category: string, destination: string, 
   const recipient = validateTokenRecipientAddress(destination, store.wallet.networkPrefix);
   if(!typedAmount) throw new Error(t('tokenItem.errors.noValidAmount'));
   const tokenMetaData = store.bcmrRegistries?.[category];
-  const decimals = tokenMetaData?.token?.decimals ?? 0;
+  const decimals = store.getTokenDecimals(category);
+  if (decimals === undefined) {
+    store.retryTokenMetadata(category);
+    throw new Error(t('tokenItem.errors.decimalsUnknown'));
+  }
   const amountTokensInt = parseTokenAmountToBigInt(typedAmount, decimals);
   if(amountTokensInt <= 0n) throw new Error(t('tokenItem.errors.noValidAmount'));
   const amountSentFormatted = formatTokenAmount(amountTokensInt, decimals)

@@ -481,7 +481,8 @@
       "invalidStartingNumber": "invalid starting number",
       "commitmentMustBeHex": "nftCommitment '{commitment}' must be a hexadecimal",
       "noNftsSelected": "No NFTs selected",
-      "notCashaddress": "Not a cashaddress on current network"
+      "notCashaddress": "Not a cashaddress on current network",
+      "decimalsUnknown": "This token's metadata has not loaded, so its decimals are not known and an amount cannot be read safely. Reopen this form to look it up again."
     },
     "heldBack": "Held back from coin selection",
     "identity": {

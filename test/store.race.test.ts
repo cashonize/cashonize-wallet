@@ -137,8 +137,8 @@ describe('network switch race conditions', () => {
     const stale = createDeferred<Record<string, unknown>>()
     const fresh = createDeferred<Record<string, unknown>>()
     vi.mocked(mockFetchTokenMetadataFromIndexer)
-      .mockImplementationOnce((_list, _nft, _indexer, registries) => stale.promise.then(entries => Object.assign(registries, entries)))
-      .mockImplementationOnce((_list, _nft, _indexer, registries) => fresh.promise.then(entries => Object.assign(registries, entries)))
+      .mockImplementationOnce((_list, _nft, _indexer, registries) => stale.promise.then(entries => { Object.assign(registries, entries); return new Map() }))
+      .mockImplementationOnce((_list, _nft, _indexer, registries) => fresh.promise.then(entries => { Object.assign(registries, entries); return new Map() }))
 
     const store = useStore()
     await store.setWallet(createMockWallet() as never)
@@ -170,7 +170,7 @@ describe('network switch race conditions', () => {
     const metadataDeferred = createDeferred<Record<string, unknown>>()
     vi.mocked(mockFetchTokenMetadataFromIndexer)
       .mockReturnValueOnce(metadataDeferred.promise as never)
-      .mockResolvedValue({})
+      .mockResolvedValue(new Map())
     const wallet = createMockWallet()
     const tokenAmountChanges = [{ category: 'held', amount: 0n }, { category: 'spent', amount: -5n }]
     wallet.getHistory.mockResolvedValue([{ txid: 'tx', tokenAmountChanges }])
@@ -185,15 +185,15 @@ describe('network switch race conditions', () => {
       [{ category: 'spent', amount: 0n }],
     ])
 
-    metadataDeferred.resolve({})
+    metadataDeferred.resolve(new Map() as never)
     await init
   })
 
   // what a token amount on the wallet page waits for: without it a token no registry knows waits forever
-  it('marks a token answered once its lookup lands, with or without metadata, and not for a wallet since closed', async () => {
+  it('records what each lookup came back with, and nothing for a wallet since closed', async () => {
     vi.mocked(mockTokenListFromUtxos).mockReturnValue([{ category: 'held', nfts: [] }] as never)
-    const heldLookup = createDeferred<Record<string, unknown>>()
-    const historyLookup = createDeferred<Record<string, unknown>>()
+    const heldLookup = createDeferred<Map<string, string>>()
+    const historyLookup = createDeferred<Map<string, string>>()
     vi.mocked(mockFetchTokenMetadataFromIndexer)
       .mockReturnValueOnce(heldLookup.promise as never)
       .mockReturnValueOnce(historyLookup.promise as never)
@@ -204,18 +204,60 @@ describe('network switch race conditions', () => {
     await store.setWallet(wallet as never)
     const init = store.initializeWallet()
     await flushAsyncWork()
-    expect([...store.answeredMetadataCategories]).toEqual([])
+    expect([...store.metadataLookups]).toEqual([])
 
-    historyLookup.resolve({})
+    historyLookup.resolve(new Map([['spent', 'none']]))
     await flushAsyncWork()
-    expect([...store.answeredMetadataCategories]).toEqual(['spent'])
+    expect([...store.metadataLookups]).toEqual([['spent', 'none']])
 
     await store.resetWalletState()
-    expect([...store.answeredMetadataCategories]).toEqual([])
-    heldLookup.resolve({})
+    expect([...store.metadataLookups]).toEqual([])
+    heldLookup.resolve(new Map([['held', 'failed']]))
     await init
     await flushAsyncWork()
-    expect([...store.answeredMetadataCategories]).toEqual([])
+    expect([...store.metadataLookups]).toEqual([])
+  })
+
+  // the decimals a typed amount is read with: found once, they outlast a later failed lookup
+  it('remembers the decimals of found metadata for when a later lookup fails', async () => {
+    const category = 'aa'.repeat(32)
+    vi.mocked(mockFetchTokenMetadataFromIndexer)
+      .mockImplementationOnce((_list, _nft, _indexer, registries) => {
+        Object.assign(registries, { [category]: { name: 'Token', token: { category, symbol: 'TKN', decimals: 8 } } })
+        return Promise.resolve(new Map([[category, 'found' as const]]))
+      })
+    const store = useStore()
+    await store.setWallet(createMockWallet() as never)
+    await store.fetchTokenMetadata([{ category, amount: 0n }], false)
+    expect(JSON.parse(localStorageMock.getItem('tokenDecimals-mainnet') ?? '{}')).toEqual({ [category]: 8 })
+
+    vi.mocked(mockFetchTokenMetadataFromIndexer).mockResolvedValueOnce(new Map([[category, 'failed' as const]]))
+    store.reloadTokenMetadata()
+    await store.fetchTokenMetadata([{ category, amount: 0n }], false)
+    expect(store.bcmrRegistries[category]).toBeUndefined()
+    expect(store.getTokenDecimals(category)).toBe(8)
+  })
+
+  it('keeps an answer when a later lookup fails, and looks a failed one up again once', async () => {
+    const category = 'bb'.repeat(32)
+    vi.mocked(mockFetchTokenMetadataFromIndexer)
+      .mockResolvedValueOnce(new Map([[category, 'none' as const]]))
+      .mockResolvedValueOnce(new Map([[category, 'failed' as const]]))
+    const store = useStore()
+    await store.setWallet(createMockWallet() as never)
+    await store.fetchTokenMetadata([{ category, amount: 0n }], false)
+    await store.fetchTokenMetadata([{ category, amount: 0n }], false)
+    expect(store.getTokenDecimals(category)).toBe(0)
+
+    const failed = 'cc'.repeat(32)
+    vi.mocked(mockFetchTokenMetadataFromIndexer).mockResolvedValueOnce(new Map([[failed, 'failed' as const]]))
+    await store.fetchTokenMetadata([{ category: failed, amount: 0n }], false)
+    expect(store.getTokenDecimals(failed)).toBeUndefined()
+    const calls = vi.mocked(mockFetchTokenMetadataFromIndexer).mock.calls.length
+    store.retryTokenMetadata(failed)
+    store.retryTokenMetadata(failed)
+    store.retryTokenMetadata(category)
+    expect(vi.mocked(mockFetchTokenMetadataFromIndexer).mock.calls.length).toBe(calls + 1)
   })
 })
 
@@ -465,7 +507,7 @@ describe('subscriptions live before metadata and history', () => {
     expect(store.walletUtxos).toEqual([payment])
     // the change carries the coins, so the store reads none itself
     expect(wallet.getUtxos).toHaveBeenCalledTimes(1)
-    metadata.resolve({})
+    metadata.resolve(new Map() as never)
     await init
   })
 
@@ -477,8 +519,8 @@ describe('subscriptions live before metadata and history', () => {
     await store.setWallet(wallet as never)
     const opening = createDeferred<Record<string, unknown>>()
     vi.mocked(mockFetchTokenMetadataFromIndexer)
-      .mockImplementationOnce((_list, _nft, _indexer, registries) => opening.promise.then(entries => Object.assign(registries, entries)))
-      .mockImplementationOnce((_list, _nft, _indexer, registries) => Promise.resolve(Object.assign(registries, { bbbb: { name: 'B' } }) as never))
+      .mockImplementationOnce((_list, _nft, _indexer, registries) => opening.promise.then(entries => { Object.assign(registries, entries); return new Map() }))
+      .mockImplementationOnce((_list, _nft, _indexer, registries) => Promise.resolve(Object.assign(registries, { bbbb: { name: 'B' } })).then(() => new Map()))
 
     const init = store.initializeWallet()
     await flushAsyncWork()

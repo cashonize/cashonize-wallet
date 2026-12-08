@@ -481,7 +481,8 @@
       "invalidStartingNumber": "Ungültige Startnummer",
       "commitmentMustBeHex": "nftCommitment '{commitment}' muss hexadezimal sein",
       "noNftsSelected": "Keine NFTs ausgewählt",
-      "notCashaddress": "Keine cashaddress im aktuellen Netzwerk"
+      "notCashaddress": "Keine cashaddress im aktuellen Netzwerk",
+      "decimalsUnknown": "Die Metadaten dieses Tokens wurden nicht geladen, daher sind seine Dezimalstellen unbekannt und ein Betrag kann nicht sicher gelesen werden. Öffne dieses Formular erneut, um sie neu abzufragen."
     },
     "heldBack": "Zurückgehalten, von der Münzauswahl ausgenommen",
     "identity": {

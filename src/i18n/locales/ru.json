@@ -481,7 +481,8 @@
       "invalidStartingNumber": "недопустимый начальный номер",
       "commitmentMustBeHex": "nftCommitment «{commitment}» должен быть шестнадцатеричным",
       "noNftsSelected": "NFT не выбраны",
-      "notCashaddress": "Не cashaddress текущей сети"
+      "notCashaddress": "Не cashaddress текущей сети",
+      "decimalsUnknown": "Метаданные этого токена не загрузились, поэтому число его десятичных знаков неизвестно и сумму нельзя прочитать безопасно. Откройте эту форму снова, чтобы запросить их ещё раз."
     },
     "heldBack": "Исключено из выбора монет",
     "identity": {

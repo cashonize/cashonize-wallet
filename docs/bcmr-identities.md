@@ -259,7 +259,8 @@ only record (`utils/tools/identityUpdates.ts`).
   why the identities page resolves and verifies registries itself, and why a non-token
   identity's card shows no name yet: that would come from its registry, which nothing reads
   for display today (see the future items). What it is for is under The indexer's API over
-  fetching registries in full.
+  fetching registries in full. How the wallet uses its answers, and why a typed amount is only
+  read with known decimals: `docs/token-metadata.md`.
 - **Two indexers, not cross-checked.** What a card shows of an identity, its name, symbol,
   decimals and icon, comes from the token metadata indexer, which follows the authchain and
   fetches the registry by itself; where the chain is and what it last published comes from

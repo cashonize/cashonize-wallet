@@ -163,7 +163,7 @@
   }
 
   function heldAmount(option: TokenOption) {
-    const decimals = metadataFor(option.category)?.token?.decimals;
+    const decimals = store.getTokenDecimals(option.category);
     const symbol = metadataFor(option.category)?.token?.symbol ?? "";
     const amount = settingsStore.hideBalances ? hiddenAmount : formatTokenAmount(option.amount, decimals);
     return `${amount} ${symbol}`.trim();

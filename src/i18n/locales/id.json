@@ -481,7 +481,8 @@
       "invalidStartingNumber": "nomor awal tidak valid",
       "commitmentMustBeHex": "nftCommitment '{commitment}' harus berupa heksadesimal",
       "noNftsSelected": "Tidak ada NFT yang dipilih",
-      "notCashaddress": "Bukan cashaddress di jaringan saat ini"
+      "notCashaddress": "Bukan cashaddress di jaringan saat ini",
+      "decimalsUnknown": "Metadata token ini belum dimuat, jadi desimalnya belum diketahui dan jumlah tidak dapat dibaca dengan aman. Buka kembali formulir ini untuk mencarinya lagi."
     },
     "heldBack": "Ditahan dari pemilihan koin",
     "identity": {

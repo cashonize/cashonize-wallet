@@ -68,10 +68,14 @@ vi.mock('src/utils/errorHandling', async (importOriginal) => ({
   isQuotaExceededError: (await importOriginal<typeof ErrorHandling>()).isQuotaExceededError,
   displayAndLogError: vi.fn(),
 }))
-vi.mock('src/utils/cacheUtils', () => ({ cachedFetch: vi.fn() }))
+vi.mock('src/utils/cacheUtils', async (importOriginal) => ({
+  ...await importOriginal<typeof CacheUtils>(),
+  cachedFetch: vi.fn(),
+}))
 
 import { Notify } from 'quasar'
 import type * as ErrorHandling from '../src/utils/errorHandling'
+import type * as CacheUtils from '../src/utils/cacheUtils'
 import { useStore } from '../src/stores/store'
 import { outpointOf } from '../src/utils/wallet/reservedUtxos'
 
