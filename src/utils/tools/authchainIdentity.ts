@@ -264,7 +264,9 @@ export function describeChainLinks(links: AuthchainLink[]): DescribedLink[] {
   let previousLock: string | undefined;
   return links.map((link, index) => {
     const linkOutput = identityOutputOf(link);
-    const reserve = BigInt(linkOutput?.fungible_token_amount ?? 0);
+    // only the identity's own category is its reserve: output 0 can carry any token
+    const ownToken = category !== undefined && !!linkOutput?.token_category && byteaToHex(linkOutput.token_category) === category;
+    const reserve = ownToken ? BigInt(linkOutput.fungible_token_amount ?? 0) : 0n;
     const reserveDelta = reserve - previousReserve;
     const publication = findPublication(link.outputs.map(output => byteaToHex(output.locking_bytecode)));
     const movedAddress = previousLock !== undefined && linkOutput?.locking_bytecode !== previousLock;
@@ -274,7 +276,7 @@ export function describeChainLinks(links: AuthchainLink[]): DescribedLink[] {
     // that keeps a minting NFT behind looks the same and reads as a mint: telling those apart
     // needs the wallet's addresses, which this does not have.
     const minted = link.outputs.filter(output =>
-      output.output_index !== "0" && output.token_category && output.token_category === linkOutput?.token_category
+      output.output_index !== "0" && output.token_category && byteaToHex(output.token_category) === category
     ).length;
     // an identity output nothing can spend ends the chain: the same test the resolve's status uses
     const burned = linkOutput !== undefined && isOpReturn(byteaToHex(linkOutput.locking_bytecode));

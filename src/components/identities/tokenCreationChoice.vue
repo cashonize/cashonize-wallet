@@ -22,26 +22,26 @@
 <template>
   <div>{{ t('createTokens.home.intro') }}</div>
   <div class="home-cards">
-    <div class="home-card" :class="{ selected: selectedHome === 'wallet' }" @click="selectedHome = 'wallet'">
-      <div class="home-card-title">
+    <button type="button" class="plain-button home-card" :class="{ selected: selectedHome === 'wallet' }" :aria-pressed="selectedHome === 'wallet'" @click="selectedHome = 'wallet'">
+      <span class="home-card-title">
         <span class="home-radio"></span>
         <b>{{ t('createTokens.home.wallet') }}</b>
         <img src="images/cashonize-icon.png" class="home-mark">
-      </div>
-      <div v-for="line in cardLines" :key="line">
+      </span>
+      <span v-for="line in cardLines" :key="line" class="home-card-line">
         <b>{{ t(`createTokens.home.cardLeads.${line}`) }}</b> {{ t(`createTokens.home.walletLines.${line}`) }}
-      </div>
-    </div>
-    <div v-if="CASHTOKENS_STUDIO_URL[store.network]" class="home-card" :class="{ selected: selectedHome === 'studio' }" @click="selectedHome = 'studio'">
-      <div class="home-card-title">
+      </span>
+    </button>
+    <button v-if="CASHTOKENS_STUDIO_URL[store.network]" type="button" class="plain-button home-card" :class="{ selected: selectedHome === 'studio' }" :aria-pressed="selectedHome === 'studio'" @click="selectedHome = 'studio'">
+      <span class="home-card-title">
         <span class="home-radio"></span>
         <b>{{ t('createTokens.home.studio') }}</b>
         <img src="images/studio.png" class="home-mark">
-      </div>
-      <div v-for="line in cardLines" :key="line">
+      </span>
+      <span v-for="line in cardLines" :key="line" class="home-card-line">
         <b>{{ t(`createTokens.home.cardLeads.${line}`) }}</b> {{ t(`createTokens.home.studioLines.${line}`) }}
-      </div>
-    </div>
+      </span>
+    </button>
   </div>
   <div v-if="selectedHome" class="section home-rows">
     <div v-for="row in homeRows" :key="row">
@@ -84,6 +84,9 @@
   margin: 20px -1.25rem 0;
 }
 .home-card {
+  display: block;
+  width: 100%;
+  text-align: left;
   padding: 12px;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -99,10 +102,11 @@
   border-color: var(--color-primary);
   cursor: default;
 }
-.home-card > div {
+.home-card-line {
+  display: block;
   margin-top: 3px;
 }
-.home-card > .home-card-title + div {
+.home-card > .home-card-title + .home-card-line {
   margin-top: 6px;
 }
 .home-card-title {

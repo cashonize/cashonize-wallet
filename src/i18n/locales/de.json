@@ -1982,6 +1982,7 @@
     },
     "unnamedIdentity": "Identität ohne Namen",
     "authheadLabel": "Identitäts-UTXO:",
+    "details": "Details",
     "authheadAmount": "Enthält {amount}",
     "status": {
       "held": "Von diesem Wallet kontrolliert",
@@ -2230,7 +2231,8 @@
       "title": "Aus dieser Liste entfernen?",
       "message": "Die Identität wird von dieser Liste entfernt. Füge sie über ihre Authbase wieder hinzu.",
       "messageHeld": "Die Identität wird von dieser Liste entfernt und ihr UTXO nicht mehr von der Münzauswahl ausgenommen, sodass die nächste gewöhnliche Sendung ihn ausgeben und die Identität dem Empfänger übergeben kann. Dieses Wallet hält ihn nicht mehr von selbst zurück; füge sie über ihre Authbase wieder hinzu.",
-      "button": "Entfernen"
+      "button": "Entfernen",
+      "unresolved": "Möglich, sobald diese Identität wieder abgefragt werden kann: bis dahin weiß das Wallet nicht, welchen Coin es zurückhält"
     },
     "errors": {
       "invalidCategory": "Das ist keine Transaktions-Id. Füge die 64-stellige Authbase, eine Token-Id oder die Kategorie eines AuthKeys ein.",

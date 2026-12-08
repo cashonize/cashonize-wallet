@@ -46,9 +46,9 @@
         :placeholder="t('identities.publish.uriPlaceholder')"
         @input="setRow(index, ($event.target as HTMLInputElement).value)"
       >
-      <span v-if="rows.length > 1" class="remove-uri" @click="removeRow(index)">
+      <button v-if="rows.length > 1" type="button" class="plain-button remove-uri" @click="removeRow(index)">
         {{ t('identities.publish.removeLocation') }}
-      </span>
+      </button>
     </div>
     <div v-if="rowNote(row)" class="description publish-uri-note">{{ rowNote(row) }}</div>
   </div>

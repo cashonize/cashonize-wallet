@@ -1982,6 +1982,7 @@
     },
     "unnamedIdentity": "Identité sans nom",
     "authheadLabel": "UTXO de l'identité :",
+    "details": "Détails",
     "authheadAmount": "Contient {amount}",
     "status": {
       "held": "Contrôlée par ce portefeuille",
@@ -2230,7 +2231,8 @@
       "title": "Retirer de cette liste ?",
       "message": "L'identité est retirée de cette liste. Rajoutez-la par son authbase.",
       "messageHeld": "L'identité est retirée de cette liste et son UTXO n'est plus écarté de la sélection des pièces : le prochain envoi ordinaire peut le dépenser et remettre l'identité à qui reçoit cet envoi. Ce portefeuille ne le retiendra plus de lui-même ; rajoutez-la par son authbase.",
-      "button": "Retirer"
+      "button": "Retirer",
+      "unresolved": "Possible une fois que cette identité pourra de nouveau être consultée : d'ici là, le portefeuille ne sait pas quelle pièce il retient"
     },
     "errors": {
       "invalidCategory": "Ce n'est pas un id de transaction. Collez l'authbase de 64 caractères, un id de token, ou la catégorie d'une AuthKey.",

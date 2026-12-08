@@ -1982,6 +1982,7 @@
     },
     "unnamedIdentity": "Identidad sin nombre",
     "authheadLabel": "UTXO de la identidad:",
+    "details": "Detalles",
     "authheadAmount": "Contiene {amount}",
     "status": {
       "held": "Controlada por esta billetera",
@@ -2230,7 +2231,8 @@
       "title": "¿Quitar de esta lista?",
       "message": "La identidad se quita de esta lista. Vuelve a añadirla por su authbase.",
       "messageHeld": "La identidad se quita de esta lista y su UTXO deja de estar fuera de la selección de monedas, así que el siguiente envío ordinario puede gastarlo y entregar la identidad a quien lo reciba. Esta billetera no volverá a retenerlo por su cuenta; vuelve a añadirla por su authbase.",
-      "button": "Quitar"
+      "button": "Quitar",
+      "unresolved": "Disponible cuando esta identidad se pueda consultar de nuevo: hasta entonces la billetera no sabe qué moneda retiene"
     },
     "errors": {
       "invalidCategory": "Eso no es un id de transacción. Pega la authbase de 64 caracteres, un id de token o la categoría de una AuthKey.",

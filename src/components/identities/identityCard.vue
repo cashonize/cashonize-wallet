@@ -166,7 +166,11 @@
   const tokenDecimals = computed(() => store.getTokenDecimals(props.identity.category));
   // amounts are shown in the decimals the forms read them in, remembered ones included
   const amountMetadata = computed(() => ({ token: { decimals: tokenDecimals.value, symbol: identityMetadata.value?.token?.symbol } }));
-  const reserve = computed(() => identityUtxoOf(props.identity)?.token?.amount ?? 0n);
+  // only the identity's own category is its reserve: output 0 can carry any token
+  const reserve = computed(() => {
+    const token = identityUtxoOf(props.identity)?.token;
+    return token?.category === props.identity.category ? token.amount ?? 0n : 0n;
+  });
   // the typed form for the Max button, since an amount field takes no grouping; every amount the
   // card only shows is grouped and carries its symbol
   const reserveInput = computed(() => {
@@ -580,9 +584,9 @@
         <!-- the copy region is the hash alone, so a tap that misses it lands on nothing -->
         <div class="identity-authbase">
           <span class="description">{{ t('identities.authbaseLabel') }}</span>
-          <span class="copy-target" :title="identity.category" @click="copyToClipboard(identity.category)">
+          <button type="button" class="plain-button copy-target" :title="identity.category" @click="copyToClipboard(identity.category)">
             <span class="mono">{{ shortHash(identity.category) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-          </span>
+          </button>
         </div>
       </div>
       <span class="identity-state">
@@ -599,7 +603,9 @@
           </div>
         </InfoPopup>
       </span>
-      <q-icon name="expand_more" class="chevron" :class="{ open: expanded }" @click="emit('toggle')" />
+      <button type="button" class="plain-button chevron" :aria-expanded="expanded" :aria-label="t('identities.details')" @click="emit('toggle')">
+        <q-icon name="expand_more" class="chevron-icon" :class="{ open: expanded }" />
+      </button>
     </div>
 
     <div v-if="carriesLine">{{ carriesLine }}</div>
@@ -636,37 +642,41 @@
         <div style="max-width: 300px;">{{ t('identities.reserve.openEndedHelp', { max: formatDecimal(maxTokenSupply) }) }}</div>
       </InfoPopup>
     </div>
-    <div
+    <button
       v-if="identity.authheadTxid"
-      class="copy-target"
+      type="button"
+      class="plain-button copy-target"
       :title="`${identity.authheadTxid}:0`"
       @click="copyToClipboard(`${identity.authheadTxid}:0`)"
     >
       <span class="description">{{ t('identities.authheadLabel') }}</span>
       <span class="mono">{{ shortHash(identity.authheadTxid) }}:0<img class="copyIcon" src="images/copyGrey.svg"></span>
-    </div>
+    </button>
     <div v-if="identityValue !== undefined">
       {{ t('identities.authheadAmount', { amount: bchOf(identityValue) }) }}
     </div>
-    <div v-if="location" class="copy-target" :title="location.text" @click="copyToClipboard(location.text)">
+    <div v-if="location" class="location-line">
       <span class="description">
         {{ t(location.kind === 'script' ? 'identities.locationScriptLabel' : 'identities.locationLabel') }}
         <InfoPopup v-if="identity.guardedBy">
           <div style="max-width: 300px;">{{ t('identities.key.guardHelp') }}</div>
         </InfoPopup>
       </span>
-      <span class="mono">{{ shortHash(location.text) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
+      <button type="button" class="plain-button copy-target mono" :title="location.text" @click="copyToClipboard(location.text)">
+        {{ shortHash(location.text) }}<img class="copyIcon" src="images/copyGrey.svg">
+      </button>
     </div>
     <!-- shown whether or not the AuthKey is here: a watched identity's says which NFT would give control -->
-    <div
+    <button
       v-if="identity.guardedBy"
-      class="copy-target"
+      type="button"
+      class="plain-button copy-target"
       :title="identity.guardedBy"
       @click="copyToClipboard(identity.guardedBy)"
     >
       <span class="description">{{ t('identities.key.categoryLabel') }}</span>
       <span class="mono">{{ shortHash(identity.guardedBy) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-    </div>
+    </button>
 
     <div class="section">
       <div>
@@ -700,14 +710,14 @@
             <span v-else-if="removable && checkingPublication" class="publication-badge muted checking">{{ t('identities.publication.checking') }}</span>
           </div>
         </div>
-        <div class="copy-target" :title="identity.publication.hash" @click="copyToClipboard(identity.publication.hash)">
+        <button type="button" class="plain-button copy-target" :title="identity.publication.hash" @click="copyToClipboard(identity.publication.hash)">
           <span class="description">{{ t('identities.publication.hash') }}</span>
           <span class="mono">{{ shortHash(identity.publication.hash) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </div>
+        </button>
         <div v-if="hasDrifted" class="description" style="margin-top: 6px;">
           <i18n-t keypath="identities.publication.driftedPrompt" tag="span">
             <template #link>
-              <span class="action-link" @click="toggleAction('publish')">{{ t('identities.publication.driftedLink') }}</span>
+              <button type="button" class="plain-button action-link" @click="toggleAction('publish')">{{ t('identities.publication.driftedLink') }}</button>
             </template>
           </i18n-t>
         </div>
@@ -718,19 +728,19 @@
     <div class="actionBar identity-action-row">
       <div class="identity-actions">
         <template v-if="identity.authUtxo">
-          <span @click="toggleAction('publish')" style="white-space: nowrap;">
+          <button type="button" class="plain-button" :aria-expanded="isOpen('publish')" @click="toggleAction('publish')">
             <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'">
             {{ t('identities.publish.action') }}
-          </span>
+          </button>
           <!-- a reserve needs fungible supply, which the genesis decides, not what the wallet holds today -->
-          <span v-if="identity.fungibleSupply && reserve > 0n" @click="toggleAction('issue')" style="white-space: nowrap;">
+          <button v-if="identity.fungibleSupply && reserve > 0n" type="button" class="plain-button" :aria-expanded="isOpen('issue')" @click="toggleAction('issue')">
             <img class="icon" :src="settingsStore.darkMode? 'images/minus-square-lightGrey.svg' : 'images/minus-square.svg'">
             {{ t('identities.reserve.issue.action') }}
-          </span>
-          <span @click="toggleAction('transfer')" style="white-space: nowrap;">
+          </button>
+          <button type="button" class="plain-button" :aria-expanded="isOpen('transfer')" @click="toggleAction('transfer')">
             <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
             {{ t('identities.transfer.action') }}
-          </span>
+          </button>
         </template>
         <template v-if="identity.status === 'heldViaKey' && CASHTOKENS_STUDIO_URL[store.network]">
           <a :href="CASHTOKENS_STUDIO_URL[store.network]" target="_blank" style="white-space: nowrap;">
@@ -739,21 +749,22 @@
             <q-icon name="open_in_new" size="20px" />
             {{ t('identities.key.manageOnStudio') }}
           </a>
-          <span @click="toggleAction('transferKey')" style="white-space: nowrap;">
+          <button type="button" class="plain-button" :aria-expanded="isOpen('transferKey')" @click="toggleAction('transferKey')">
             <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'">
             {{ t('identities.key.action') }}
-          </span>
+          </button>
         </template>
-        <span @click="toggleHistory()" style="white-space: nowrap;">
+        <button type="button" class="plain-button" :aria-expanded="historyOpen" @click="toggleHistory()">
           <q-icon name="history" size="20px" />
           {{ historyLabel }}
-        </span>
+        </button>
       </div>
-      <q-icon name="more_vert" size="22px" class="identity-menu-trigger">
+      <button type="button" class="plain-button identity-menu-trigger" aria-haspopup="menu" :aria-label="t('addressManagement.moreActions')">
+        <q-icon name="more_vert" size="22px" />
         <q-menu anchor="bottom right" self="top right">
           <q-list dense>
             <q-item
-              v-if="identity.authUtxo && identity.fungibleSupply"
+              v-if="identity.authUtxo?.token?.category === identity.category && identity.fungibleSupply"
               clickable
               v-close-popup
               @click="toggleAction('addToReserve')"
@@ -774,15 +785,19 @@
             <q-item
               v-if="removable && identity.status !== 'heldViaKey'"
               clickable
-              v-close-popup
+              :disable="!identitiesStore.canRemove(identity)"
+              v-close-popup="identitiesStore.canRemove(identity)"
               @click="removeIdentity()"
             >
               <q-item-section avatar><q-icon name="delete" size="18px" /></q-item-section>
-              <q-item-section>{{ t('identities.remove.button') }}</q-item-section>
+              <q-item-section>
+                <q-item-label>{{ t('identities.remove.button') }}</q-item-label>
+                <q-item-label v-if="!identitiesStore.canRemove(identity)" caption>{{ t('identities.remove.unresolved') }}</q-item-label>
+              </q-item-section>
             </q-item>
           </q-list>
         </q-menu>
-      </q-icon>
+      </button>
     </div>
 
     <div v-if="isOpen('publish')" class="section">
@@ -900,9 +915,9 @@
     <div v-if="identity.status === 'heldViaKey'" class="section">
       <div>
         {{ t('identities.key.what') }}
-        <span v-if="identity.guardedBy" class="action-link" @click="openInTokenList(identity.guardedBy)">
+        <button v-if="identity.guardedBy" type="button" class="plain-button action-link" @click="openInTokenList(identity.guardedBy)">
           {{ t('identities.key.viewInTokenList') }}
-        </span>
+        </button>
       </div>
       <div class="description" style="margin-top: 6px;">{{ t('identities.key.manageHint') }}</div>
       <div v-if="isOpen('transferKey')" style="margin-top: 10px;">
@@ -951,6 +966,8 @@
   padding: 8px;
   margin: -8px;
   cursor: pointer;
+}
+.chevron-icon {
   transition: transform 0.2s;
 }
 /* a phone has no room for the state beside the title, so it goes under it, indented past
@@ -974,7 +991,7 @@
     grid-column: 3;
   }
 }
-.chevron.open {
+.chevron-icon.open {
   transform: rotate(180deg);
 }
 .identity-status {
@@ -1083,9 +1100,10 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-.identity-actions > span,
+.identity-actions > button,
 .identity-actions > a {
   margin: 0;
+  white-space: nowrap;
 }
 @media only screen and (max-width: 570px) {
   .identity-actions {
@@ -1105,6 +1123,14 @@
 .identity-menu-trigger {
   cursor: pointer;
   flex: none;
+  margin: 0;
+}
+/* a copy line whose label holds a popup: laid out like .copy-target, copied by its value alone */
+.location-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .pick-address {
   flex: none;

@@ -319,6 +319,21 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
   })
 
+  // with following on the open asks at most a hundred held categories, and a key past them would
+  // otherwise wait for a page visit to be held back
+  it('asks about a held key ahead of the open cap when following', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '0') })
+    const key = authKeyUtxo(categoryA)
+    const { store, identitiesStore } = await startStore([key])
+    const otherCategories = Array.from({ length: 120 }, (_, index) => index.toString(16).padStart(64, '0'))
+    store.tokenList = [...otherCategories.map(category => ({ category, amount: 1n })), { category: categoryA, amount: 0n }]
+
+    await identitiesStore.followTokenIdentities('open')
+
+    expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
+    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+  })
+
   // a followed identity held elsewhere is neither listed nor news, and a category the server
   // does not know is left out of the group rather than shown as an answer
   it('follows the identity of a held token without listing it', async () => {
@@ -1114,6 +1129,44 @@ describe('auth reservations follow the authchain', () => {
 
     expect(store.reservedUtxos).toEqual({})
     expect(store.spendableUtxos).toEqual([authUtxo])
+  })
+})
+
+describe('removing an unresolved identity', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorageMock.clear()
+    setActivePinia(createPinia())
+    localStorageMock.setItem('network', 'mainnet')
+  })
+
+  // its state names no coin, so a removal now would leave the coin it holds back with no card
+  it('is refused, and the coin stays held and listed', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    listIdentities([categoryA])
+    const authUtxo = utxo(authheadA, 0)
+    const { store, identitiesStore } = await startStore([authUtxo])
+    await identitiesStore.refreshIdentities()
+    stubAuthheadQueries({})
+    await identitiesStore.refreshIdentities()
+
+    await expect(identitiesStore.removeIdentity(categoryA)).rejects.toThrow()
+    expect(identitiesStore.identityCategories).toEqual([categoryA])
+    expect(store.reservedUtxos[outpointOf(authUtxo)]).toBe('auth')
+  })
+
+  it('goes ahead for one that was watched, which holds no coin here', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    listIdentities([categoryA])
+    const { identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+    stubAuthheadQueries({})
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('unresolved')
+
+    await identitiesStore.removeIdentity(categoryA)
+
+    expect(identitiesStore.identityCategories).toEqual([])
   })
 })
 

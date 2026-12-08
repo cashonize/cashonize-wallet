@@ -34,9 +34,9 @@
   <div class="closed-line description">
     <img src="images/check-circle.svg" class="step-check">
     <span>{{ t('createTokens.plannedTokenId') }}</span>
-    <span class="copy-target" @click="copyToClipboard(created.category)">
+    <button type="button" class="plain-button copy-target" @click="copyToClipboard(created.category)">
       <span class="mono">{{ truncateHash(created.category) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-    </span>
+    </button>
   </div>
   <div class="closed-line description">
     <img src="images/check-circle.svg" class="step-check">
@@ -53,9 +53,9 @@
     <TokenIcon :key="created.category" :token-id="created.category" :icon-url="created.iconUrl" :size="48" class="pop" />
     <div>
       <div v-if="created.name"><b>{{ created.symbol ? `${created.name} (${created.symbol})` : created.name }}</b></div>
-      <div v-else class="copy-target" @click="copyToClipboard(created.category)">
+      <button v-else type="button" class="plain-button copy-target" @click="copyToClipboard(created.category)">
         <span class="mono">{{ truncateHash(created.category) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-      </div>
+      </button>
       <div v-if="created.hasSupply">{{ t('createTokens.created.supply', { amount: createdAmount(created.supply) }) }}</div>
       <div v-else>{{ t('createTokens.created.mintingNft') }}</div>
       <div v-if="created.hasSupply">
@@ -68,7 +68,7 @@
   <div v-if="!created.name" style="margin-top: 10px;">
     <i18n-t keypath="createTokens.created.untilPublished" tag="span">
       <template #link>
-        <span class="action-link" @click="store.changeView(19)">{{ t('createTokens.created.untilPublishedLink') }}</span>
+        <button type="button" class="plain-button action-link" @click="store.changeView(19)">{{ t('createTokens.created.untilPublishedLink') }}</button>
       </template>
     </i18n-t>
   </div>
@@ -81,7 +81,7 @@
       {{ t('createTokens.created.viewTransaction') }}
       <img :src="settingsStore.darkMode ? 'images/external-link-grey.svg' : 'images/external-link.svg'" style="vertical-align: sub;">
     </a>
-    <span class="action-link" @click="emit('startOver')">{{ t('createTokens.created.createAnother') }}</span>
+    <button type="button" class="plain-button action-link" @click="emit('startOver')">{{ t('createTokens.created.createAnother') }}</button>
   </div>
 </template>
 

@@ -105,11 +105,13 @@
         <template v-else>
           <div v-if="!candidates.length" class="description">{{ t('createTokens.genesisInput.none') }}</div>
           <div v-else class="coin-list">
-            <div
+            <button
               v-for="coin in candidates"
               :key="outpointOf(coin)"
-              class="coin-row"
+              type="button"
+              class="plain-button coin-row"
               :class="{ picked: outpointOf(coin) === pickedOutpoint }"
+              :aria-pressed="outpointOf(coin) === pickedOutpoint"
               @click="pickedOutpoint = outpointOf(coin)"
             >
               <TokenIcon :token-id="coin.txid" :size="24" />
@@ -117,7 +119,7 @@
               <span>{{ bchOf(coin.satoshis) }}</span>
               <span v-if="store.addressLabels[coin.address]" class="description">{{ store.addressLabels[coin.address] }}</span>
               <span v-if="!coin.height" class="description">{{ t('createTokens.genesisInput.unconfirmed') }}</span>
-            </div>
+            </button>
           </div>
         </template>
       </details>
@@ -126,11 +128,11 @@
     <div v-else-if="pickedUtxo" class="closed-line description">
       <img src="images/check-circle.svg" class="step-check pop">
       <span>{{ pickedLabel }}</span>
-      <span class="copy-target" @click="copyToClipboard(pickedUtxo.txid)">
+      <button type="button" class="plain-button copy-target" @click="copyToClipboard(pickedUtxo.txid)">
         <span class="mono">{{ truncateHash(pickedUtxo.txid) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-      </span>
+      </button>
       <span>·</span>
-      <span class="action-link" @click="editing = true">{{ t('createTokens.change') }}</span>
+      <button type="button" class="plain-button action-link" @click="editing = true">{{ t('createTokens.change') }}</button>
     </div>
   </div>
 </template>
@@ -144,6 +146,7 @@
 }
 .coin-row {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 10px;
   padding: 6px 8px;

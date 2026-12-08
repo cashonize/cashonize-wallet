@@ -297,9 +297,9 @@
       <template v-else>
       <tokenCreationChoice v-if="!homeConfirmed" @continue="homeConfirmed = true" />
       <template v-else>
-        <div style="margin-bottom: 15px; cursor: pointer;" @click="changeHome()">
+        <button type="button" class="plain-button" style="display: block; margin-bottom: 15px;" @click="changeHome()">
           ← {{ t('common.actions.back') }}
-        </div>
+        </button>
         <div>{{ t('createTokens.home.chosen') }}</div>
       </template>
 
@@ -314,10 +314,10 @@
       >
         <div v-if="plannedCategory" class="planned-category">
           <TokenIcon :key="plannedCategory" :token-id="plannedCategory" :size="40" />
-          <div class="copy-target" @click="copyToClipboard(plannedCategory)">
+          <button type="button" class="plain-button copy-target" @click="copyToClipboard(plannedCategory)">
             <span class="description">{{ t('createTokens.plannedTokenId') }}</span>
             <span class="mono">{{ truncateHash(plannedCategory) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-          </div>
+          </button>
         </div>
       </genesisInputPicker>
       <template v-if="utxoStepOpen">
@@ -388,7 +388,7 @@
         <img src="images/check-circle.svg" class="step-check pop">
         <span>{{ shapeSummary }}</span>
         <span>·</span>
-        <span class="action-link" @click="shapeStepOpen = true">{{ t('createTokens.change') }}</span>
+        <button type="button" class="plain-button action-link" @click="shapeStepOpen = true">{{ t('createTokens.change') }}</button>
       </div>
 
       <div v-if="!utxoStepOpen && !shapeStepOpen" class="section">

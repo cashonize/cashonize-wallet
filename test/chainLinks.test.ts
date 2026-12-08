@@ -54,6 +54,22 @@ describe('describeChainLinks', () => {
     expect(described.map(link => link.kind)).toEqual(['authbase', 'operation'])
   })
 
+  // output 0 can carry another category's tokens, which are neither this identity's reserve nor its mints
+  it("reads no reserve or mints from another category's tokens on the identity output", () => {
+    const otherCategory = 'ee'.repeat(32)
+    const otherTokenOutput: AuthchainLink['outputs'] = [{
+      output_index: '1', locking_bytecode: ownerLock, token_category: `\\x${category}`, fungible_token_amount: '5',
+    }]
+    const described = describeChainLinks([
+      link(otherCategory, { reserve: null }),
+      link('bb'.repeat(32), { reserve: '500' }),
+      link('cc'.repeat(32), { reserve: '500' }, otherTokenOutput),
+    ])
+
+    expect(described.map(link => link.reserveDelta)).toEqual([0n, 0n, 0n])
+    expect(described[2]?.kind).toBe('operation')
+  })
+
   // an identity output nothing can spend ends the chain, whatever else the link did
   it('marks a link whose identity output is an OP_RETURN as the burn, on top of its kind', () => {
     const described = describeChainLinks([

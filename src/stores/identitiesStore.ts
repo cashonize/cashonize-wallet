@@ -262,6 +262,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     );
     const history = held.length ? await mainStore.wallet.getHistory({ count: -1 }) : [];
     if (mainStore.walletSwitchedSince(started)) return;
+    if (identities.value?.some(identity => identity.status === 'unresolved')) return;
     for (const category of contractStateIdentities(history, held)) {
       if (mainStore.walletSwitchedSince(started)) return;
       unseenIdentities.value = removeFromIdentityList('unseen', ...walletKey(), category);
@@ -573,8 +574,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
         .filter(category => !identityCategories.value.includes(category) && !dismissedIdentities.value.includes(category));
       // Which of them to ask: every held category on a visit, up to the cap at open, and with
       // following off only the categories a held NFT of a Studio AuthKey's shape belongs to, so an
-      // AuthKey handed to this wallet is recognised and held back whatever the setting says.
-      let categoriesToResolve = heldTokenCategories;
+      // AuthKey handed to this wallet is recognised and held back whatever the setting says: with
+      // following on, the keys go first, ahead of the cap.
+      const keyCategories = heldTokenCategories.filter(category => currentUtxos.some(utxo => isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT)));
+      let categoriesToResolve = [...keyCategories, ...heldTokenCategories.filter(category => !keyCategories.includes(category))];
       // the count runs against every held category, so the open's lookup and the visit's after it
       // read as one: the visit's starts where the open's ended
       let alreadyAnswered = 0;
@@ -582,20 +585,21 @@ export const useIdentitiesStore = defineStore('identities', () => {
       // with the update notices on, every held token is checked at open: they were asked for, and a
       // notice that waits for a page visit past the cap is one the user does not get
       const capped = scope === 'open' && !settingsStore.identityNotificationTypes.length;
-      if (capped) categoriesToResolve = heldTokenCategories.slice(0, followedPerOpenCap);
+      if (capped) categoriesToResolve = categoriesToResolve.slice(0, followedPerOpenCap);
       // a list emptied meanwhile, the setting turned off and on, holds no answers to skip for
       if (scope === 'all' && answeredSince !== undefined && followedTokenIdentities.value) {
         categoriesToResolve = heldTokenCategories.filter(category => (followedAnsweredAt.get(category) ?? 0) < answeredSince);
         alreadyAnswered = heldTokenCategories.length - categoriesToResolve.length;
       }
       if (scope === 'keys') {
-        categoriesToResolve = heldTokenCategories.filter(category => currentUtxos.some(utxo => isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT)));
+        categoriesToResolve = keyCategories;
         total = categoriesToResolve.length;
       }
       const started = mainStore.currentInitializationToken();
       const withElectrum = scope === 'keys' || !mainStore.chaingraph;
       let resolved: IdentityState[] = [];
       let answeredCategories: string[] = [];
+      let outage: string | undefined;
       if (categoriesToResolve.length) {
         let onProgress: ((done: number) => void) | undefined;
         if (total > authheadBatchSize) {
@@ -610,16 +614,25 @@ export const useIdentitiesStore = defineStore('identities', () => {
         } finally {
           if (!mainStore.walletSwitchedSince(started)) followProgress.value = undefined;
         }
+        // the outage is Chaingraph's answer, before a key is asked again over electrum below
+        outage = outageReason(resolved);
+        const unresolvedKeys = withElectrum ? [] : resolved
+          .filter(identity => identity.status === 'unresolved' && keyCategories.includes(identity.category))
+          .map(identity => identity.category);
+        if (unresolvedKeys.length && !mainStore.walletSwitchedSince(started)) {
+          const retried = await resolveIdentities(unresolvedKeys, authchainBackends(true), currentUtxos, extraKeyCategories, false);
+          resolved = resolved.map(identity => retried.find(answer => answer.category === identity.category) ?? identity);
+        }
         // the categories asked, before an AuthKey's gives way to the identity it guards
         answeredCategories = resolved.filter(identity => identity.status !== 'unresolved').map(identity => identity.category);
         // An AuthKey's chain ends at the authhead of the identity it guards, so what was asked
         // about was the AuthKey and what comes back names the identity: it is that identity, with
         // its own metadata, that belongs on the list. In every scope, since a held AuthKey is a
-        // held token category like any other and reaches the ordinary batch when following is on.
-        resolved = await resolveBehindAuthKeys(resolved, withElectrum);
+        // held token category like any other and reaches the ordinary batch when following is on,
+        // and with electrum as the fallback: those identities are few, and each a coin to hold back.
+        resolved = await resolveBehindAuthKeys(resolved, true);
       }
       if (mainStore.walletSwitchedSince(started)) return;
-      const outage = outageReason(resolved);
       if (outage && scope === 'open') openCheckError.value = outage;
       // what was not asked this time keeps its last answer, as long as the token is still held
       const next = (followedTokenIdentities.value ?? []).filter(
@@ -860,7 +873,15 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // A removal is remembered, so the automatic detection does not put the identity back on the
   // next wallet open. Not after a transfer: the user gave the identity away rather than took it
   // off the list, and should it ever come back here, it is to be held back again like any find.
+  // Removing releases the coin the identity's state names, and an unresolved state names none: it
+  // waits for the identity to resolve, unless it was watched and so holds no coin here
+  function canRemove(identity: IdentityState) {
+    return identity.status !== 'unresolved' || watchedIdentities.value.includes(identity.category);
+  }
+
   async function removeIdentity(category: string, reason: 'dismissed' | 'transferred' = 'dismissed') {
+    const listed = identities.value?.find(identity => identity.category === category);
+    if (reason === 'dismissed' && listed && !canRemove(listed)) throw new Error(t('identities.remove.unresolved'));
     if (reason === 'dismissed') {
       dismissedIdentities.value = addToIdentityList('dismissed', ...walletKey(), category);
     }
@@ -922,6 +943,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     markIdentitiesSeen,
     addIdentity,
     listCreatedIdentity,
+    canRemove,
     removeIdentity,
   }
 })
