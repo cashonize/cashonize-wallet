@@ -1921,7 +1921,9 @@
       "noBroadcastTxid": "La transacción de preparación se envió pero no devolvió un id de transacción",
       "noPrivateKey": "No hay clave privada disponible para la dirección de la promesa",
       "campaignExpired": "Esta campaña ya ha caducado",
-      "notEnoughSpendable": "No hay suficiente BCH disponible para esta promesa"
+      "notEnoughSpendable": "No hay suficiente BCH disponible para esta promesa",
+      "walletSwitched": "Se cambió de billetera mientras se creaba el UTXO de la promesa, así que no se hizo ninguna promesa. El UTXO sigue en esa billetera.",
+      "pledgeFailed": "Se creó el UTXO de la promesa, pero no se prometió ({reason}). Si aparece como congelado, libéralo en la gestión de UTXO."
     },
     "whatIsAPledge": "La cartera se paga a sí misma el importe de la promesa en su propia transacción, retiene ese UTXO y lo firma a favor de los destinatarios de la campaña. La firma sigue siendo válida cuando la campaña añade a otros participantes, así que el UTXO solo se mueve cuando hay suficientes promesas.",
     "whatIsAPledgeNote": "Esa transacción de preparación es una transacción real con su propia comisión, que se paga tanto si la campaña se completa como si no."

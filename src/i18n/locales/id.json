@@ -1921,7 +1921,9 @@
       "noBroadcastTxid": "Transaksi persiapan telah dikirim tetapi tidak mengembalikan id transaksi",
       "noPrivateKey": "Tidak ada kunci privat untuk alamat janji donasi",
       "campaignExpired": "Kampanye ini sudah berakhir",
-      "notEnoughSpendable": "BCH yang dapat dibelanjakan tidak cukup untuk janji donasi ini"
+      "notEnoughSpendable": "BCH yang dapat dibelanjakan tidak cukup untuk janji donasi ini",
+      "walletSwitched": "Dompet diganti saat UTXO janji sedang dibuat, jadi tidak ada janji yang dibuat. UTXO tetap ada di dompet tersebut.",
+      "pledgeFailed": "UTXO janji sudah dibuat tetapi tidak dijanjikan ({reason}). Jika terlihat dibekukan, lepaskan di manajemen UTXO."
     },
     "whatIsAPledge": "Dompet membayar dirinya sendiri sejumlah janji donasi dalam transaksinya sendiri, menahan UTXO tersebut, dan menandatanganinya untuk para penerima kampanye. Tanda tangan tetap valid ketika kampanye menambahkan pemberi janji lain, sehingga UTXO hanya berpindah setelah cukup banyak orang berjanji.",
     "whatIsAPledgeNote": "Transaksi persiapan itu adalah transaksi sungguhan dengan biayanya sendiri, yang dibayar terlepas dari apakah kampanye pernah terpenuhi."

@@ -2,7 +2,6 @@
   import BackRow from 'src/components/general/BackRow.vue'
   import { computed, ref, watch } from 'vue'
   import type { Utxo } from '@cashonize/bch-wallet-lib'
-  import type { WalletType } from 'src/interfaces/interfaces'
   import { useStore } from 'src/stores/store'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { useI18n } from 'vue-i18n'
@@ -11,8 +10,7 @@
   import { displayAndLogError } from 'src/utils/errorHandling'
   import { confirmDialog, notifySending, handleTransactionBroadcastSuccess } from 'src/utils/txHelpers'
   import { resolvePrivateKeyForAddress } from 'src/utils/tools/messageSigning'
-  import { outpointOf, saveReservedOutpoint } from 'src/utils/wallet/reservedUtxos'
-  import { saveUtxoLabel } from 'src/utils/wallet/utxoLabels'
+  import { outpointOf } from 'src/utils/wallet/reservedUtxos'
   import {
     decodeFlipstarterTemplate,
     createPledgeCommitment,
@@ -157,6 +155,7 @@
       // It is a real transaction with its own fee, paid whether or not the campaign ever fills.
       notifySending(t('flipstarter.preparingCoin'));
       const pledgeAddress = store.currentDepositAddress;
+      const pledgeWallet = store.wallet;
       // Run once the coin is broadcast, also when a broadcast whose outcome was unknown is
       // broadcast again from its notification
       const pledgeCoin = async (txId: string) => {
@@ -166,20 +165,16 @@
         const pledgeUtxo = { txid: txId, vout: 0, satoshis: donationAmount, address: pledgeAddress };
 
         const outpoint = outpointOf(pledgeUtxo);
-        // The wallet that made the coin, written to by name and network: a switch during the wait
-        // below leaves the store writing to whichever wallet is open
-        const pledgeWallet = store.wallet;
-        const pledgeNetwork = store.network;
-        const isPledgeWalletStillOpen = () => store._wallet?.name === pledgeWallet.name && store._wallet.network === pledgeWallet.network;
+        // A switch during the send may have left the store writing to another wallet
+        if (store.wallet.name !== pledgeWallet.name || store.wallet.network !== pledgeWallet.network) {
+          throw new Error(t('flipstarter.errors.walletSwitched'));
+        }
 
-        // Reserved before signing, so nothing can spend the coin from the moment it exists
-        await store.reserveOutpoints([outpoint], 'pledge');
-        await store.updateWalletUtxos();
-
+        // Signed and saved before the hold, so a failure leaves an unheld coin rather than one held
+        // with nothing to release it
         try {
-          // shown only once saved: a pledge submitted without its record could be spent unknowingly
-          const signed = signPledge(pledgeTemplate, pledgeUtxo, pledgeWallet);
-          const saved = savePledge(pledgeNetwork, pledgeWallet.name, outpoint, {
+          const signed = signPledge(pledgeTemplate, pledgeUtxo);
+          pledges.value = savePledge(store.network, store.wallet.name, outpoint, {
             satoshis: donationAmount.toString(),
             outputs: pledgeTemplate.outputs.map(output => ({
               address: output.address,
@@ -192,19 +187,17 @@
             signedPledge: signed,
           });
           signedPledge.value = signed;
-          if (isPledgeWalletStillOpen()) pledges.value = saved;
         } catch (error) {
-          // A pledge hold without its pledge is one nothing releases, so the coin is frozen instead
-          if (isPledgeWalletStillOpen()) await store.reserveOutpoints([outpoint], 'manual');
-          else saveReservedOutpoint(pledgeNetwork, pledgeWallet.name, outpoint, 'manual');
-          throw error;
+          const reason = error instanceof Error ? error.message.replace(/\.$/, '') : String(error);
+          throw new Error(t('flipstarter.errors.pledgeFailed', { reason }), { cause: error });
         }
-
         // The template names no campaign, so the label records what there is to know: what the
         // coin is held for and how long the campaign can still take it
-        const label = t('flipstarter.pledgeLabel', { date: expiryDate(pledgeTemplate.expires) });
-        if (isPledgeWalletStillOpen()) store.setUtxoLabel(outpoint, label);
-        else saveUtxoLabel(pledgeNetwork, pledgeWallet.name, outpoint, label);
+        store.setUtxoLabel(outpoint, t('flipstarter.pledgeLabel', { date: expiryDate(pledgeTemplate.expires) }));
+        // Nothing waited since the wallet check, and the hold is written before reserveOutpoints'
+        // first await: no switch gets in between, and no spend started after this takes the coin
+        await store.reserveOutpoints([outpoint], 'pledge');
+        await store.updateWalletUtxos();
       };
       // A broadcast whose outcome is unknown may have made the coin: it is frozen until the pledge
       // is made by broadcasting again, which reserves it for the pledge, or the user releases it
@@ -222,8 +215,8 @@
     }
   }
 
-  function signPledge(pledgeTemplate: FlipstarterTemplate, pledgeUtxo: Utxo, pledgeWallet: WalletType) {
-    const privateKey = resolvePrivateKeyForAddress(pledgeWallet, pledgeUtxo.address);
+  function signPledge(pledgeTemplate: FlipstarterTemplate, pledgeUtxo: Utxo) {
+    const privateKey = resolvePrivateKeyForAddress(store.wallet, pledgeUtxo.address);
     if (!privateKey) throw new Error(t('flipstarter.errors.noPrivateKey'));
     const pubkeyCompressed = secp256k1.derivePublicKeyCompressed(privateKey);
     if (typeof pubkeyCompressed === "string") throw new Error(t('flipstarter.errors.noPrivateKey'));

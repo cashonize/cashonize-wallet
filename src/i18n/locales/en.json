@@ -1921,7 +1921,9 @@
       "noBroadcastTxid": "The preparation transaction was sent but returned no transaction id",
       "noPrivateKey": "No private key available for the pledge address",
       "campaignExpired": "This campaign has already expired",
-      "notEnoughSpendable": "Not enough spendable BCH for this pledge"
+      "notEnoughSpendable": "Not enough spendable BCH for this pledge",
+      "walletSwitched": "The wallet was switched while the pledge UTXO was being made, so no pledge was made. The UTXO stays in that wallet.",
+      "pledgeFailed": "The pledge UTXO was made but not pledged ({reason}). If it shows as frozen, release it in UTXO management."
     },
     "whatIsAPledge": "The wallet pays itself the pledge amount in its own transaction, holds that UTXO back, and signs it over to the campaign recipients. The signature stays valid when the campaign adds other pledgers, so the UTXO only moves once enough people have pledged.",
     "whatIsAPledgeNote": "That preparation transaction is a real transaction with its own fee, paid whether or not the campaign ever fills."

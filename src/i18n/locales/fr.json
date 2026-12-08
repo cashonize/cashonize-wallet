@@ -1921,7 +1921,9 @@
       "noBroadcastTxid": "La transaction de préparation a été envoyée mais n'a renvoyé aucun identifiant de transaction",
       "noPrivateKey": "Aucune clé privée disponible pour l'adresse de la promesse",
       "campaignExpired": "Cette campagne a déjà expiré",
-      "notEnoughSpendable": "Pas assez de BCH disponible pour cette promesse"
+      "notEnoughSpendable": "Pas assez de BCH disponible pour cette promesse",
+      "walletSwitched": "Le portefeuille a été changé pendant la création de l'UTXO de la promesse, aucune promesse n'a donc été faite. L'UTXO reste dans ce portefeuille.",
+      "pledgeFailed": "L'UTXO de la promesse a été créé, mais pas promis ({reason}). S'il apparaît comme gelé, libérez-le dans la gestion des UTXO."
     },
     "whatIsAPledge": "Le portefeuille se verse à lui-même le montant de la promesse dans sa propre transaction, retient cet UTXO et le signe au profit des destinataires de la campagne. La signature reste valide quand la campagne ajoute d'autres participants, donc l'UTXO ne bouge que lorsque assez de promesses ont été faites.",
     "whatIsAPledgeNote": "Cette transaction de préparation est une vraie transaction avec ses propres frais, payés que la campagne aboutisse ou non."

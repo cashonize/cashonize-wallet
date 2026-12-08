@@ -1921,7 +1921,9 @@
       "noBroadcastTxid": "Die Vorbereitungstransaktion wurde gesendet, hat aber keine Transaktions-ID zurückgegeben",
       "noPrivateKey": "Kein privater Schlüssel für die Zusage-Adresse verfügbar",
       "campaignExpired": "Diese Kampagne ist bereits abgelaufen",
-      "notEnoughSpendable": "Nicht genug verfügbares BCH für diese Zusage"
+      "notEnoughSpendable": "Nicht genug verfügbares BCH für diese Zusage",
+      "walletSwitched": "Das Wallet wurde gewechselt, während das UTXO für die Zusage erstellt wurde, daher wurde keine Zusage gemacht. Das UTXO bleibt in diesem Wallet.",
+      "pledgeFailed": "Das UTXO für die Zusage wurde erstellt, aber nicht zugesagt ({reason}). Wenn es als eingefroren angezeigt wird, gib es in der UTXO-Verwaltung frei."
     },
     "whatIsAPledge": "Die Wallet zahlt sich den Zusagebetrag in einer eigenen Transaktion selbst aus, hält diesen UTXO zurück und signiert ihn an die Empfänger der Kampagne. Die Signatur bleibt gültig, wenn die Kampagne weitere Zusagen hinzufügt, der UTXO bewegt sich also erst, wenn genug Menschen zugesagt haben.",
     "whatIsAPledgeNote": "Diese Vorbereitungstransaktion ist eine echte Transaktion mit eigener Gebühr, die anfällt, ob die Kampagne zustande kommt oder nicht."
