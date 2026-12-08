@@ -4,7 +4,11 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('pages/WalletPage.vue'),
-    props: route => ({ uri: route.query.uri })
+    // a repeated ?uri= arrives as an array, which the page's string prop would only warn about
+    props: route => {
+      const uri = route.query.uri;
+      return { uri: typeof uri === 'string' ? uri : undefined };
+    }
   },
 
   {

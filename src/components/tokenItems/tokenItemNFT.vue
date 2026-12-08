@@ -27,6 +27,7 @@
   const settingsStore = useSettingsStore()
   const { t } = useI18n()
   import { useWindowSize } from 'src/utils/composables'
+  import type { CardAction } from 'src/components/identities/identityActions'
   const { width } = useWindowSize();
 
   const props = defineProps<{
@@ -158,7 +159,7 @@
   // The AuthKey row leads to the identities page just like the identity's own row does. An AuthKey
   // can open several identities, so the label counts them and the page is where one gets picked.
   const manageIdentityCount = computed(() => isIdentityKey.value ? guardedIdentities.value.length : 1);
-  function openIdentityCard(category: string, action?: string) {
+  function openIdentityCard(category: string, action?: CardAction) {
     identitiesStore.requestIdentityCard(category, action);
     store.changeView(19);
   }

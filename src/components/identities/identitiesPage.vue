@@ -236,7 +236,7 @@
     lastTab.value = mode.value;
     if (identitiesStore.takeLearnRequest()) mode.value = 'learn';
     const requested = identitiesStore.takeCardRequest();
-    if (requested) openRequestedCard(requested.category, requested.action as CardAction | undefined);
+    if (requested) openRequestedCard(requested.category, requested.action);
     void reloadIdentities();
   });
   // The view is kept alive across navigation, so a different wallet's form input must not linger

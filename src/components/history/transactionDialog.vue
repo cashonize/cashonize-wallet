@@ -50,8 +50,12 @@
     return store.network === "mainnet" ? "BCH" : "tBCH";
   });
 
-  // A transaction in the current tip block has 1 confirmation
-  const confirmations = computed(() => (store.currentBlockHeight as number) - props.historyItem.blockHeight + 1);
+  // A transaction in the current tip block has 1 confirmation. Undefined until the first block
+  // header arrives, and at least 1, since a history refresh can report a block before the header does
+  const confirmations = computed(() => {
+    if (store.currentBlockHeight === undefined) return undefined;
+    return Math.max(1, store.currentBlockHeight - props.historyItem.blockHeight + 1);
+  });
 
   // Below the relay fee the exact rate is what matters, and a single decimal would
   // round a rate like 0.96 up to a reassuring 1.0
@@ -153,9 +157,9 @@
                 </InfoPopup>
               </span>
               <!-- under the customary 6 confirmations, show progress toward finality -->
-              <span v-else-if="confirmations < 6">{{ t('transactionDialog.confirmationsProgress', { count: confirmations, block: formatDecimal(historyItem.blockHeight) }) }}
+              <span v-else-if="confirmations !== undefined && confirmations < 6">{{ t('transactionDialog.confirmationsProgress', { count: confirmations, block: formatDecimal(historyItem.blockHeight) }) }}
               </span>
-              <span v-else>{{ t('transactionDialog.confirmations', { count: confirmations, block: formatDecimal(historyItem.blockHeight) }) }}
+              <span v-else-if="confirmations !== undefined">{{ t('transactionDialog.confirmations', { count: confirmations, block: formatDecimal(historyItem.blockHeight) }) }}
               </span>
           </div>
           <div v-if="historyItem.timestamp">

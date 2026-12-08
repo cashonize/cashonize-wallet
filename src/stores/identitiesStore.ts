@@ -39,6 +39,7 @@ import { isAuthKey, STUDIO_KEY_COMMITMENT } from "src/utils/tools/authGuard"
 import { truncateHash } from "src/utils/utils"
 import { i18n } from 'src/boot/i18n'
 import type { AppNetwork } from 'src/utils/wallet/networks'
+import type { CardAction } from 'src/components/identities/identityActions'
 const { t } = i18n.global
 
 
@@ -185,8 +186,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
   }
   // The token list points at one identity's card rather than at the page: an AuthKey row is a
   // pointer to what the identities page already does, so it lands where the work happens.
-  let cardRequested: { category: string; action?: string } | undefined;
-  function requestIdentityCard(category: string, action?: string) { cardRequested = { category, ...(action ? { action } : {}) }; }
+  let cardRequested: { category: string; action?: CardAction } | undefined;
+  function requestIdentityCard(category: string, action?: CardAction) { cardRequested = { category, ...(action ? { action } : {}) }; }
   function takeCardRequest() {
     const requested = cardRequested;
     cardRequested = undefined;
