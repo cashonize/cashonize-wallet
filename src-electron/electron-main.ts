@@ -133,7 +133,19 @@ function createWindow() {
   });
 }
 
+// Chromium locks the profile's storage to the process that opened it first, so a second instance
+// could not read the wallet and would stay a black window: a second launch brings this one forward
+const isFirstInstance = app.requestSingleInstanceLock();
+if (!isFirstInstance) app.quit();
+app.on('second-instance', () => {
+  // on macOS the app keeps running with its window closed
+  if (!mainWindow) return createWindow();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+
 app.whenReady().then(() => {
+  if (!isFirstInstance) return;
   registerQuasarRuntime();
   // Grant only what the app uses: the camera for scanning QR codes, and clipboard writes should Chromium ask
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback, details) => {
@@ -151,7 +163,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
-  if (mainWindow === undefined) {
+  if (isFirstInstance && mainWindow === undefined) {
     createWindow();
   }
 });
