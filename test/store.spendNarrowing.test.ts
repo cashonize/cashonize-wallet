@@ -285,10 +285,36 @@ describe('spend paths narrow to the coins the wallet may spend', () => {
     wallet.send.mockRejectedValue(new BroadcastTimeoutError('timed out', { txid: 'ef'.repeat(32), transaction: '0200' }))
     const error = await store.spend.send([{ cashaddr: 'bitcoincash:qdest', value: 1000n }]).catch((e: unknown) => e)
 
-    // the state a switch discards, as switching to another wallet does first
     await store.resetWalletState()
+    await store.setWallet({ ...createMockWallet(), name: 'otherWallet' } as never)
+    await expect((error as ActionableError).action.run()).rejects.toThrow(/Another wallet is open/)
+    // the same name on another network is another wallet too
+    await store.setWallet({ ...createMockWallet(), network: 'testnet' } as never)
     await expect((error as ActionableError).action.run()).rejects.toThrow(/Another wallet is open/)
     expect(wallet.submitTransaction).not.toHaveBeenCalled()
+  })
+
+  // another electrum server, a likely reaction to the timeout, starts the same wallet over
+  it('broadcasts again after a server change', async () => {
+    const { wallet, store } = await storeHoldingTokenCoin()
+    wallet.send.mockRejectedValue(new BroadcastTimeoutError('timed out', { txid: 'ef'.repeat(32), transaction: '0200' }))
+    const error = await store.spend.send([{ cashaddr: 'bitcoincash:qdest', value: 1000n }]).catch((e: unknown) => e)
+
+    await store.resetWalletState()
+    await (error as ActionableError).action.run()
+    expect(wallet.submitTransaction).toHaveBeenCalledWith(hexToBin('0200'))
+  })
+
+  it('broadcasts again once switched back to the wallet that made it', async () => {
+    const { wallet, store } = await storeHoldingTokenCoin()
+    wallet.send.mockRejectedValue(new BroadcastTimeoutError('timed out', { txid: 'ef'.repeat(32), transaction: '0200' }))
+    const error = await store.spend.send([{ cashaddr: 'bitcoincash:qdest', value: 1000n }]).catch((e: unknown) => e)
+
+    await store.setWallet({ ...createMockWallet(), name: 'otherWallet' } as never)
+    const reopened = createMockWallet()
+    await store.setWallet(reopened as never)
+    await (error as ActionableError).action.run()
+    expect(reopened.submitTransaction).toHaveBeenCalledWith(hexToBin('0200'))
   })
 
   // the node's reject reason means nothing to a user, so they get the classified message and

@@ -471,8 +471,7 @@ export const useWizardconnectStore = defineStore("wizardconnectStore", () => {
         await signingWallet.submitTransaction(hexToBin(signedTransactionHex));
       } catch (error) {
         // the dapp still gets the node's own words below, only the user sees them classified
-        const started = mainStore.currentInitializationToken();
-        displayBroadcastError(error, (transaction) => mainStore.broadcastAgain(transaction, started, () => {
+        displayBroadcastError(error, (transaction) => mainStore.broadcastAgain(transaction, signingWallet, () => {
           notifyDappActivity({ ...activity, outcome: 'sent' }, signingWallet);
         }));
         notifyDappActivity({ ...activity, outcome: 'broadcastFailed' }, signingWallet);

@@ -2030,12 +2030,12 @@ export const useStore = defineStore('store', () => {
     console.error(error);
     const message = broadcastErrorMessage(errorKind, false);
     if (error instanceof BroadcastTimeoutError) {
-      const started = currentInitialization;
+      const signingWallet = { name: wallet.value.name, network: wallet.value.network };
       return new ActionableError(message, {
         cause: error,
         action: {
           label: t('common.actions.broadcastAgain'),
-          run: () => broadcastAgain(error.transaction, started, afterBroadcast),
+          run: () => broadcastAgain(error.transaction, signingWallet, afterBroadcast),
         },
       });
     }
@@ -2045,9 +2045,12 @@ export const useStore = defineStore('store', () => {
   // A broadcast whose outcome is unknown is settled by broadcasting the same transaction again:
   // the node takes it or answers that it already holds it, so it can never pay twice, where
   // sending again builds a new transaction from other coins. The steps after the broadcast run
-  // then, so they are refused once another wallet is open.
-  async function broadcastAgain(transaction: string, started: number, afterBroadcast?: AfterBroadcast) {
-    if (walletSwitchedSince(started)) throw new Error(t('store.errors.broadcastAgainWalletSwitched'));
+  // then, so they are refused once another wallet is open, told by name and network.
+  async function broadcastAgain(transaction: string, signingWallet: { name: string, network: string }, afterBroadcast?: AfterBroadcast) {
+    const openWallet = _wallet.value;
+    if (openWallet?.name !== signingWallet.name || openWallet.network !== signingWallet.network) {
+      throw new Error(t('store.errors.broadcastAgainWalletSwitched'));
+    }
     const { txId } = await spendExplained(
       async () => ({ txId: await wallet.value.submitTransaction(hexToBin(transaction)) }),
       afterBroadcast,
