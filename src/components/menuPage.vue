@@ -971,7 +971,7 @@
     </div>
     <div v-else-if="settingsSection == 4">
       <div>
-        <div style="cursor: pointer;" @click="addDevWallet()">{{ t('settings.developer.addDevWallet') }}</div>
+        <button type="button" class="plain-button" @click="addDevWallet()">{{ t('settings.developer.addDevWallet') }}</button>
         <div style="font-size: smaller; color: grey;">
           {{ t('settings.developer.addDevWalletHint') }}
         </div>

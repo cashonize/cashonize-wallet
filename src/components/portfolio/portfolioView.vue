@@ -960,9 +960,9 @@
 
       <div class="asset-list">
         <div v-for="entry in mainEntries" :key="entry.key" class="asset-entry">
-          <div
-            v-if="entry.group" class="asset-row group-header" :class="{ folded: !isGroupOpen(entry) }"
-            role="button" :aria-expanded="isGroupOpen(entry)" @click="toggleGroup(entry)"
+          <button
+            v-if="entry.group" type="button" class="plain-button asset-row group-header" :class="{ folded: !isGroupOpen(entry) }"
+            :aria-expanded="isGroupOpen(entry)" @click="toggleGroup(entry)"
           >
             <span class="dot" :style="{ color: entry.group.color }"></span>
             <TokenIcon
@@ -972,18 +972,18 @@
               :size="32"
             />
             <img v-else src="images/bch-icon.svg" class="bch-icon">
-            <div class="asset-name">
-              <div>
+            <span class="asset-name">
+              <span>
                 {{ entry.group.label }}
                 <q-icon name="expand_more" size="20px" class="chevron group-chevron" :class="{ open: isGroupOpen(entry) }" />
-              </div>
-              <div class="sub">{{ t('portfolio.groupCount', { count: entry.rows.length }) }}</div>
-            </div>
-            <div class="asset-value">
-              <div>{{ formatBchValue(entry.value) }}</div>
-              <div class="sub">{{ formatShare(assetShare(entry.value)) }}</div>
-            </div>
-          </div>
+              </span>
+              <span class="sub">{{ t('portfolio.groupCount', { count: entry.rows.length }) }}</span>
+            </span>
+            <span class="asset-value">
+              <span>{{ formatBchValue(entry.value) }}</span>
+              <span class="sub">{{ formatShare(assetShare(entry.value)) }}</span>
+            </span>
+          </button>
           <div
             v-if="!entry.group || isGroupOpen(entry)" class="entry-rows" :class="{ 'group-rows': entry.group }"
             :style="entry.group ? { borderLeftColor: entry.group.color } : undefined"
@@ -1064,10 +1064,10 @@
       </div>
 
       <template v-if="smallAssetRows.length">
-        <div class="section-label collapsible" @click="showSmallBalances = !showSmallBalances">
+        <button type="button" class="plain-button section-label collapsible" :aria-expanded="showSmallBalances" @click="showSmallBalances = !showSmallBalances">
           <q-icon name="expand_more" class="chevron" :class="{ open: showSmallBalances }" />
           {{ t('portfolio.smallBalances', { count: smallAssetRows.length }) }}
-        </div>
+        </button>
         <div v-if="showSmallBalances" class="asset-list">
           <div v-for="{ asset } in smallAssetRows" :key="asset.category ?? 'bch'" class="asset-row">
             <span class="dot" :style="{ color: otherColor }"></span>
@@ -1090,10 +1090,10 @@
       </template>
 
       <template v-if="assets.unpriced.length">
-        <div class="section-label collapsible" @click="showUnpriced = !showUnpriced">
+        <button type="button" class="plain-button section-label collapsible" :aria-expanded="showUnpriced" @click="showUnpriced = !showUnpriced">
           <q-icon name="expand_more" class="chevron" :class="{ open: showUnpriced }" />
           {{ t('portfolio.noPriceData', { count: assets.unpriced.length }) }}
-        </div>
+        </button>
         <div v-if="showUnpriced" class="asset-list">
           <div v-for="asset in assets.unpriced" :key="asset.category" class="asset-row">
             <span class="dot"></span>
@@ -1120,11 +1120,12 @@
       </div>
 
       <template v-if="tapswapRows.length">
-        <div class="section-label collapsible" @click="showTapswapListings = !showTapswapListings">
-          <q-icon name="expand_more" class="chevron" :class="{ open: showTapswapListings }" />
-          {{ t('portfolio.tapswapListings', { count: tapswapRows.length }) }}
-          <!-- click.stop so opening the popup by tap does not also toggle the section -->
-          <InfoPopup @click.stop>
+        <div class="section-label">
+          <button type="button" class="plain-button" :aria-expanded="showTapswapListings" @click="showTapswapListings = !showTapswapListings">
+            <q-icon name="expand_more" class="chevron" :class="{ open: showTapswapListings }" />
+            {{ t('portfolio.tapswapListings', { count: tapswapRows.length }) }}
+          </button>
+          <InfoPopup>
             <div style="max-width: 260px;">{{ t('portfolio.tapswapInfo') }}</div>
           </InfoPopup>
         </div>
@@ -1289,8 +1290,13 @@ body.dark .unit-toggle button:not(.active) {
 /* the positions of one kind under their header: set in from it, along a line in the kind's color
    that starts under the header's dot */
 .group-header {
+  width: 100%;
   cursor: pointer;
   user-select: none;
+}
+.group-header .asset-name > span,
+.group-header .asset-value > span {
+  display: block;
 }
 .group-chevron {
   opacity: 0.6;
@@ -1343,6 +1349,8 @@ body.dark .unit-toggle button:not(.active) {
   text-decoration: underline;
 }
 .section-label.collapsible {
+  display: block;
+  width: 100%;
   cursor: pointer;
   user-select: none;
 }

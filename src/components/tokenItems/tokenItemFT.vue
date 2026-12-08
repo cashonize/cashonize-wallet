@@ -221,36 +221,48 @@
             <div v-if="heldBack && !settingsStore.hideBalances" style="color: grey;">{{ heldBackLine }}</div>
           </div>
         </div>
-        <span v-if="settingsStore.showTokenVisibilityToggle" @click="store.toggleHidden(tokenData.category)" class="boxStarIcon" :title="settingsStore.hiddenTokens.includes(tokenData.category) ? t('tokenItem.visibility.unhideToken') : t('tokenItem.visibility.hideToken')">
+        <button
+          v-if="settingsStore.showTokenVisibilityToggle" type="button" class="plain-button boxStarIcon"
+          :aria-pressed="settingsStore.hiddenTokens.includes(tokenData.category)"
+          :aria-label="t('tokenItem.visibility.hideToken')"
+          :title="settingsStore.hiddenTokens.includes(tokenData.category) ? t('tokenItem.visibility.unhideToken') : t('tokenItem.visibility.hideToken')"
+          @click="store.toggleHidden(tokenData.category)"
+        >
           <img :src="settingsStore.hiddenTokens.includes(tokenData.category)
             ? (settingsStore.darkMode ? 'images/eye-off-outline-lightGrey.svg' : 'images/eye-off-outline.svg')
             : (settingsStore.darkMode ? 'images/eye-outline-lightGrey.svg' : 'images/eye-outline.svg')">
-        </span>
-        <span @click="toggleFavorite" class="boxStarIcon" :title="settingsStore.featuredTokens.includes(tokenData.category) ? t('tokenItem.visibility.unfavoriteToken') : t('tokenItem.visibility.favoriteToken')">
+        </button>
+        <button
+          type="button" class="plain-button boxStarIcon"
+          :aria-pressed="settingsStore.featuredTokens.includes(tokenData.category)"
+          :aria-label="t('tokenItem.visibility.favoriteToken')"
+          :title="settingsStore.featuredTokens.includes(tokenData.category) ? t('tokenItem.visibility.unfavoriteToken') : t('tokenItem.visibility.favoriteToken')"
+          @click="toggleFavorite"
+        >
           <img :class="{ 'star-pop': starAnimating }" @animationend="starAnimating = false" :src="settingsStore.featuredTokens.includes(tokenData.category) ? 'images/star-full.svg' :
             settingsStore.darkMode? 'images/star-empty-grey.svg' : 'images/star-empty.svg'">
-        </span>
+        </button>
       </div>
 
       <div class="tokenActions">
         <div class="actionBar">
-          <span @click="displaySendTokens = !displaySendTokens" style="margin-left: 10px;">
-            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </span>
-          <span @click="displayTokenInfo = !displayTokenInfo">
+          <button type="button" class="plain-button" :aria-expanded="displaySendTokens" @click="displaySendTokens = !displaySendTokens" style="margin-left: 10px;">
+            <img class="icon" :src="settingsStore.darkMode? 'images/sendLightGrey.svg' : 'images/send.svg'"> {{ t('tokenItem.actions.send') }} </button>
+          <button type="button" class="plain-button" :aria-expanded="displayTokenInfo" @click="displayTokenInfo = !displayTokenInfo">
             <img class="icon" :src="settingsStore.darkMode? 'images/infoLightGrey.svg' : 'images/info.svg'"> {{ t('tokenItem.actions.info') }}
-          </span>
-          <span v-if="heldIdentityLine" @click="store.changeView(19)" style="white-space: nowrap;">
+          </button>
+          <button v-if="heldIdentityLine" type="button" class="plain-button" @click="store.changeView(19)" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'"> {{ t('tokenItem.identity.manage') }}
-          </span>
+          </button>
           <span v-if="settingsStore.showCauldronSwap && store.wallet.network == 'mainnet'" style="white-space: nowrap;">
             <a :href="`https://app.cauldron.quest/swap/${tokenData.category}`" target="_blank" style="color: var(--font-color);">
               <img class="icon" :src="settingsStore.darkMode? 'images/cauldronLightGrey.svg' : 'images/cauldron.svg'"> {{ t('tokenItem.actions.swap') }}
             </a>
           </span>
-          <span v-if="settingsStore.tokenBurn && tokenData?.amount" @click="displayBurnFungibles = !displayBurnFungibles" style="white-space: nowrap;">
+          <button v-if="settingsStore.tokenBurn && tokenData?.amount" type="button" class="plain-button" :aria-expanded="displayBurnFungibles" @click="displayBurnFungibles = !displayBurnFungibles" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/fireLightGrey.svg' : 'images/fire.svg'">
             {{ t('tokenItem.actions.burnTokens') }}
-          </span>
+          </button>
         </div>
         <tokenInfoPanel
           v-if="displayTokenInfo"
