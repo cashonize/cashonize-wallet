@@ -7,9 +7,9 @@ const CACHE_TTL_MS = CACHE_TTL_DAYS * 24 * 60 * 60 * 1000;
 // the fetch for the browser's own timeout, minutes on some; the wallet init awaits these
 const CACHED_FETCH_TIMEOUT_MS = 15_000;
 
-// A response that was not ok, with its status for the callers that tell a 404 apart
+// A response that was not ok, with its status and body for the callers that tell a 404 apart
 export class HttpStatusError extends Error {
-  constructor(readonly url: string, readonly status: number, statusText: string) {
+  constructor(readonly url: string, readonly status: number, statusText: string, readonly body?: string) {
     super(`Fetch ${url} failed: ${status} ${statusText}`);
     this.name = 'HttpStatusError';
   }
@@ -129,9 +129,16 @@ function removeExpiredCacheEntries(now: number) {
   }
 }
 
+const cachedFetchKey = (input: string) => CACHED_FETCH_PREFIX + binToHex(sha256.hash(utf8ToBin(input)));
+
+// For a caller that rejects what came back: the next fetch asks the server again
+export function dropCachedFetch(input: string) {
+  localStorage.removeItem(cachedFetchKey(input));
+}
+
 export async function cachedFetch(input: string, ttlMs: number = CACHE_TTL_MS): Promise<Response> {
   const now = Date.now();
-  const key = CACHED_FETCH_PREFIX + binToHex(sha256.hash(utf8ToBin(input.toString())));
+  const key = cachedFetchKey(input);
 
   const cached = readCacheEntry(key);
 
@@ -150,7 +157,10 @@ export async function cachedFetch(input: string, ttlMs: number = CACHE_TTL_MS): 
 
   const response = await fetch(input, { signal: AbortSignal.timeout(CACHED_FETCH_TIMEOUT_MS) });
 
-  if (!response.ok) throw new HttpStatusError(response.url || input, response.status, response.statusText);
+  if (!response.ok) {
+    const body = await response.text().catch(() => undefined);
+    throw new HttpStatusError(response.url || input, response.status, response.statusText, body);
+  }
   const clonedResponse = response.clone();
   let shouldCache = true;
   let responseData: unknown;

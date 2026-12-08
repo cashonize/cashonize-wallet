@@ -59,6 +59,8 @@
   // the balance that is held back when there is one
   const availableDisplay = computed(() => {
     if (selectedCategory.value) {
+      // a balance read with unknown decimals would offer a wrong amount to send
+      if (tokenDecimals.value === undefined) return undefined;
       const amount = settingsStore.hideBalances ? hiddenAmount : formatTokenAmount(tokenBalance.value, tokenDecimals.value);
       return `${amount} ${tokenSymbol.value}`;
     }
@@ -78,7 +80,8 @@
   // The choice of what to send only shows to a wallet that has one to make
   const sendableTokens = computed(() => sendableFungibleTokens());
   const tokenMetadata = computed(() => store.bcmrRegistries?.[selectedCategory.value]);
-  const tokenDecimals = computed(() => tokenMetadata.value?.token?.decimals ?? 0);
+  const tokenDecimals = computed(() => store.getTokenDecimals(selectedCategory.value));
+  watch(selectedCategory, category => store.retryTokenMetadata(category));
   const shortCategory = computed(() => `${selectedCategory.value.slice(0, 8)}...${selectedCategory.value.slice(-8)}`);
   // Token names are not unique, so the id is shown next to the name of the picked token
   const tokenName = computed(() => tokenMetadata.value?.name ?? shortCategory.value);
@@ -108,7 +111,7 @@
   // Said while the amount is typed, like the BCH amount; one that does not read as an amount yet
   // is refused on Send with its reason
   const tokenAmountTooHigh = computed(() => {
-    if (!selectedCategory.value || !tokenSendAmount.value.trim()) return false;
+    if (!selectedCategory.value || !tokenSendAmount.value.trim() || tokenDecimals.value === undefined) return false;
     try {
       return parseTokenAmountToBigInt(tokenSendAmount.value, tokenDecimals.value) > tokenBalance.value;
     } catch {
@@ -183,7 +186,7 @@
         // The amount travels in base units and the field takes whole tokens, so it is only filled
         // in with the token's decimals known: metadata landing later would make the same digits
         // mean another amount
-        if(fungibleAmount !== undefined && tokenMetadata.value){
+        if(fungibleAmount !== undefined && tokenDecimals.value !== undefined){
           tokenSendAmount.value = toTypedAmount(formatTokenAmountFromBigInt(fungibleAmount, tokenDecimals.value));
         }
         return;
@@ -247,6 +250,7 @@
   }
   function useMaxAmount() {
     if(selectedCategory.value){
+      if (tokenDecimals.value === undefined) return;
       tokenSendAmount.value = toTypedAmount(formatTokenAmountFromBigInt(tokenBalance.value, tokenDecimals.value));
       return;
     }
@@ -400,6 +404,7 @@
       <div v-if="currencyError" style="color: red;">{{ currencyError }}</div>
     </template>
     <template v-else>
+      <div v-if="tokenDecimals === undefined" style="color: red;">{{ t('tokenItem.errors.decimalsUnknown') }}</div>
       <div v-if="tokenAmountTooHigh" style="color: red;">{{ t('tokenItem.errors.insufficientBalance') }}</div>
       <div v-if="needsBchForTokenFee" style="color: red;">{{ t('tokenItem.errors.needBchForFee') }}</div>
     </template>

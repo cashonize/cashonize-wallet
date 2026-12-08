@@ -82,7 +82,8 @@
   });
 
   const tokenMetadata = computed(() => store.bcmrRegistries?.[selectedCategory.value]);
-  const tokenDecimals = computed(() => tokenMetadata.value?.token?.decimals ?? 0);
+  const tokenDecimals = computed(() => store.getTokenDecimals(selectedCategory.value));
+  watch(selectedCategory, category => store.retryTokenMetadata(category));
   const tokenSymbol = computed(() => tokenMetadata.value?.token?.symbol ?? "");
   const shortCategory = computed(() =>
     `${selectedCategory.value.slice(0, 8)}...${selectedCategory.value.slice(-8)}`
@@ -109,6 +110,8 @@
   const parsedTokenAmount = computed<{ baseUnits?: bigint, error?: string }>(() => {
     const input = tokenAmountInput.value.trim();
     if (!input) return {};
+    // a request read with the wrong decimals asks the payer for another amount
+    if (tokenDecimals.value === undefined) return { error: t('tokenItem.errors.decimalsUnknown') };
     try {
       return { baseUnits: parseTokenAmountToBigInt(input, tokenDecimals.value) };
     } catch (error) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, toRefs, computed } from 'vue';
+  import { ref, toRefs, computed, watch } from 'vue';
   import QrCodeDialog from '../qr/qrCodeScanDialog.vue';
   import QrScanButton from '../qr/qrScanButton.vue';
   import TokenIcon from '../general/TokenIcon.vue';
@@ -47,6 +47,11 @@
   const burnAmountFTs = ref("");
   // read from the store, not copied once: the row can render before its category's metadata arrives
   const tokenMetaData = computed(() => store.bcmrRegistries[tokenData.value.category]);
+  // the decimals the forms read typed amounts in, so what is shown beside them reads the same
+  const tokenDecimals = computed(() => store.getTokenDecimals(tokenData.value.category));
+  watch([displaySendTokens, displayBurnFungibles], ([send, burn]) => {
+    if (send || burn) store.retryTokenMetadata(tokenData.value.category);
+  });
 
   const heldIdentityLine = computed(() => identitiesStore.heldIdentityLine(tokenData.value.category));
   // what the wallet holds of the category, shown whole; sends and burns measure against the
@@ -55,7 +60,7 @@
   const holding = computed(() => tokenData.value.amount + heldBack.value);
   const heldBackLine = computed(() => {
     const symbol = tokenMetaData.value?.token?.symbol ?? '';
-    return t('wallet.reservedBalance', { amount: `${formatTokenAmount(heldBack.value, tokenMetaData.value?.token?.decimals)} ${symbol}`.trim() });
+    return t('wallet.reservedBalance', { amount: `${formatTokenAmount(heldBack.value, tokenDecimals.value)} ${symbol}`.trim() });
   });
   const activeAction = ref<TokenActionType | null>(null);
   const starAnimating = ref(false);
@@ -97,7 +102,7 @@
     const pooledTokens = store.cauldronPrices?.[tokenData.value.category]?.tokenAmount;
     if (pooledTokens !== undefined) {
       // a sum the indexer sends as a json number, close enough to read at any size
-      const amount = formatTokenAmount(BigInt(Math.round(pooledTokens)), tokenMetaData.value?.token?.decimals);
+      const amount = formatTokenAmount(BigInt(Math.round(pooledTokens)), tokenDecimals.value);
       facts.push({ label: t('tokenItem.info.cauldronTokens'), value: `${amount} ${tokenMetaData.value?.token?.symbol ?? ''}`.trim() });
     }
     return [{ title: t('tokenItem.info.cauldronSection'), facts }];
@@ -106,7 +111,8 @@
   // Fungible token specific functionality
   function maxTokenAmount(tokenSend:boolean){
     if(!tokenData.value?.amount) return // should never happen
-    const decimals = tokenMetaData.value?.token?.decimals ?? 0;
+    const decimals = tokenDecimals.value;
+    if (decimals === undefined) return;
     const targetState = tokenSend? tokenSendAmount : burnAmountFTs;
     targetState.value = toTypedAmount(formatTokenAmountFromBigInt(tokenData.value.amount, decimals));
   }
@@ -116,8 +122,8 @@
     destinationAddr.value = parsed.address;
 
     // Auto-fill the amount from a token payment request for this category
-    if(parsed.category && parsed.fungibleAmount !== undefined){
-      const decimals = tokenMetaData.value?.token?.decimals ?? 0;
+    const decimals = tokenDecimals.value;
+    if(parsed.category && parsed.fungibleAmount !== undefined && decimals !== undefined){
       tokenSendAmount.value = toTypedAmount(formatTokenAmountFromBigInt(parsed.fungibleAmount, decimals));
     }
   }
@@ -147,7 +153,8 @@
     try {
       if((store.spendableBalance ?? 0n) < 550n) throw new Error(t('tokenItem.errors.needBchForFee'));
       if(!burnAmountFTs?.value) throw new Error(t('tokenItem.errors.amountMustBeInteger'));
-      const decimals = tokenMetaData.value?.token?.decimals ?? 0;
+      const decimals = tokenDecimals.value;
+      if (decimals === undefined) throw new Error(t('tokenItem.errors.decimalsUnknown'));
       const amountTokensInt = parseTokenAmountToBigInt(burnAmountFTs.value, decimals);
       if(amountTokensInt <= 0n) throw new Error(t('tokenItem.errors.noValidAmount'));
       if(amountTokensInt > tokenData.value.amount) throw new Error(t('tokenItem.errors.insufficientBalance'));
@@ -213,7 +220,7 @@
           </div>
           <div v-if="holding" class="tokenAmount">
             <div>{{ t('tokenItem.amount') }}
-              {{ settingsStore.hideBalances ? hiddenAmount : formatTokenAmount(holding, tokenMetaData?.token?.decimals) }} {{ tokenMetaData?.token?.symbol }}
+              {{ settingsStore.hideBalances ? hiddenAmount : formatTokenAmount(holding, tokenDecimals) }} {{ tokenMetaData?.token?.symbol }}
               <span v-if="holdingsFiatValue !== null && !settingsStore.hideBalances" style="font-size: smaller; color: grey; white-space: nowrap;">
                 ≈ {{ formatFiatAmount(holdingsFiatValue, settingsStore.currency) }}
               </span>
@@ -278,6 +285,7 @@
 
         <div v-if="displaySendTokens" class="tokenAction">
           {{ t('tokenItem.sendTokens.title') }}
+          <div v-if="tokenDecimals === undefined" style="color: red;">{{ t('tokenItem.errors.decimalsUnknown') }}</div>
           <div class="inputGroup">
             <div class="addressInputFtSend">
               <span style="width: 100%; position: relative;">
@@ -303,6 +311,7 @@
         </div>
         <div v-if="displayBurnFungibles" class="tokenAction">
           <div>{{ t('tokenItem.burn.description') }}</div>
+          <div v-if="tokenDecimals === undefined" style="color: red;">{{ t('tokenItem.errors.decimalsUnknown') }}</div>
           <div style="display: flex">
             <span style="width: 50%; position: relative; display: flex;">
               <input v-model="burnAmountFTs" inputmode="decimal" :placeholder="t('tokenItem.sendTokens.amountTokensPlaceholder')" name="tokenAmountInput" autocomplete="off">

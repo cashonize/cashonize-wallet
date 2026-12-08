@@ -46,10 +46,12 @@ import {
   tokenListFromUtxos,
   parseIndexerResponse,
   parseNftCommitment as parseNftCommitmentUtil,
+  type MetadataLookup,
 } from "./storeUtils"
 import { binToHex, hexToBin, lockingBytecodeToCashAddress, cashAddressToLockingBytecode } from "@bitauth/libauth"
 import type { Bytes } from "src/utils/dapp/reservedInputs"
 import { newTokenItems } from "src/utils/utils"
+import { loadRememberedDecimals, rememberDecimals, resolveTokenDecimals } from "src/utils/tokenDecimals"
 import { receiptsToAnnounce } from "src/utils/history/txDirection"
 import { Notify } from "quasar";
 import { useSettingsStore } from './settingsStore'
@@ -244,8 +246,14 @@ export const useStore = defineStore('store', () => {
   // Set once the opening fetch for the held tokens has landed. The views wait on this rather than on
   // the registries, which a smaller fetch, such as the history's, can start filling first
   const tokenMetadataLoaded = ref(false);
-  // The categories a metadata lookup has come back for, with metadata, without, or failed
-  const answeredMetadataCategories = ref(new Set<string>());
+  // What the metadata lookup of each category came back with: metadata, none, or a failure
+  const metadataLookups = ref(new Map<string, MetadataLookup>());
+  // per network, kept across sessions (utils/tokenDecimals.ts)
+  const rememberedDecimals = ref(Object.fromEntries(
+    appNetworks.map(network => [network, loadRememberedDecimals(network)])
+  ) as Record<AppNetwork, Record<string, number>>);
+  // the categories looked up again after a failed lookup, while that lookup runs
+  const metadataRetries = new Set<string>();
   const cauldronPrices = ref<Record<string, CauldronPriceData> | null>(null);
   // Cauldron liquidity pools owned by the wallet, null until the portfolio view looks them up
   const cauldronPools = ref<CauldronPool[] | null>(null);
@@ -1033,7 +1041,7 @@ export const useStore = defineStore('store', () => {
     pendingUtxoSearch.value = undefined;
     tokenList.value = null;
     bcmrRegistries.value = {};
-    answeredMetadataCategories.value = new Set();
+    metadataLookups.value = new Map();
     tokenMetadataLoaded.value = false;
     queriedHistoryCategories = [];
     cauldronPrices.value = null;
@@ -1501,14 +1509,38 @@ export const useStore = defineStore('store', () => {
   // Fetch token metadata from BCMR indexer
   async function fetchTokenMetadata(tokenList: TokenList, fetchNftInfo: boolean) {
     const registries = bcmrRegistries.value;
-    try {
-      await fetchTokenMetadataFromIndexer(tokenList, fetchNftInfo, tokenMetadataIndexer.value, registries);
-    } finally {
-      // an answer for registries replaced meanwhile says nothing about the new ones
-      if (registries === bcmrRegistries.value) {
-        for (const token of tokenList) answeredMetadataCategories.value.add(token.category);
-      }
+    const lookups = await fetchTokenMetadataFromIndexer(tokenList, fetchNftInfo, tokenMetadataIndexer.value, registries);
+    // an answer for registries replaced meanwhile says nothing about the new ones
+    if (registries !== bcmrRegistries.value) return;
+    const learned: Record<string, number> = {};
+    for (const [category, lookup] of lookups) {
+      // a later lookup that failed does not undo an answer
+      const recorded = metadataLookups.value.get(category);
+      if (recorded !== 'found' && !(lookup === 'failed' && recorded)) metadataLookups.value.set(category, lookup);
+      if (lookup === 'found') learned[category] = registries[category]?.token.decimals ?? 0;
     }
+    rememberTokenDecimals(learned);
+  }
+
+  function rememberTokenDecimals(entries: Record<string, number>) {
+    const remembered = rememberedDecimals.value[network.value];
+    const changed = Object.entries(entries).filter(([category, decimals]) => remembered[category] !== decimals);
+    if (!changed.length) return;
+    rememberedDecimals.value[network.value] = rememberDecimals(network.value, Object.fromEntries(changed));
+  }
+
+  // The decimals a typed amount of the token is read with, undefined while they are not known:
+  // anything turning a typed amount into base units refuses then (docs/token-metadata.md)
+  function getTokenDecimals(category: string): number | undefined {
+    const remembered = rememberedDecimals.value[network.value];
+    return resolveTokenDecimals(category, bcmrRegistries.value, remembered, metadataLookups.value.get(category));
+  }
+
+  // for a form that needs the decimals, which would otherwise stay refused until the app is reopened
+  function retryTokenMetadata(category: string) {
+    if (!category || metadataLookups.value.get(category) !== 'failed' || metadataRetries.has(category)) return;
+    metadataRetries.add(category);
+    void fetchTokenMetadata([{ category, amount: 0n }], false).finally(() => metadataRetries.delete(category));
   }
 
   // The opening fetch, for every token the wallet holds
@@ -1523,7 +1555,7 @@ export const useStore = defineStore('store', () => {
   // Before the wallet's coins are read, the initialization's own load covers it.
   function reloadTokenMetadata() {
     bcmrRegistries.value = {};
-    answeredMetadataCategories.value = new Set();
+    metadataLookups.value = new Map();
     tokenMetadataLoaded.value = false;
     queriedHistoryCategories = [];
     if (!allTokenList.value) return;
@@ -1793,9 +1825,11 @@ export const useStore = defineStore('store', () => {
     const res = await cachedFetch(`${tokenMetadataIndexer.value}/tokens/${categoryId}/`);
     if (!res.ok) throw new Error(`Failed to fetch token info: ${res.status}`);
     // the helper logs why a reply was unusable, so the throw only has to say that it was
-    const tokenMetadataIndexerResult = await parseIndexerResponse(res);
-    if (!tokenMetadataIndexerResult) throw new Error(t('store.errors.bcmrIndexerValidationError'));
-    return tokenMetadataIndexerResult;
+    const reply = await parseIndexerResponse(res);
+    if (!reply || !('metadata' in reply) || reply.metadata.token.category !== categoryId) {
+      throw new Error(t('store.errors.bcmrIndexerValidationError'));
+    }
+    return reply.metadata;
   }
 
   // Fetch NFT metadata for a specific category and commitment, updating bcmrRegistries
@@ -2262,7 +2296,10 @@ export const useStore = defineStore('store', () => {
     chaingraph,
     bcmrRegistries,
     tokenMetadataLoaded,
-    answeredMetadataCategories,
+    metadataLookups,
+    getTokenDecimals,
+    rememberTokenDecimals,
+    retryTokenMetadata,
     reloadTokenMetadata,
     cauldronPrices,
     cauldronPools,

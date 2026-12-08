@@ -219,6 +219,7 @@
     const pickedCoin = genesisInput.value;
     const reserveAmount = hasSupply.value ? reserve.value : 0n;
     const circulatingAmount = hasSupply.value ? circulating.value : 0n;
+    const tokenDecimals = hasSupply.value ? decimals.value : undefined;
     if (!pickedCoin || genesisProblem.value) return;
     if (reserveAmount === undefined || circulatingAmount === undefined) return;
     const confirmed = await confirmDialog(
@@ -234,6 +235,8 @@
       const { txId } = await store.spend.tokenGenesis(pickedCoin, genesisRequest, extraOutputs);
       // creation ends where management begins: the identity is listed and its authhead held back
       if (txId) await identitiesStore.listCreatedIdentity(pickedCoin.txid, txId);
+      // no indexer knows a token this new, and its first issue from the reserve is typed in these
+      if (txId && tokenDecimals !== undefined) store.rememberTokenDecimals({ [pickedCoin.txid]: tokenDecimals });
       const linked = linkedMetadata ? checkedRegistry.value?.summary : undefined;
       created.value = {
         category: pickedCoin.txid,

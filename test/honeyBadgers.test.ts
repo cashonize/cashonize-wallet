@@ -3,9 +3,14 @@ import type { Utxo } from "@cashonize/bch-wallet-lib";
 import { honeyBadgersTypeKey, parseHoneyBadgersNft } from "../src/parsing/honeyBadgers";
 import { BADGERCOIN_CATEGORY } from "../src/utils/defi/badgersStake";
 import { fetchTokenMetadata } from "../src/stores/storeUtils";
+import type { BcmrTokenMetadata } from "../src/interfaces/interfaces";
 import { cachedFetch } from "../src/utils/cacheUtils";
+import type * as CacheUtils from "../src/utils/cacheUtils";
 
-vi.mock("../src/utils/cacheUtils", () => ({ cachedFetch: vi.fn() }));
+vi.mock("../src/utils/cacheUtils", async (importOriginal) => ({
+  ...await importOriginal<typeof CacheUtils>(),
+  cachedFetch: vi.fn(),
+}));
 
 // commitments of NFTs held on mainnet
 const badger20 = "140000070807030a0300" + "00".repeat(30);
@@ -71,7 +76,8 @@ describe("fetchTokenMetadata for HoneyBadgers", () => {
     });
     const tokenList = [{ category: BADGERCOIN_CATEGORY, nfts: [nft(0, badger20), nft(1, honeyFor3), nft(2, honeyFor10)] }];
 
-    const registries = await fetchTokenMetadata(tokenList, true, indexer, {});
+    const registries: Record<string, BcmrTokenMetadata> = {};
+    await fetchTokenMetadata(tokenList, true, indexer, registries);
 
     expect(vi.mocked(cachedFetch).mock.calls.map(([url]) => url)).toEqual([
       `${indexer}/tokens/${BADGERCOIN_CATEGORY}/14/`,

@@ -481,7 +481,8 @@
       "invalidStartingNumber": "número inicial inválido",
       "commitmentMustBeHex": "nftCommitment '{commitment}' deve ser hexadecimal",
       "noNftsSelected": "Nenhum NFT selecionado",
-      "notCashaddress": "Não é um cashaddress na rede atual"
+      "notCashaddress": "Não é um cashaddress na rede atual",
+      "decimalsUnknown": "Os metadados deste token não foram carregados, por isso as suas casas decimais não são conhecidas e um valor não pode ser lido com segurança. Reabra este formulário para os procurar de novo."
     },
     "heldBack": "Retido, fora da seleção de moedas",
     "identity": {

@@ -253,7 +253,7 @@ vi.mock('src/utils/zodValidation', async (importOriginal) => ({
 
 // Mock storeUtils
 vi.mock('src/stores/storeUtils', () => ({
-  fetchTokenMetadata: vi.fn().mockResolvedValue({}),
+  fetchTokenMetadata: vi.fn().mockResolvedValue(new Map()),
   tokenListFromUtxos: vi.fn().mockReturnValue([]),
 }))
 

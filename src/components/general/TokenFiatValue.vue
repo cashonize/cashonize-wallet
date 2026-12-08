@@ -18,7 +18,8 @@
   const hasValue = computed(() => shownTokenFiatValue(props.category, 0n) !== null);
   const value = computed(() => {
     if (!props.typedAmount.trim()) return undefined;
-    const decimals = store.bcmrRegistries?.[props.category]?.token?.decimals ?? 0;
+    const decimals = store.getTokenDecimals(props.category);
+    if (decimals === undefined) return undefined;
     let amount: bigint;
     try {
       amount = parseTokenAmountToBigInt(props.typedAmount, decimals);

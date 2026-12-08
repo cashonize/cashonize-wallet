@@ -481,7 +481,8 @@
       "invalidStartingNumber": "numéro de départ invalide",
       "commitmentMustBeHex": "le commitment du NFT '{commitment}' doit être en hexadécimal",
       "noNftsSelected": "Aucun NFT sélectionné",
-      "notCashaddress": "Ce n'est pas une cashaddress sur le réseau actuel"
+      "notCashaddress": "Ce n'est pas une cashaddress sur le réseau actuel",
+      "decimalsUnknown": "Les métadonnées de ce token n'ont pas été chargées : ses décimales sont inconnues et un montant ne peut pas être lu de façon sûre. Rouvrez ce formulaire pour les rechercher à nouveau."
     },
     "heldBack": "Retenu, écarté de la sélection des pièces",
     "identity": {
