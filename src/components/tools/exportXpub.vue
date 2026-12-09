@@ -52,7 +52,7 @@
       <div class="qr-frame" style="margin: 0 auto 15px;">
         <QrCode :contents="xpub" :label="t('qrCode.xpub')" class="qr-code" @click="copyToClipboard(xpub)" />
       </div>
-      <div class="xpub-result" @click="copyToClipboard(xpub)">{{ xpub }}</div>
+      <button type="button" class="plain-button xpub-result" @click="copyToClipboard(xpub)">{{ xpub }}</button>
       <div class="xpub-button-row">
         <input @click="copyToClipboard(xpub)" type="button" class="button" :value="t('exportXpub.copyButton')">
         <input @click="revealed = false" type="button" class="button" :value="t('exportXpub.hideButton')">
@@ -66,6 +66,8 @@
 
 <style scoped>
 .xpub-result {
+  display: block;
+  width: 100%;
   border: 1px solid var(--surface-line);
   background-color: var(--surface-faint);
   border-radius: 6px;

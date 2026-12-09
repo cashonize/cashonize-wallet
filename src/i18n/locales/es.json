@@ -7,7 +7,8 @@
       "broadcastAgain": "Transmitir de nuevo",
       "dismiss": "Cerrar",
       "done": "Listo",
-      "disconnect": "Desconectar"
+      "disconnect": "Desconectar",
+      "copyExplorerLink": "Copiar enlace del explorador"
     },
     "status": {
       "sending": "Enviando..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "Esta billetera controla la identidad de este token.",
       "manage": "gestionar identidad | gestionar identidades"
-    }
+    },
+    "showFullImage": "Mostrar imagen a tamaño completo"
   },
   "dapp": {
     "title": "Conectar a dApp",
@@ -696,7 +698,6 @@
       "existsError": "La billetera \"{name}\" ya existe"
     },
     "continueButton": "Continuar",
-    "backButton": "← Volver",
     "creating": "Creando billetera:",
     "importing": "Importando billetera:",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Buscando claves públicas reveladas...",
     "revealedCheckFailed": "No se pudo comprobar la clave pública de todas las direcciones.",
     "revealedInfo": "Un gasto desde una dirección hace pública su clave pública. Solo se cuentan los gastos del historial de esta billetera.",
-    "revealedFaq": "Por qué importa"
+    "revealedFaq": "Por qué importa",
+    "showQrCode": "Mostrar código QR"
   },
   "addressManagement": {
     "markAddressUsed": "Marcar dirección como usada",

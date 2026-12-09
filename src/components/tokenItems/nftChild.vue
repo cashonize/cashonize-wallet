@@ -154,22 +154,26 @@
   <div class="item" :id="id">
     <fieldset style="position: relative;">
       <div class="tokenInfo">
-        <video
+        <button
           v-if="!settingsStore.disableTokenIcons && httpsUrlTokenIcon?.endsWith('.mp4')"
-          class="tokenIcon" width="48" height="48"
-          style="cursor: pointer;"
+          type="button" class="plain-button iconButton" :aria-label="t('tokenItem.showFullImage')"
           @click="() => showNftImage = true"
         >
-          <source :src="httpsUrlTokenIcon" type="video/mp4" />
-        </video>
-        <img
+          <video class="tokenIcon" width="48" height="48">
+            <source :src="httpsUrlTokenIcon" type="video/mp4" />
+          </video>
+        </button>
+        <button
           v-else-if="!settingsStore.disableTokenIcons && httpsUrlTokenIcon && !imageLoadFailed"
-          class="tokenIcon" width="48" height="48" loading="lazy"
-          :style="{ cursor: (nftMetadata?.uris?.image || nftMetadata?.uris?.icon) ? 'pointer' : 'default' }"
-          :src="httpsUrlTokenIcon"
+          type="button" class="plain-button iconButton" :aria-label="t('tokenItem.showFullImage')"
           @click="() => showNftImage = true"
-          @error="() => imageLoadFailed = true"
         >
+          <img
+            class="tokenIcon" width="48" height="48" loading="lazy"
+            :src="httpsUrlTokenIcon"
+            @error="() => imageLoadFailed = true"
+          >
+        </button>
         <div v-else id="genericTokenIcon" class="tokenIcon"></div>
 
         <div class="tokenBaseInfo">
@@ -236,8 +240,8 @@
         </div>
       </div>
     </fieldset>
-    <div v-if="showNftImage && (nftMetadata?.uris?.image || nftMetadata?.uris?.icon)">
-      <dialogNftIcon :srcNftImage="nftMetadata?.uris?.image ? nftMetadata.uris.image : nftMetadata.uris.icon as string" :nftName="nftMetadata.name" @close-dialog="() => showNftImage = false"/>
+    <div v-if="showNftImage && (nftMetadata?.uris?.image || httpsUrlTokenIcon)">
+      <dialogNftIcon :srcNftImage="nftMetadata?.uris?.image || httpsUrlTokenIcon as string" :nftName="tokenName" @close-dialog="() => showNftImage = false"/>
     </div>
   </div>
   <div v-if="showQrCodeDialog">
@@ -248,5 +252,10 @@
 <style scoped>
 .nft-selected {
   color: var(--color-primary);
+}
+.iconButton {
+  display: flex;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 </style>

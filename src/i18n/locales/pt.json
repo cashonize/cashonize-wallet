@@ -7,7 +7,8 @@
       "broadcastAgain": "Transmitir novamente",
       "dismiss": "Fechar",
       "done": "Concluído",
-      "disconnect": "Desconectar"
+      "disconnect": "Desconectar",
+      "copyExplorerLink": "Copiar link do explorador"
     },
     "status": {
       "sending": "Enviando..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "Esta carteira controla a identidade deste token.",
       "manage": "gerir identidade | gerir identidades"
-    }
+    },
+    "showFullImage": "Mostrar imagem em tamanho real"
   },
   "dapp": {
     "title": "Conectar a dApp",
@@ -696,7 +698,6 @@
       "existsError": "A carteira \"{name}\" já existe"
     },
     "continueButton": "Continuar",
-    "backButton": "← Voltar",
     "creating": "Criando carteira:",
     "importing": "Importando carteira:",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Procurando chaves públicas reveladas...",
     "revealedCheckFailed": "Não foi possível verificar a chave pública de todos os endereços.",
     "revealedInfo": "Um gasto a partir de um endereço torna pública a sua chave pública. Só são contados os gastos do histórico desta carteira.",
-    "revealedFaq": "Por que isso importa"
+    "revealedFaq": "Por que isso importa",
+    "showQrCode": "Mostrar código QR"
   },
   "addressManagement": {
     "markAddressUsed": "Marcar endereço como usado",

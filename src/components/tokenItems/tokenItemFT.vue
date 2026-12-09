@@ -209,12 +209,12 @@
             <div v-if="tokenName" class="tokenTitle">{{ tokenName }}</div>
             <div style="word-break: break-all;">
               {{ t('tokenItem.tokenId') }}
-              <span @click="copyToClipboard(tokenData.category)">
-                <span class="category" style="cursor: pointer;">
+              <button type="button" class="plain-button" @click="copyToClipboard(tokenData.category)">
+                <span class="category">
                   {{ tokenIdDisplay }}
                 </span>
                 <img class="copyIcon" src="images/copyGrey.svg">
-              </span>
+              </button>
             </div>
             <div v-if="heldIdentityLine">{{ heldIdentityLine }}</div>
             <div style="word-break: break-all;" class="hide"></div>
