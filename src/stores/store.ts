@@ -1624,9 +1624,7 @@ export const useStore = defineStore('store', () => {
         publicKeyHashes.push(publicKeyHash);
       }
     }
-    publicKeyHashes.push(
-      ...cauldronChainPublicKeyHashes(activeWallet.mnemonic, activeWallet.derivation, GAP_SIZE)
-    );
+    publicKeyHashes.push(...cauldronChainPublicKeyHashes(activeWallet.xPub, GAP_SIZE));
     return publicKeyHashes;
   }
 

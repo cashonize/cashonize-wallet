@@ -14,10 +14,8 @@ import {
   hash256,
   encodeLockingBytecodeP2sh32,
   lockingBytecodeToCashAddress,
-  deriveSeedFromBip39Mnemonic,
-  deriveHdPrivateNodeFromSeed,
-  deriveHdPath,
-  deriveHdPublicNode,
+  assertSuccess,
+  decodeHdPublicKey,
   deriveHdPublicNodeChild,
 } from "@bitauth/libauth";
 import type { ElectrumNetworkProvider } from "@cashonize/bch-wallet-lib";
@@ -58,13 +56,12 @@ export function cauldronPoolAddress(ownerPkh: string, networkPrefix: string): st
 // belong to addresses the wallet itself never hands out and never has history for.
 const CAULDRON_CHAIN_INDEX = 7;
 
-// Public key hashes of the first 'count' addresses on the wallet's dapp chain. Derived through
-// the chain's public node, so no private keys for these addresses are created along the way.
+// Public key hashes of the first 'count' addresses on the wallet's dapp chain, derived from the
+// account's extended public key: the chain is a non-hardened child of the account node.
 // The libauth derivation functions throw on invalid input rather than returning an error.
-export function cauldronChainPublicKeyHashes(mnemonic: string, parentDerivation: string, count: number): string[] {
-  const seed = deriveSeedFromBip39Mnemonic(mnemonic);
-  const chainNode = deriveHdPath(deriveHdPrivateNodeFromSeed(seed), `${parentDerivation}/${CAULDRON_CHAIN_INDEX}`);
-  const chainPublicNode = deriveHdPublicNode(chainNode);
+export function cauldronChainPublicKeyHashes(accountXPub: string, count: number): string[] {
+  const accountNode = assertSuccess(decodeHdPublicKey(accountXPub)).node;
+  const chainPublicNode = deriveHdPublicNodeChild(accountNode, CAULDRON_CHAIN_INDEX);
 
   const publicKeyHashes: string[] = [];
   for (let index = 0; index < count; index++) {
