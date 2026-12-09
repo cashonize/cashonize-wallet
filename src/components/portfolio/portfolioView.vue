@@ -2,6 +2,7 @@
   import { ref, computed, watch, onActivated, onDeactivated } from 'vue'
   import type { Utxo } from '@cashonize/bch-wallet-lib'
   import { useStore } from 'src/stores/store'
+  import { usePortfolioStore } from 'src/stores/portfolioStore'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { useI18n } from 'vue-i18n'
   import { convert } from '@cashonize/bch-wallet-lib'
@@ -26,6 +27,7 @@
   import badgerLocksItem from './badgerLocksItem.vue'
   import hodlLockItem from './hodlLockItem.vue'
   const store = useStore()
+  const portfolioStore = usePortfolioStore()
   const settingsStore = useSettingsStore()
   const { t, locale } = useI18n()
 
@@ -95,8 +97,8 @@
   // a first lookup or a retry after a failure, not a silent refresh of rows already shown; each
   // part shows as loading in its own place until it lands
   const announcedAssetsLoading = ref(false)
-  const checkingHodlContracts = computed(() => announcedAssetsLoading.value && store.hodlContracts === null)
-  const checkingTapswapListings = computed(() => announcedAssetsLoading.value && store.tapswapListings === null)
+  const checkingHodlContracts = computed(() => announcedAssetsLoading.value && portfolioStore.hodlContracts === null)
+  const checkingTapswapListings = computed(() => announcedAssetsLoading.value && portfolioStore.tapswapListings === null)
   // chipnet balances are shown in the mainnet BCH price here just like on the wallet
   // page, marked with the same 't' prefix on the unit and currency names
   const bchUnitName = computed(() => store.network === 'mainnet' ? 'BCH' : 'tBCH')
@@ -114,22 +116,22 @@
     // unawaited: waiting on the transaction index should not hold up the view's loading gate.
     // The spinners only accompany the first lookup and retries after a failure;
     // re-entries with data on screen refresh silently behind the rows already shown.
-    if (store.tapswapListings === null || store.hodlContracts === null || store.announcedAssetsError) {
+    if (portfolioStore.tapswapListings === null || portfolioStore.hodlContracts === null || portfolioStore.announcedAssetsError) {
       announcedAssetsLoading.value = true
     }
-    void store.fetchWalletAnnouncedAssets().finally(() => {
+    void portfolioStore.fetchWalletAnnouncedAssets().finally(() => {
       announcedAssetsLoading.value = false
     })
     // independent lookups, so the slowest sets the time rather than their sum
     await Promise.all([
-      store.fetchWalletCauldronPools(),
-      store.fetchWalletBadgerLocks(),
+      portfolioStore.fetchWalletCauldronPools(),
+      portfolioStore.fetchWalletBadgerLocks(),
       store.fetchCauldronPricesForTokens(true),
     ])
     // a pool can hold a token the wallet does not, which needs a price of its own; the held
     // tokens' prices come from cache on this second pass
     const prices = store.cauldronPrices ?? {}
-    if (store.cauldronPools?.some(pool => !(pool.tokenId in prices))) {
+    if (portfolioStore.cauldronPools?.some(pool => !(pool.tokenId in prices))) {
       await store.fetchCauldronPricesForTokens(true)
     }
   }
@@ -220,7 +222,7 @@
     bchValue: number
   }
   const poolAssets = computed<PoolAsset[]>(() => {
-    return (store.cauldronPools ?? []).map(pool => {
+    return (portfolioStore.cauldronPools ?? []).map(pool => {
       const metadata = store.bcmrRegistries?.[pool.tokenId]
       const symbol = metadata?.token?.symbol
       const poolBch = satsToBch(pool.satoshis)
@@ -268,7 +270,7 @@
   // which is the part worth seeing, so they are not merged. The BCH is the wallet's and comes
   // back to it, so it counts towards the total even while it is locked
   const badgerLocks = computed(() => {
-    return (store.badgerLocks ?? []).map(lock => ({
+    return (portfolioStore.badgerLocks ?? []).map(lock => ({
       id: `${lock.txid}:${lock.vout}`,
       bchValue: satsToBch(lock.satoshis),
       confirmedAtHeight: lock.confirmedAtHeight,
@@ -280,7 +282,7 @@
   // locktime. Like the Badgers locks the BCH is the wallet's and comes back to it, so it
   // counts towards the total
   const hodlLocks = computed(() => {
-    return (store.hodlContracts ?? []).map(contract => ({
+    return (portfolioStore.hodlContracts ?? []).map(contract => ({
       id: contract.scriptHash,
       bchValue: satsToBch(contract.satoshis),
       locktime: contract.locktime
@@ -626,7 +628,7 @@
   // collection name and commitment filling in when it has no metadata of its own; a fungible
   // row shows its amount.
   function tapswapListingRow(listing: TapswapListing) {
-    const metadata = store.tapswapRegistries[listing.category]
+    const metadata = portfolioStore.tapswapRegistries[listing.category]
     const collectionName = metadata?.name ?? listing.category.slice(0, 8) + '...'
     const nftMetadata = listing.commitment !== undefined ? metadata?.nfts?.[listing.commitment] : undefined
 
@@ -673,7 +675,7 @@
   // listing is cancelled, so they are shown in their own collapsed section with the asking
   // price, and stay out of the chart and the total like other NFTs.
   const tapswapRows = computed(() => {
-    const rows = (store.tapswapListings ?? []).map(tapswapListingRow)
+    const rows = (portfolioStore.tapswapListings ?? []).map(tapswapListingRow)
     // keep each collection's listings together, collections in name order
     rows.sort((a, b) => {
       if (a.collectionName !== b.collectionName) return a.collectionName.localeCompare(b.collectionName)
@@ -703,9 +705,9 @@
     if ((store.tokenList?.length ?? 0) > 0 && !store.tokenMetadataLoaded) return false
     if (hasFungibleTokens.value && store.cauldronPrices === null) return false
     // pools are looked up on entering the view and add to the total and the chart
-    if (store.cauldronPools === null) return false
+    if (portfolioStore.cauldronPools === null) return false
     // locked BCH adds to the total and the chart, so wait for the lookup
-    if (store.badgerLocks === null) return false
+    if (portfolioStore.badgerLocks === null) return false
     if (!settingsStore.disableTokenIcons) {
       // without fungible tokens this loop only sees the BCH entry and no-ops
       for (const { asset } of pricedWithIndex.value.slice(0, MAX_SEGMENTS)) {
@@ -1111,8 +1113,8 @@
         </div>
       </template>
 
-      <div v-if="!announcedAssetsLoading && store.announcedAssetsError" class="section-label">
-        {{ store.announcedAssetsError }}
+      <div v-if="!announcedAssetsLoading && portfolioStore.announcedAssetsError" class="section-label">
+        {{ portfolioStore.announcedAssetsError }}
       </div>
 
       <div v-if="checkingTapswapListings" class="section-label">

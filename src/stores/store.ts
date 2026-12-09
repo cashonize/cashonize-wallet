@@ -5,7 +5,6 @@ import {
   BaseWallet,
   GAP_SIZE,
   DEPOSIT_BRANCH,
-  CHANGE_BRANCH,
   Config,
   createFailoverProvider,
   createProvider,
@@ -56,30 +55,22 @@ import { receiptsToAnnounce } from "src/utils/history/txDirection"
 import { Notify } from "quasar";
 import { useSettingsStore } from './settingsStore'
 import { useIdentitiesStore } from "./identitiesStore"
+import { usePortfolioStore } from "./portfolioStore"
 import { useAppLockStore } from "./appLockStore"
 import { useWalletconnectStore } from "./walletconnectStore"
 import { useCashconnectStore } from "./cashconnectStore"
 import { useWizardconnectStore, removeWizardConnectSessions } from "./wizardconnectStore"
 import { ActionableError, CancelledError, displayAndLogError, isQuotaExceededError } from "src/utils/errorHandling"
 import { broadcastErrorMessage, classifyBroadcastError } from "src/utils/wallet/broadcastErrors"
-import { cachedFetch, isFreshLookup } from "src/utils/cacheUtils"
+import { cachedFetch } from "src/utils/cacheUtils"
 import { GithubReleaseSchema } from "src/utils/zodValidation"
 import { pruneDeletedWalletCaches, getAllWalletsWithNetworkInfo, type WalletInfo } from "src/utils/wallet/dbUtils"
 import { appNetworkOf, appNetworks, dappsAvailableOn, libraryNetwork, storedAppNetwork, walletDbName, type AppNetwork } from "src/utils/wallet/networks"
 import { removeEmptyChipnetCopy } from "src/utils/wallet/tiedWallets"
 import { sharedRun } from "src/utils/concurrency"
 import { fetchCauldronPrices, type CauldronPriceData } from "src/utils/defi/cauldronApi"
-import {
-  fetchCauldronPools,
-  cauldronChainPublicKeyHashes,
-  publicKeyHashFromAddress,
-  type CauldronPool
-} from "src/utils/defi/cauldronPools"
-import { fetchBadgerLocks, type BadgerLock } from "src/utils/defi/badgersStake"
-import { listingsFromHistory, fetchActiveListings, type TapswapListing } from "src/utils/defi/tapswapListings"
-import { hodlContractsFromHistory, fetchHodlContractStates, type HodlContract } from "src/utils/defi/hodlContracts"
 import { loadTxNotes, saveTxNote, removeTxNotes } from "src/utils/history/txNotes"
-import { updateTransactionIndex, removeTransactionIndex, type ScannedTransaction } from "src/utils/history/transactionIndex"
+import { updateTransactionIndex, removeTransactionIndex } from "src/utils/history/transactionIndex"
 import { mergeNewestPage } from "src/utils/history/historyMerge"
 import { type DappActivityEntry, loadDappActivity, appendDappActivity, clearDappActivity, removeDappActivity, loadDappActivitySeen, saveDappActivitySeen } from "src/utils/dapp/dappActivity"
 import {
@@ -255,19 +246,6 @@ export const useStore = defineStore('store', () => {
   // the categories looked up again after a failed lookup, while that lookup runs
   const metadataRetries = new Set<string>();
   const cauldronPrices = ref<Record<string, CauldronPriceData> | null>(null);
-  // Cauldron liquidity pools owned by the wallet, null until the portfolio view looks them up
-  const cauldronPools = ref<CauldronPool[] | null>(null);
-  // BCH locked in the Badgers.cash contract, null until the portfolio view looks it up
-  const badgerLocks = ref<BadgerLock[] | null>(null);
-  // Assets listed for sale on TapSwap, null until the portfolio view looks them up
-  const tapswapListings = ref<TapswapListing[] | null>(null);
-  // Metadata of the listed assets. They are not held by the wallet, so like the dapp dialogs'
-  // unverified metadata this lives in its own object rather than in bcmrRegistries.
-  const tapswapRegistries = ref<Record<string, BcmrTokenMetadata>>({});
-  // BCH locked in hodl contracts, null until the portfolio view looks it up
-  const hodlContracts = ref<HodlContract[] | null>(null);
-  // Why the last TapSwap and hodl lookup failed, shown inline in the portfolio view
-  const announcedAssetsError = ref<string | undefined>(undefined);
   const exchangeRate = ref<number | undefined>(undefined);
   let exchangeRateInterval: ReturnType<typeof setInterval> | undefined;
   let cauldronPriceInterval: ReturnType<typeof setInterval> | undefined;
@@ -633,8 +611,8 @@ export const useStore = defineStore('store', () => {
   }
 
   // A wallet initialization this counter has moved past is stale, and its work is dropped. The
-  // identities store's passes outlive a wallet switch just as easily: they note the number when
-  // they start and ask before every write.
+  // identities and portfolio stores' passes outlive a wallet switch just as easily: they note the
+  // number when they start and ask before every write.
   function currentInitializationNumber() {
     return currentInitialization;
   }
@@ -1045,12 +1023,7 @@ export const useStore = defineStore('store', () => {
     tokenMetadataLoaded.value = false;
     queriedHistoryCategories = [];
     cauldronPrices.value = null;
-    cauldronPools.value = null;
-    badgerLocks.value = null;
-    tapswapListings.value = null;
-    tapswapRegistries.value = {};
-    hodlContracts.value = null;
-    announcedAssetsError.value = undefined;
+    usePortfolioStore().resetWalletState();
     exchangeRate.value = undefined;
     walletHistory.value = undefined;
     isHistoryPartial.value = false;
@@ -1592,7 +1565,7 @@ export const useStore = defineStore('store', () => {
     const fungibleTokens = allTokenList.value?.filter(token => 'amount' in token) ?? [];
     const ftTokenIds = fungibleTokens.map(token => token.category);
     // a pool holds a token the wallet does not have to hold itself, so it needs a price too
-    for (const pool of cauldronPools.value ?? []) {
+    for (const pool of usePortfolioStore().cauldronPools ?? []) {
       if (!ftTokenIds.includes(pool.tokenId)) ftTokenIds.push(pool.tokenId);
     }
     if (ftTokenIds.length === 0) return;
@@ -1602,189 +1575,6 @@ export const useStore = defineStore('store', () => {
     // prices are network specific, discard them when the wallet or network changed meanwhile
     if (initialization !== currentInitialization) return;
     cauldronPrices.value = prices;
-  }
-
-  // The public key hashes that could own a Cauldron pool. On the wallet's own receive and change
-  // chains an address that owns a pool signed the transaction creating it, so it has history and
-  // addresses without history can be skipped. The dapp chain has no such history to go by: the
-  // wallet never spends from it itself, so a fixed window of its addresses is checked.
-  function walletPublicKeyHashes() {
-    const activeWallet = wallet.value;
-    if (!(activeWallet instanceof HDWallet)) {
-      const publicKeyHash = publicKeyHashFromAddress(activeWallet.getDepositAddress());
-      return publicKeyHash ? [publicKeyHash] : [];
-    }
-    const publicKeyHashes: string[] = [];
-    for (const branch of [DEPOSIT_BRANCH, CHANGE_BRANCH]) {
-      const rawHistory = activeWallet.rawHistory.get(branch) ?? [];
-      const lastIndex = (activeWallet.indices.get(branch) ?? 0) + GAP_SIZE;
-      for (let i = 0; i <= lastIndex; i++) {
-        if (!rawHistory[i]?.length) continue;
-        const publicKeyHash = binToHex(activeWallet.walletCache.getByIndex(i, branch).publicKeyHash);
-        publicKeyHashes.push(publicKeyHash);
-      }
-    }
-    publicKeyHashes.push(...cauldronChainPublicKeyHashes(activeWallet.xPub, GAP_SIZE));
-    return publicKeyHashes;
-  }
-
-  // a revisit within a minute, for the same wallet, addresses and coins, reuses the last lookup
-  const DEFI_LOOKUP_TTL_MS = 60_000;
-  let cauldronPoolsLookup: { key: string, at: number } | undefined;
-  let badgerLocksLookup: { key: string, at: number } | undefined;
-  let announcedAssetsLookup: { key: string, at: number } | undefined;
-  function defiLookupKey(ownerPkhs: string[]) {
-    const coins = (walletUtxos.value ?? []).map(outpointOf).sort();
-    return `${currentInitialization}:${ownerPkhs.join()}:${coins.join()}`;
-  }
-
-  // Find the Cauldron liquidity pools the wallet owns. Pools are not held as a token or an NFT,
-  // they live at the pool contract address derived from the owner's public key hash, so this is
-  // a UTXO lookup per wallet address. Only the portfolio view shows them, so it drives the fetch.
-  async function fetchWalletCauldronPools() {
-    // the portfolio view can ask before the wallet is set, the retry comes with the token list
-    if (!_wallet.value) return;
-    try {
-      const ownerPkhs = walletPublicKeyHashes();
-      const lookupKey = defiLookupKey(ownerPkhs);
-      if (cauldronPools.value && isFreshLookup(cauldronPoolsLookup, lookupKey, DEFI_LOOKUP_TTL_MS)) return;
-      const initialization = currentInitialization;
-      const pools = await fetchCauldronPools(wallet.value.provider, ownerPkhs, wallet.value.networkPrefix);
-      if (initialization !== currentInitialization) return;
-      cauldronPools.value = pools;
-      cauldronPoolsLookup = { key: lookupKey, at: Date.now() };
-
-      // the token in a pool does not have to be held by the wallet, so its metadata can be missing
-      const poolTokens: TokenList = [];
-      for (const pool of pools) {
-        const metadataAlreadyFetched = bcmrRegistries.value?.[pool.tokenId] !== undefined
-          || poolTokens.some(poolToken => poolToken.category === pool.tokenId);
-        if (!metadataAlreadyFetched) poolTokens.push({ category: pool.tokenId, amount: pool.tokenAmount });
-      }
-      if (poolTokens.length) await fetchTokenMetadata(poolTokens, false);
-    } catch (error) {
-      // swallowed so the portfolio still gets to fetch its prices, without which every token
-      // would show up as unpriced; the empty list also lets the view render instead of waiting
-      console.error("Failed to look up Cauldron pools:", error);
-      cauldronPools.value ??= [];
-    }
-  }
-
-  // Find the BCH the wallet has locked in the Badgers.cash contract. The wallet holds nothing
-  // that represents a lock, they all sit at the contract address with the owner in their
-  // commitment, so this is one lookup there. Only the portfolio view shows them, so it drives
-  // the fetch. The contract is mainnet only, on chipnet there is nothing to look up.
-  async function fetchWalletBadgerLocks() {
-    // the portfolio view can ask before the wallet is set, the retry comes with the token list
-    if (!_wallet.value) return;
-    if (network.value !== 'mainnet') {
-      badgerLocks.value = [];
-      return;
-    }
-    try {
-      const ownerPkhs = walletPublicKeyHashes();
-      const lookupKey = defiLookupKey(ownerPkhs);
-      if (badgerLocks.value && isFreshLookup(badgerLocksLookup, lookupKey, DEFI_LOOKUP_TTL_MS)) return;
-      const initialization = currentInitialization;
-      const locks = await fetchBadgerLocks(wallet.value.provider, ownerPkhs);
-      if (initialization !== currentInitialization) return;
-      badgerLocks.value = locks;
-      badgerLocksLookup = { key: lookupKey, at: Date.now() };
-    } catch (error) {
-      // swallowed like the Cauldron lookup, so one unreachable request does not keep the
-      // portfolio from rendering everything else
-      console.error("Failed to look up Badgers.cash locks:", error);
-      badgerLocks.value ??= [];
-    }
-  }
-
-  // Find the wallet's TapSwap listings and hodl contracts. Both are held by contracts, so the
-  // wallet holds nothing that represents them, and both are announced by an OP_RETURN on a
-  // transaction the wallet funded, so both are read off the wallet's own transactions. Only the
-  // portfolio view shows them, so it drives the fetch. Both protocols are mainnet only. Each is
-  // null while its first lookup runs, and the two land independently. The view does not wait on
-  // it, so a call during a run joins that run, keeping an older run from landing after a newer one.
-  const announcedAssets = sharedRun(lookUpAnnouncedAssets, () => currentInitialization);
-  function fetchWalletAnnouncedAssets() {
-    return announcedAssets.run({ again: true });
-  }
-  async function lookUpAnnouncedAssets() {
-    if (!_wallet.value) return;
-    if (network.value !== 'mainnet') {
-      tapswapListings.value = [];
-      hodlContracts.value = [];
-      return;
-    }
-    // after a failure both are looked up anew, and show as loading again until they land
-    if (announcedAssetsError.value) {
-      tapswapListings.value = null;
-      hodlContracts.value = null;
-    }
-    announcedAssetsError.value = undefined;
-    const initialization = currentInitialization;
-
-    async function lookUpListings(announcements: ScannedTransaction[], ownerPkhs: string[]) {
-      const listings = await fetchActiveListings(wallet.value.provider, listingsFromHistory(announcements, ownerPkhs, wallet.value.networkPrefix));
-      if (initialization !== currentInitialization) return;
-      tapswapListings.value = listings;
-      // names and icons fill in after the rows: nothing waits on them
-      void fetchListingMetadata(listings);
-    }
-    async function lookUpHodlContracts(announcements: ScannedTransaction[], ownerPkhs: string[]) {
-      const contracts = await fetchHodlContractStates(wallet.value.provider, hodlContractsFromHistory(announcements, ownerPkhs));
-      if (initialization !== currentInitialization) return;
-      hodlContracts.value = contracts;
-    }
-    // NFT listings fetch their NFT-specific metadata (name, icon), which carries the collection
-    // metadata with it; fungible listings fetch the category metadata. The fetches merge into
-    // tapswapRegistries in place.
-    async function fetchListingMetadata(listings: TapswapListing[]) {
-      const fetches: Promise<unknown>[] = [];
-      // several listings of one token or NFT ask once, now that the fetches no longer wait on each other
-      const requested = new Set<string>();
-      for (const listing of listings) {
-        const key = `${listing.category}:${listing.commitment ?? 'fungible'}`;
-        if (requested.has(key)) continue;
-        requested.add(key);
-        if (listing.commitment !== undefined) {
-          if (tapswapRegistries.value[listing.category]?.nfts?.[listing.commitment]) continue;
-          fetches.push(fetchNftMetadataFromIndexer(listing.category, listing.commitment, tokenMetadataIndexer.value, tapswapRegistries.value));
-          continue;
-        }
-        if (tapswapRegistries.value[listing.category]) continue;
-        fetches.push(fetchTokenMetadataFromIndexer(
-          [{ category: listing.category, amount: listing.tokenAmount }], false, tokenMetadataIndexer.value, tapswapRegistries.value
-        ));
-      }
-      const results = await Promise.allSettled(fetches);
-      for (const result of results) {
-        if (result.status === 'rejected') console.error("Failed to fetch TapSwap listing metadata:", result.reason);
-      }
-    }
-
-    try {
-      const ownerPkhs = walletPublicKeyHashes();
-      const lookupKey = defiLookupKey(ownerPkhs);
-      // after a failure both are null again, so a failed lookup is never reused
-      const landed = tapswapListings.value && hodlContracts.value;
-      if (landed && isFreshLookup(announcedAssetsLookup, lookupKey, DEFI_LOOKUP_TTL_MS)) return;
-      const { announcements } = await indexedTransactions();
-      if (initialization !== currentInitialization) return;
-      await Promise.all([
-        lookUpListings(announcements, ownerPkhs),
-        lookUpHodlContracts(announcements, ownerPkhs),
-      ]);
-      if (initialization === currentInitialization) announcedAssetsLookup = { key: lookupKey, at: Date.now() };
-    } catch (error) {
-      // shown inline in the portfolio view rather than toasted: this fetch re-runs on
-      // every portfolio entry, so an unreachable server would toast on each visit
-      console.error("Failed to look up TapSwap listings and hodl contracts:", error);
-      // a lookup cut off by a wallet switch is no failure of the wallet now open
-      if (initialization !== currentInitialization) return;
-      announcedAssetsError.value = t('portfolio.announcedAssetsLoadingFailed');
-      tapswapListings.value ??= [];
-      hodlContracts.value ??= [];
-    }
   }
 
   // Periodically refetch exchange rate and Cauldron prices on separate intervals
@@ -2303,12 +2093,6 @@ export const useStore = defineStore('store', () => {
     retryTokenMetadata,
     reloadTokenMetadata,
     cauldronPrices,
-    cauldronPools,
-    badgerLocks,
-    tapswapListings,
-    tapswapRegistries,
-    hodlContracts,
-    announcedAssetsError,
     exchangeRate,
     currentBlockHeight,
     currentBlockTimestamp,
@@ -2337,9 +2121,6 @@ export const useStore = defineStore('store', () => {
     checkTokenUtxosSpendable,
     fetchTokenMetadata,
     fetchCauldronPricesForTokens,
-    fetchWalletCauldronPools,
-    fetchWalletBadgerLocks,
-    fetchWalletAnnouncedAssets,
     loadAllHistory,
     ensureFullHistory,
     loadingFullHistory,
