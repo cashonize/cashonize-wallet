@@ -270,14 +270,14 @@
     await runAction('add', async () => {
       if (requested) pendingWatch.value = requested;
       // the lookup is judged against this wallet's coins, so it is not listed in another
-      const started = store.currentInitializationToken();
+      const initializationAtStart = store.currentInitializationNumber();
       const category = (requested ?? categoryInput.value).trim().toLowerCase();
       if (!/^[0-9a-f]{64}$/i.test(category)) throw new Error(t('identities.errors.invalidCategory'));
       if (identitiesStore.identityCategories.includes(category)) throw new Error(t('identities.errors.alreadyListed'));
       // fetched before the lookup, which reads the key an identity that adopted a guard names there
       await fetchMetadata(category);
       const found = await identitiesStore.inspectCategory(category);
-      if (store.walletSwitchedSince(started)) return;
+      if (store.walletSwitchedSince(initializationAtStart)) return;
       if (found.status === 'unresolved') throw new Error(t('identities.add.errors.nothingFound'));
       // an AuthKey's category resolves to the identity it guards, which is the one to name and list
       if (identitiesStore.identityCategories.includes(found.category)) {
@@ -306,7 +306,7 @@
         );
         if (!confirmed) return;
       }
-      if (store.walletSwitchedSince(started)) return;
+      if (store.walletSwitchedSince(initializationAtStart)) return;
       await identitiesStore.addIdentity(found.category, found);
       pendingWatch.value = undefined;
       identitiesStore.checkPublications([found.category]).catch(displayAndLogError);

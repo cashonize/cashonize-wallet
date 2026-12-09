@@ -633,13 +633,13 @@ export const useStore = defineStore('store', () => {
   }
 
   // A wallet initialization this counter has moved past is stale, and its work is dropped. The
-  // identities store's passes outlive a wallet switch just as easily: they note the token when
+  // identities store's passes outlive a wallet switch just as easily: they note the number when
   // they start and ask before every write.
-  function currentInitializationToken() {
+  function currentInitializationNumber() {
     return currentInitialization;
   }
-  function walletSwitchedSince(started: number) {
-    return started !== currentInitialization;
+  function walletSwitchedSince(initializationAtStart: number) {
+    return initializationAtStart !== currentInitialization;
   }
 
   function setTxNote(txid: string, note: string) {
@@ -2249,7 +2249,7 @@ export const useStore = defineStore('store', () => {
     spendExclusions,
     reservedWalletUtxos,
     reserveOutpoints,
-    currentInitializationToken,
+    currentInitializationNumber,
     walletSwitchedSince,
     broadcastAgain,
     dropReservation,
