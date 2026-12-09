@@ -102,7 +102,8 @@
   "exchangeRate": {
     "errors": {
       "validationError": "{provider} rates response validation error",
-      "currencyNotSupported": "Currency '{symbol}' is not supported"
+      "currencyNotSupported": "Currency '{symbol}' is not supported",
+      "requestFailed": "{provider} rates request failed with status {status}"
     }
   },
   "store": {

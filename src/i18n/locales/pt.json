@@ -102,7 +102,8 @@
   "exchangeRate": {
     "errors": {
       "validationError": "Erro de validação na resposta de cotações do {provider}",
-      "currencyNotSupported": "A moeda '{symbol}' não é suportada"
+      "currencyNotSupported": "A moeda '{symbol}' não é suportada",
+      "requestFailed": "A requisição de cotações do {provider} falhou com o status {status}"
     }
   },
   "store": {

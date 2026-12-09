@@ -102,7 +102,8 @@
   "exchangeRate": {
     "errors": {
       "validationError": "Ошибка проверки ответа с курсами от {provider}",
-      "currencyNotSupported": "Валюта «{symbol}» не поддерживается"
+      "currencyNotSupported": "Валюта «{symbol}» не поддерживается",
+      "requestFailed": "Запрос курсов от {provider} завершился с ошибкой, статус {status}"
     }
   },
   "store": {

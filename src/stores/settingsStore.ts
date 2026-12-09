@@ -465,11 +465,19 @@ export const useSettingsStore = defineStore('settingsStore', () => {
 
   // --- Exchange rate provider configuration ---
 
+  // the same bound the library's built-in rate sources use
+  const EXCHANGE_RATE_TIMEOUT_MS = 5_000;
+
+  async function fetchRates(url: string, provider: string): Promise<unknown> {
+    const response = await fetch(url, { signal: AbortSignal.timeout(EXCHANGE_RATE_TIMEOUT_MS) });
+    if (!response.ok) throw Error(t('exchangeRate.errors.requestFailed', { provider, status: response.status }));
+    return response.json();
+  }
+
   const BITPAY_RATES_API = "https://bitpay.com/rates/BCH";
 
   async function getExchangeRateBitpay(symbol: string): Promise<number> {
-    const response = await fetch(BITPAY_RATES_API);
-    const json: unknown = await response.json();
+    const json = await fetchRates(BITPAY_RATES_API, 'BitPay');
     const parseResult = BitpayRatesSchema.safeParse(json);
     if (!parseResult.success) {
       console.error(`BitPay rates response validation error: ${parseResult.error.message}`);
@@ -487,8 +495,7 @@ export const useSettingsStore = defineStore('settingsStore', () => {
 
   async function getExchangeRateCoinGecko(symbol: string): Promise<number> {
     const normalizedSymbol = symbol.toLowerCase();
-    const response = await fetch(COINGECKO_RATES_API + normalizedSymbol);
-    const json: unknown = await response.json();
+    const json = await fetchRates(COINGECKO_RATES_API + normalizedSymbol, 'CoinGecko');
     const parseResult = CoinGeckoRatesSchema.safeParse(json);
     if (!parseResult.success) {
       console.error(`CoinGecko rates response validation error: ${parseResult.error.message}`);
@@ -504,8 +511,7 @@ export const useSettingsStore = defineStore('settingsStore', () => {
   const COINBASE_RATES_API = "https://api.coinbase.com/v2/exchange-rates?currency=BCH";
 
   async function getExchangeRateCoinbase(symbol: string): Promise<number> {
-    const response = await fetch(COINBASE_RATES_API);
-    const json: unknown = await response.json();
+    const json = await fetchRates(COINBASE_RATES_API, 'Coinbase');
     const parseResult = CoinbaseRatesSchema.safeParse(json);
     if (!parseResult.success) {
       console.error(`Coinbase rates response validation error: ${parseResult.error.message}`);

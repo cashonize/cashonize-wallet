@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
+import { Config } from '@cashonize/bch-wallet-lib'
 import { useSettingsStore, settingsMenuKeys, removeSettingsMenuKeys } from '../src/stores/settingsStore'
 
 // the real settings store: what is tested is which keys it reads from storage when it starts
@@ -129,5 +130,27 @@ describe('the per-network settings', () => {
     for (const key of chipnetKeys) expect(storage.getItem(key)).toBe('chipnet value')
     expect(storage.getItem('explorer-testnet4')).toBe('https://testnet4.imaginary.cash/tx')
     expect(storage.getItem('bcmrIndexer-testnet4')).toBe('https://indexer.example/api')
+  })
+})
+
+describe('the custom exchange rate providers', () => {
+  beforeEach(() => {
+    storage.clear()
+    vi.stubGlobal('localStorage', storage)
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false, addEventListener: () => {} }), addEventListener: () => {} })
+    vi.stubGlobal('document', { body: { classList: { add: () => {} } } })
+    setActivePinia(createPinia())
+  })
+
+  it.each(['bitpay', 'coingecko', 'coinbase'])('%s gives up on a stalled request and refuses an error reply', async (provider) => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503, json: vi.fn() })
+    vi.stubGlobal('fetch', fetchMock)
+    storage.setItem('exchangeRateProvider', provider)
+    useSettingsStore()
+
+    await expect(Config.GetExchangeRateFn!('usd')).rejects.toThrow('503')
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined
+    expect(options?.signal).toBeInstanceOf(AbortSignal)
+    Config.GetExchangeRateFn = undefined
   })
 })

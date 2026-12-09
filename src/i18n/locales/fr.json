@@ -102,7 +102,8 @@
   "exchangeRate": {
     "errors": {
       "validationError": "Erreur de validation de la réponse des taux {provider}",
-      "currencyNotSupported": "La devise '{symbol}' n'est pas supportée"
+      "currencyNotSupported": "La devise '{symbol}' n'est pas supportée",
+      "requestFailed": "La requête des taux {provider} a échoué avec le statut {status}"
     }
   },
   "store": {
