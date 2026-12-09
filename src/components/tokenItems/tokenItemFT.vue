@@ -26,6 +26,7 @@
   import { useWindowSize } from 'src/utils/composables'
   const { width } = useWindowSize();
 
+  const emit = defineEmits<{swap: [category: string]}>()
   const props = defineProps<{
     tokenData: TokenDataFT,
   }>()
@@ -263,9 +264,9 @@
             <img class="icon" :src="settingsStore.darkMode? 'images/publishLightGrey.svg' : 'images/publish.svg'"> {{ t('tokenItem.identity.manage') }}
           </button>
           <span v-if="settingsStore.showCauldronSwap && store.wallet.network == 'mainnet'" style="white-space: nowrap;">
-            <a :href="`https://app.cauldron.quest/swap/${tokenData.category}`" target="_blank" style="color: var(--font-color);">
-              <img class="icon" :src="settingsStore.darkMode? 'images/cauldronLightGrey.svg' : 'images/cauldron.svg'"> {{ t('tokenItem.actions.swap') }}
-            </a>
+            <button type="button" class="plain-button" @click="emit('swap', tokenData.category)">
+              <span aria-hidden="true">⇄</span> {{ t('tokenItem.actions.swap') }}
+            </button>
           </span>
           <button v-if="settingsStore.tokenBurn && tokenData?.amount" type="button" class="plain-button" :aria-expanded="displayBurnFungibles" @click="displayBurnFungibles = !displayBurnFungibles" style="white-space: nowrap;">
             <img class="icon" :src="settingsStore.darkMode? 'images/fireLightGrey.svg' : 'images/fire.svg'">

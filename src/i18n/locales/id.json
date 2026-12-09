@@ -1,4 +1,26 @@
 {
+  "nativeSwap": {
+    "choose": "Pilih token",
+    "search": "Cari nama, simbol, atau kategori",
+    "pay": "Anda membayar",
+    "receive": "Anda menerima",
+    "amount": "Jumlah penukaran",
+    "reverse": "Balik arah",
+    "loading": "Memuat pasar…",
+    "unavailable": "Pasar tidak tersedia",
+    "retry": "Coba lagi",
+    "more": "Tampilkan lainnya",
+    "empty": "Token tidak ditemukan",
+    "balance": "Saldo",
+    "max": "Maks.",
+    "traded": "Jumlah penukaran",
+    "dexFees": "Biaya DEX dibayar terpisah",
+    "networkFee": "Biaya jaringan",
+    "sign": "Tanda tangani dan tukar",
+    "review": "Tinjau penukaran",
+    "broadcast": "Disiarkan",
+    "expired": "Penawaran kedaluwarsa. Periksa harga terbaru."
+  },
   "common": {
     "actions": {
       "back": "Kembali",
@@ -316,7 +338,7 @@
     "actions": {
       "send": "kirim",
       "info": "info",
-      "swap": "swap",
+      "swap": "Tukar",
       "burnTokens": "bakar token",
       "burnNft": "bakar NFT",
       "mintNfts": "mint NFT",
@@ -1712,7 +1734,7 @@
     "userOptions": {
       "confirmPayments": "Konfirmasi pembayaran sebelum mengirim",
       "confirmPaymentsHint": "Menampilkan jumlah dan alamat untuk pemeriksaan terakhir setelah Anda mengklik kirim. Disarankan, karena pembayaran tidak dapat dibatalkan.",
-      "showCauldronSwap": "Tampilkan Tombol Swap Cauldron",
+      "showCauldronSwap": "Tampilkan tombol swap (likuiditas Guanaco dan Cauldron)",
       "showCauldronFTValue": "Tampilkan nilai fiat di daftar token",
       "showCauldronFTValueHint": "Tampilkan nilai fiat di tab Token dan saat mengirim, untuk token fungible dengan likuiditas gabungan minimal 1 BCH di seluruh pool Cauldron DEX",
       "showCauldronFTValuePortfolioNote": "Tampilan portofolio selalu menampilkan nilai token",

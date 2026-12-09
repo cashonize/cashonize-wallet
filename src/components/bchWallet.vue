@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, computed, nextTick, watch } from 'vue'
+  import { ref, computed, nextTick, watch, defineAsyncComponent } from 'vue'
   import { CurrencyShortNames } from 'src/interfaces/interfaces'
   import { formatFiatAmount, formatNumber, convertToCurrency, hiddenAmount } from 'src/utils/utils';
   import { routeScannedCode } from 'src/utils/scanRouting';
@@ -20,6 +20,10 @@
 
   // a code from the general scanner, which the page routes to the view it belongs to
   const emit = defineEmits<{ scanned: [content: string] }>()
+
+  const SwapDialog = defineAsyncComponent(() => import('./tokenItems/SwapDialog.vue'))
+  const showSwap = ref(false)
+  const swapEnabled = computed(() => settingsStore.showCauldronSwap && store.network === 'mainnet')
 
   const showQrCodeDialog = ref(false);
 
@@ -162,7 +166,7 @@
         }) }}
       </div>
     </div>
-    <div class="walletActions" :class="{ green: settingsStore.greenActionButtons }">
+    <div class="walletActions" :class="{ green: settingsStore.greenActionButtons, 'four-actions': swapEnabled && settingsStore.qrScan }">
       <button type="button" class="walletAction" @click="store.changeView(17)">
         <span class="walletActionIcon"><q-icon name="arrow_downward" size="22px" /></span>
         {{ t('receive.title') }}
@@ -176,10 +180,15 @@
         <span class="walletActionIcon"><q-icon name="arrow_upward" size="22px" /></span>
         {{ t('common.actions.send') }}
       </button>
+      <button v-if="swapEnabled" type="button" class="walletAction" @click="showSwap = true">
+        <span class="walletActionIcon"><q-icon name="swap_horiz" size="22px" /></span>
+        {{ t('tokenItem.actions.swap') }}
+      </button>
     </div>
     <BackupReminder />
     <RecentActivity />
   </fieldset>
+  <SwapDialog v-if="swapEnabled && showSwap" initial-category="" @close="showSwap = false" />
   <div v-if="showQrCodeDialog">
     <QrCodeDialog @hide="() => showQrCodeDialog = false" @decode="(content: string) => emit('scanned', content)" :filter="qrFilter"/>
   </div>
@@ -392,6 +401,15 @@
     color: var(--color-primary);
   }
 }
+.walletActions.four-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2px, 1vw, 12px);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.four-actions .walletAction { min-width: 0; padding-inline: 0; }
 .portfolioLink {
   position: absolute;
   top: 0;

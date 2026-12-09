@@ -1,4 +1,26 @@
 {
+  "nativeSwap": {
+    "choose": "Token auswählen",
+    "search": "Name, Symbol oder Kategorie suchen",
+    "pay": "Du zahlst",
+    "receive": "Du erhältst",
+    "amount": "Tauschbetrag",
+    "reverse": "Tauschrichtung wechseln",
+    "loading": "Märkte werden geladen…",
+    "unavailable": "Märkte nicht verfügbar",
+    "retry": "Erneut versuchen",
+    "more": "Mehr anzeigen",
+    "empty": "Keine passenden Token",
+    "balance": "Guthaben",
+    "max": "Max.",
+    "traded": "Tauschbetrag",
+    "dexFees": "Separate DEX-Gebühren",
+    "networkFee": "Netzwerkgebühr",
+    "sign": "Signieren und tauschen",
+    "review": "Tausch prüfen",
+    "broadcast": "Übermittelt",
+    "expired": "Angebot abgelaufen. Aktuellen Preis prüfen."
+  },
   "common": {
     "actions": {
       "back": "Zurück",
@@ -316,7 +338,7 @@
     "actions": {
       "send": "senden",
       "info": "Info",
-      "swap": "tauschen",
+      "swap": "Tauschen",
       "burnTokens": "Tokens verbrennen",
       "burnNft": "NFT verbrennen",
       "mintNfts": "NFTs minten",
@@ -1712,7 +1734,7 @@
     "userOptions": {
       "confirmPayments": "Zahlungen vor dem Senden bestätigen",
       "confirmPaymentsHint": "Zeigt Betrag und Adresse zur letzten Kontrolle, nachdem du auf Senden geklickt hast. Empfohlen, da eine Zahlung nicht rückgängig gemacht werden kann.",
-      "showCauldronSwap": "Cauldron Swap-Button anzeigen",
+      "showCauldronSwap": "Tausch-Schaltfläche anzeigen (Liquidität von Guanaco und Cauldron)",
       "showCauldronFTValue": "Fiat-Wert in der Token-Liste anzeigen",
       "showCauldronFTValueHint": "Zeigt den Fiat-Wert im Token-Tab und beim Senden für fungible Tokens mit mindestens 1 BCH kombinierter Liquidität über die Cauldron-DEX-Pools",
       "showCauldronFTValuePortfolioNote": "Die Portfolio-Ansicht zeigt Token-Werte immer an",

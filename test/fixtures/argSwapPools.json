@@ -1,0 +1,73 @@
+{
+  "asOfHeight": 981032,
+  "discoveryScope": "announcements_and_covenant_spends",
+  "limit": 1000,
+  "network": "mainnet",
+  "offset": 0,
+  "pools": [
+    {
+      "category": "ee9b7f700d17b31aa1ff8e9b58bed110ed9108cd2f548009dbd9c5702d80e1cc",
+      "feeLevel": null,
+      "lockingBytecode": "aa20804830e104cd60fdfbbd65f89d85885978e4fda70ea857b83b7c864f3f16404487",
+      "owner": "a9362a2ec16208a3f25326f9de1d134737c9656b",
+      "protocol": "cauldron",
+      "satoshis": "193012",
+      "tokenAmount": "12168509041",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000001",
+      "version": "v0",
+      "vout": 1
+    },
+    {
+      "category": "ee9b7f700d17b31aa1ff8e9b58bed110ed9108cd2f548009dbd9c5702d80e1cc",
+      "feeLevel": null,
+      "lockingBytecode": "aa20c2fa8b52fa3685595d7cadb0bb2d93f1b33d7dc57cb17a0292938a8312adb45787",
+      "owner": "36c0020dd39e7cd66c21f237dc53d384661a557f",
+      "protocol": "cauldron",
+      "satoshis": "125278",
+      "tokenAmount": "7898073942",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000002",
+      "version": "v0",
+      "vout": 2
+    },
+    {
+      "category": "ee9b7f700d17b31aa1ff8e9b58bed110ed9108cd2f548009dbd9c5702d80e1cc",
+      "feeLevel": null,
+      "lockingBytecode": "aa20725d544236d757958f97168314f6918e8d2f8fed7b5a93f4efe396a1c6bd720187",
+      "owner": "354806c892da504b5d83ad21d6d4c5868f8b35b9",
+      "protocol": "cauldron",
+      "satoshis": "50411",
+      "tokenAmount": "3178112446",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000003",
+      "version": "v0",
+      "vout": 3
+    },
+    {
+      "category": "ee9b7f700d17b31aa1ff8e9b58bed110ed9108cd2f548009dbd9c5702d80e1cc",
+      "feeLevel": 2,
+      "lockingBytecode": "aa2001a14ed2df95ee48da6968f4bee15e3aa097e4d2def2593f3bf2bd405cebf2b487",
+      "owner": "c2c9cf3dfe4544d58ba1f07604e484238b587522",
+      "protocol": "guanaco",
+      "satoshis": "34356461",
+      "tokenAmount": "1962839185327",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000004",
+      "version": "v1",
+      "vout": 0
+    },
+    {
+      "category": "ee9b7f700d17b31aa1ff8e9b58bed110ed9108cd2f548009dbd9c5702d80e1cc",
+      "feeLevel": 0,
+      "lockingBytecode": "aa20ba1dc10343d57aed6a7e5da244c86310203860cf495bd9e14e1d03a52297175187",
+      "owner": "1bd2fcaceb16b99b4059527cdc8c39fa33547db0",
+      "protocol": "guanaco",
+      "satoshis": "11614603",
+      "tokenAmount": "661441119258",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000005",
+      "version": "v1",
+      "vout": 1
+    }
+  ],
+  "snapshot": "test-snapshot",
+  "state": "live",
+  "total": 5,
+  "unannouncedTransfersIncluded": false
+}

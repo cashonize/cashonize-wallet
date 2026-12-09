@@ -1,4 +1,26 @@
 {
+  "nativeSwap": {
+    "choose": "Escolher token",
+    "search": "Buscar por nome, símbolo ou categoria",
+    "pay": "Você paga",
+    "receive": "Você recebe",
+    "amount": "Valor da troca",
+    "reverse": "Inverter troca",
+    "loading": "Carregando mercados…",
+    "unavailable": "Mercados indisponíveis",
+    "retry": "Tentar novamente",
+    "more": "Mostrar mais",
+    "empty": "Nenhum token encontrado",
+    "balance": "Saldo",
+    "max": "Máx.",
+    "traded": "Valor da troca",
+    "dexFees": "Taxas da DEX cobradas à parte",
+    "networkFee": "Taxa de rede",
+    "sign": "Assinar e trocar",
+    "review": "Revisar troca",
+    "broadcast": "Transmitida",
+    "expired": "Cotação expirada. Confira o preço atual."
+  },
   "common": {
     "actions": {
       "back": "Voltar",
@@ -316,7 +338,7 @@
     "actions": {
       "send": "enviar",
       "info": "info",
-      "swap": "swap",
+      "swap": "Trocar",
       "burnTokens": "queimar tokens",
       "burnNft": "queimar NFT",
       "mintNfts": "mint NFTs",
@@ -1712,7 +1734,7 @@
     "userOptions": {
       "confirmPayments": "Confirmar pagamentos antes de enviar",
       "confirmPaymentsHint": "Mostra o valor e o endereço para uma última conferência após clicar em enviar. Recomendado, pois um pagamento não pode ser desfeito.",
-      "showCauldronSwap": "Mostrar botão de Swap do Cauldron",
+      "showCauldronSwap": "Mostrar botão de swap (liquidez de Guanaco e Cauldron)",
       "showCauldronFTValue": "Mostrar valor em fiat na lista de tokens",
       "showCauldronFTValueHint": "Exibe o valor em fiat na aba Tokens e ao enviar, para tokens fungíveis com pelo menos 1 BCH de liquidez combinada nos pools da Cauldron DEX",
       "showCauldronFTValuePortfolioNote": "A visão de portfólio sempre mostra os valores dos tokens",
