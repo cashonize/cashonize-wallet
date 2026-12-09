@@ -121,22 +121,22 @@
       <span class="mono bch-value">{{ formatBch(utxo.satoshis, store.network) }}</span>
       <span class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.tokenId') }}</span>
-        <span class="copy-target" :title="category" @click="copyToClipboard(category)">
+        <button type="button" class="plain-button copy-target" :title="category" @click="copyToClipboard(category)">
           <span class="mono">{{ truncateHash(category, 8, 6) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        </button>
       </span>
       <span v-if="kind === 'nft' || kind === 'ftNft'" class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.commitment') }}</span>
-        <span v-if="fullCommitment" class="copy-target" :title="fullCommitment" @click="copyToClipboard(fullCommitment)">
+        <button v-if="fullCommitment" type="button" class="plain-button copy-target" :title="fullCommitment" @click="copyToClipboard(fullCommitment)">
           <span class="mono">{{ nftCommitment }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        </button>
         <span v-else>{{ t('tokenItem.empty') }}</span>
       </span>
       <span v-if="showAddress" class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.address') }}</span>
-        <span class="copy-target" :title="utxo.address" @click="copyToClipboard(utxo.address)">
+        <button type="button" class="plain-button copy-target" :title="utxo.address" @click="copyToClipboard(utxo.address)">
           <span class="mono">{{ truncateAddressBody(utxo.address) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        </button>
       </span>
       <span class="meta-field">
         <InfoPopup>
@@ -145,9 +145,9 @@
           </template>
           {{ t('utxoManagement.tableHeaders.outpointHint') }}
         </InfoPopup>
-        <span class="copy-target" :title="outpointOf(utxo)" @click="copyToClipboard(outpointOf(utxo))">
+        <button type="button" class="plain-button copy-target" :title="outpointOf(utxo)" @click="copyToClipboard(outpointOf(utxo))">
           <span class="mono">{{ truncateHash(utxo.txid, 8, 6) }}:{{ utxo.vout }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        </button>
       </span>
     </div>
     <div v-if="label || editingLabel" class="utxo-line utxo-label-line">

@@ -237,10 +237,10 @@
         <input @click="toggleShowWif()" class="button primary" type="button"
           :value="displayWif ? t('backupWallet.privateKey.hideButton') : t('backupWallet.privateKey.showButton')"
         >
-        <div v-if="displayWif" class="wif-container" @click="copyWif">
+        <button v-if="displayWif" type="button" class="plain-button wif-container" @click="copyWif">
           <span class="wif-value">{{ privateKeyWif }}</span>
           <img class="copyIcon" src="images/copyGrey.svg">
-        </div>
+        </button>
         <button v-if="displayWif" @click="copyWif" class="seedphrase-copy-btn">
           {{ t('backupWallet.privateKey.copyButton') }}
         </button>
@@ -292,10 +292,10 @@
         {{ t('backupWallet.derivationPath.label') }}
         <span class="derivation-note">({{ derivationPathNote }})</span>
       </div>
-      <div class="derivation-container" @click="copyToClipboard(walletDerivationPath)">
+      <button type="button" class="plain-button derivation-container" @click="copyToClipboard(walletDerivationPath)">
         <span class="derivation-path">{{ walletDerivationPath }}</span>
         <img class="copyIcon" src="images/copyGrey.svg">
-      </div>
+      </button>
     </div>
 
     <div v-if="isBrowser && persistentStorageSupported" class="persistent-storage-section">
@@ -412,6 +412,7 @@ body.dark .seedphrase-copy-btn {
 }
 .wif-container {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 10px;
   padding: 12px 16px;

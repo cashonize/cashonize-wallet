@@ -348,22 +348,26 @@
     <fieldset style="position: relative;">
       <div class="tokenInfo">
         <div class="iconWithBadge">
-          <video
+          <button
             v-if="!settingsStore.disableTokenIcons && httpsUrlTokenIcon?.endsWith('.mp4')"
-            class="tokenIcon" width="48" height="48"
-            style="cursor: pointer;"
+            type="button" class="plain-button iconButton" :aria-label="t('tokenItem.showFullImage')"
             @click="() => showNftImage = true"
           >
-            <source :src="httpsUrlTokenIcon" type="video/mp4" />
-          </video>
-          <img
+            <video class="tokenIcon" width="48" height="48">
+              <source :src="httpsUrlTokenIcon" type="video/mp4" />
+            </video>
+          </button>
+          <button
             v-else-if="!settingsStore.disableTokenIcons && httpsUrlTokenIcon && isSingleNft && !imageLoadFailed"
-            class="tokenIcon" width="48" height="48" loading="lazy"
-            style="cursor: pointer;"
-            :src="httpsUrlTokenIcon"
+            type="button" class="plain-button iconButton" :aria-label="t('tokenItem.showFullImage')"
             @click="() => showNftImage = true"
-            @error="() => imageLoadFailed = true"
           >
+            <img
+              class="tokenIcon" width="48" height="48" loading="lazy"
+              :src="httpsUrlTokenIcon"
+              @error="() => imageLoadFailed = true"
+            >
+          </button>
           <img
             v-else-if="!settingsStore.disableTokenIcons && httpsUrlTokenIcon && !isSingleNft && !imageLoadFailed"
             class="tokenIcon" width="48" height="48" loading="lazy"
@@ -380,18 +384,18 @@
               {{ t('tokenItem.authKey.name') }}
               <!-- the two share a line: a line break between elements is dropped, a space is kept -->
               <template v-if="keyControls">
-                <span class="identity-key-line">· {{ keyControls.text }}</span> <span v-if="keyControls.more" class="identity-key-link" @click="displayAuthKeyInfo = true">{{ keyControls.more }}</span>
+                <span class="identity-key-line">· {{ keyControls.text }}</span> <button v-if="keyControls.more" type="button" class="plain-button identity-key-link" :aria-expanded="displayAuthKeyInfo" @click="displayAuthKeyInfo = true">{{ keyControls.more }}</button>
               </template>
             </div>
             <div v-if="tokenName" class="tokenTitle">{{ tokenName }}</div>
             <div style="word-break: break-all;">
               {{ t('tokenItem.tokenId') }}
-              <span @click="copyToClipboard(tokenData.category)" style="cursor: pointer;">
+              <button type="button" class="plain-button" @click="copyToClipboard(tokenData.category)">
                 <span class="category">
                   {{ tokenIdDisplay }}
                 </span>
                 <img class="copyIcon" src="images/copyGrey.svg">
-              </span>
+              </button>
             </div>
             <div v-if="isSingleNft && parsingNft && hasParyonUsdExtension">{{ t('tokenItem.loadingLoanData') }}</div>
             <div v-else-if="isSingleNft && parseResult?.success && parseResult.namedFields?.length && parseResult.namedFields.length <= 2">
@@ -482,13 +486,13 @@
           <div v-for="row in guardedRows" :key="row.category" class="authKeyIdentity">
             <TokenIcon :token-id="row.category" :icon-url="row.iconUrl" :size="24" />
             <span>{{ row.name }}</span>
-            <span class="identity-key-link" @click="openIdentityCard(row.category)">{{ t('tokenItem.authKey.manage') }}</span>
+            <button type="button" class="plain-button identity-key-link" @click="openIdentityCard(row.category)">{{ t('tokenItem.authKey.manage') }}</button>
           </div>
           <div v-if="guardAddress" style="word-break: break-all;">
             {{ t('tokenItem.authKey.guardAddress') }}
-            <span @click="copyToClipboard(guardAddress)" style="cursor: pointer;">
+            <button type="button" class="plain-button" @click="copyToClipboard(guardAddress)">
               {{ guardAddress }}<img class="copyIcon" src="images/copyGrey.svg">
-            </span>
+            </button>
           </div>
           <div class="indentText">{{ t('tokenItem.authKey.heldBack') }}</div>
         </div>
@@ -607,6 +611,10 @@
 }
 .iconWithBadge .tokenIcon {
   margin-right: 0;
+}
+.iconButton {
+  display: flex;
+  cursor: pointer;
 }
 .identity-key-line {
   color: grey;

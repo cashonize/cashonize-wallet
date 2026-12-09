@@ -77,14 +77,16 @@
     >
     <CharCounter :length="draft.length" :max-length="maxLength" />
   </div>
-  <div v-else-if="value" class="inline-edit" :title="value" @click.stop="startEdit()">{{ value }}</div>
-  <div v-else class="inline-edit inline-edit-add" @click.stop="startEdit()">
+  <button v-else-if="value" type="button" class="plain-button inline-edit" :title="value" @click.stop="startEdit()">{{ value }}</button>
+  <button v-else type="button" class="plain-button inline-edit inline-edit-add" @click.stop="startEdit()">
     <span class="inline-edit-hint">{{ hint }} <q-icon name="edit" size="14px" /></span>
-  </div>
+  </button>
 </template>
 
 <style scoped>
 .inline-edit {
+  display: block;
+  width: 100%;
   min-width: 0;
   text-align: center;
   opacity: 0.8;
@@ -104,6 +106,10 @@
 .inline-edit-hint {
   opacity: 0;
   transition: opacity 0.2s;
+}
+
+.inline-edit-add:focus-visible .inline-edit-hint {
+  opacity: 1;
 }
 
 .inline-edit-hint .q-icon {

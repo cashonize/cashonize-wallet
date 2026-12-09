@@ -24,21 +24,22 @@ const toggle = () => {
 
 <template>
   <div class="expansion-item">
-    <div
-      class="expansion-header cursor-pointer"
+    <button
+      type="button"
+      class="plain-button expansion-header cursor-pointer"
       @click="toggle"
       :aria-expanded="isExpanded"
     >
-      <div class="row items-center">
-        <div class="col-grow">
-          <div class="green">{{ props.title }}</div>
-          <div class="caption">{{ props.caption }}</div>
-        </div>
-        <div class="col-shrink">
+      <span class="row items-center">
+        <span class="col-grow">
+          <span class="block green">{{ props.title }}</span>
+          <span class="block caption">{{ props.caption }}</span>
+        </span>
+        <span class="col-shrink">
           <q-icon :name="isExpanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'" />
-        </div>
-      </div>
-    </div>
+        </span>
+      </span>
+    </button>
     <div v-if="isExpanded" class="q-pb-lg">
       <slot></slot>
 
@@ -55,6 +56,9 @@ const toggle = () => {
 </template>
 
 <style scoped lang="scss">
+.expansion-header {
+  width: 100%;
+}
 .caption {
   font-size: small;
   font-style: italic;

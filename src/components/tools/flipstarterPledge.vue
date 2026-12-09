@@ -344,9 +344,9 @@
             {{ bchOf(output.value) }}
             <span class="description">{{ t('flipstarter.review.recipient') }}</span>
           </div>
-          <div class="mono muted full-address" @click="copyToClipboard(output.address)">
+          <button type="button" class="plain-button mono muted full-address" @click="copyToClipboard(output.address)">
             {{ output.address }}
-          </div>
+          </button>
         </div>
 
         <div style="margin-top: 10px;">
@@ -484,6 +484,8 @@
 /* shown whole rather than shortened: this is the one thing in the request that says where the
    money goes, and there is nothing else in the request to check it against */
 .full-address {
+  display: block;
+  width: 100%;
   word-break: break-all;
   cursor: pointer;
 }
