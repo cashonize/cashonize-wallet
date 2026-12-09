@@ -42,7 +42,9 @@
   }
 
   // Closed from the keyboard, focus goes back to the text, as it would after a native control
-  async function closeFromKey(save: boolean) {
+  // An Enter that confirms an IME composition is not a save: the composed text is not in the draft yet
+  async function closeFromKey(event: KeyboardEvent, save: boolean) {
+    if (event.isComposing) return;
     if (save) saveEdit();
     else cancelEdit();
     await nextTick();
@@ -81,8 +83,8 @@
       autocomplete="off"
       spellcheck="false"
       @blur="saveEdit"
-      @keydown.enter="closeFromKey(true)"
-      @keydown.esc="closeFromKey(false)"
+      @keydown.enter="closeFromKey($event, true)"
+      @keydown.esc="closeFromKey($event, false)"
     >
     <CharCounter :length="draft.length" :max-length="maxLength" />
   </div>
