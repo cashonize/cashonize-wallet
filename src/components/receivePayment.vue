@@ -318,7 +318,7 @@
     <div class="selected-item mono" style="margin-top: 12px;">
       <button type="button" class="plain-button" @click="copyToClipboard(effectiveAddress)">
         <span class="depositAddr">{{ effectiveAddress }}</span>
-        <img class="copyIcon" src="images/copyGrey.svg">
+        <img alt="" class="copyIcon" src="images/copyGrey.svg">
       </button>
       <button
         v-if="isHdWallet"

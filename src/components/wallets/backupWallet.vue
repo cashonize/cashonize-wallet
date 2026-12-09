@@ -239,7 +239,7 @@
         >
         <button v-if="displayWif" type="button" class="plain-button wif-container" @click="copyWif">
           <span class="wif-value">{{ privateKeyWif }}</span>
-          <img class="copyIcon" src="images/copyGrey.svg">
+          <img alt="" class="copyIcon" src="images/copyGrey.svg">
         </button>
         <button v-if="displayWif" @click="copyWif" class="seedphrase-copy-btn">
           {{ t('backupWallet.privateKey.copyButton') }}
@@ -294,7 +294,7 @@
       </div>
       <button type="button" class="plain-button derivation-container" @click="copyToClipboard(walletDerivationPath)">
         <span class="derivation-path">{{ walletDerivationPath }}</span>
-        <img class="copyIcon" src="images/copyGrey.svg">
+        <img alt="" class="copyIcon" src="images/copyGrey.svg">
       </button>
     </div>
 

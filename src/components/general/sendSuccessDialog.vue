@@ -66,7 +66,7 @@
         <button type="button" class="plain-button recipient" @click="copyToClipboard(sendInfo.recipient)">
           <span class="label">{{ t('sendSuccess.to') }}</span>
           <span>{{ shortRecipient }}</span>
-          <img class="copyIcon icon" :src="copyIconSrc">
+          <img alt="" class="copyIcon icon" :src="copyIconSrc">
         </button>
       </div>
 
@@ -75,13 +75,13 @@
           <span class="label">{{ t('alertDialog.txId') }}</span>
           <button type="button" class="plain-button value" @click="copyToClipboard(sendInfo.txid)">
             {{ shortTxid }}
-            <img class="copyIcon icon" :src="copyIconSrc">
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
           </button>
         </div>
         <div class="detailRow">
           <a :href="explorerLink" target="_blank">{{ t('alertDialog.linkExplorer') }}</a>
           <button type="button" class="plain-button value" :aria-label="t('common.actions.copyExplorerLink')" @click="copyToClipboard(explorerLink)">
-            <img class="copyIcon icon" :src="copyIconSrc">
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
           </button>
         </div>
       </div>
