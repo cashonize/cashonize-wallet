@@ -541,7 +541,10 @@
     // Best-effort graceful disconnect so connected dApps are notified the session ended.
     // Bounded by a timeout: the IndexedDB wipe below is the source of truth, so we never
     // want an unreachable relay to block clearing a corrupted session state.
-    const gracefulDisconnect = (async () => {
+    // WizardConnect's sessions are forgotten up front, where no race can skip it; it does not say
+    // when its courtesy disconnect went out, so a live session waits out the whole timeout
+    const wizHadSessions = wizardconnectStore.forgetAllSessions();
+    const disconnectWalletConnect = (async () => {
       try {
         const wcSessions = walletconnectStore.web3wallet?.getActiveSessions() ?? {};
         await Promise.allSettled(
@@ -550,17 +553,17 @@
       } catch (error) {
         console.error("Failed to disconnect WalletConnect sessions:", error);
       }
+    })();
+    const disconnectCashConnect = (async () => {
       try {
         await cashconnectStore.cashConnectWallet?.disconnectAllSessions();
       } catch (error) {
         console.error("Failed to disconnect CashConnect sessions:", error);
       }
-      // WizardConnect keeps its sessions in localStorage rather than a database, and does not say
-      // when its courtesy disconnect went out, so a live session waits out the timeout below
-      if (wizardconnectStore.forgetAllSessions()) await new Promise(resolve => setTimeout(resolve, 3000));
     })();
     const timeout = new Promise(resolve => setTimeout(resolve, 3000));
-    await Promise.race([gracefulDisconnect, timeout]);
+    if (wizHadSessions) await timeout;
+    else await Promise.race([Promise.all([disconnectWalletConnect, disconnectCashConnect]), timeout]);
 
     // Wipe WalletKit's database. WalletKit keeps it open, so the delete is finalized on the
     // reload below (same pattern as confirmDeleteWallets).
