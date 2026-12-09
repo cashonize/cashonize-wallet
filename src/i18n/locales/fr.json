@@ -1,5 +1,6 @@
 {
   "nativeSwap": {
+    "belowSatoshi": "Ce montant vaut moins de 1 satoshi avant frais. Augmentez la quantité pour obtenir un devis.",
     "choose": "Choisir un jeton",
     "search": "Rechercher par nom, symbole ou catégorie",
     "pay": "Vous payez",

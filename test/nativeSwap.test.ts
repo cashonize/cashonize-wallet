@@ -3,7 +3,7 @@ import { encodePrivateKeyWif, generatePrivateKey } from '@bitauth/libauth'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { prepareSwap, signReviewedSwap } from 'src/utils/defi/swap/nativeSwap'
 import { fetchSwapPools } from 'src/utils/defi/swap/GuanacoPools'
-import { quoteTrade } from 'src/utils/defi/swap/CauldronExchange'
+import { BelowOneSatoshi, quoteTrade } from 'src/utils/defi/swap/CauldronExchange'
 import argPools from './fixtures/argSwapPools.json'
 import snapshot from './fixtures/mixedSwapPools.json'
 
@@ -71,4 +71,12 @@ it('rejects a pool whose covenant does not match the indexed parameters', async 
   page.pools[0]!.owner = '00'.repeat(20)
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json(page)))
   await expect(fetchSwapPools(category)).rejects.toThrow('covenant mismatch')
+})
+
+it('explains why the remaining 0.00036694 ARG cannot be swapped for BCH', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json(argPools)))
+  const id = argPools.pools[0]!.category
+  const pools = await fetchSwapPools(id)
+  expect(() => quoteTrade({pools, supplyCategory:id, demandCategory:'BCH', amount:36694n, target:'supply', feePerByte:1n}))
+    .toThrow(BelowOneSatoshi)
 })

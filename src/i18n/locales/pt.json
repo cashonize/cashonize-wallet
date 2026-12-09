@@ -1,5 +1,6 @@
 {
   "nativeSwap": {
+    "belowSatoshi": "Este valor é inferior a 1 satoshi antes das taxas. Aumente a quantidade para obter uma cotação.",
     "choose": "Escolher token",
     "search": "Buscar por nome, símbolo ou categoria",
     "pay": "Você paga",

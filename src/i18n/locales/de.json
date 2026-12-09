@@ -1,5 +1,6 @@
 {
   "nativeSwap": {
+    "belowSatoshi": "Dieser Betrag ist vor Gebühren weniger als 1 Satoshi wert. Erhöhe die Tokenmenge für ein Angebot.",
     "choose": "Token auswählen",
     "search": "Name, Symbol oder Kategorie suchen",
     "pay": "Du zahlst",

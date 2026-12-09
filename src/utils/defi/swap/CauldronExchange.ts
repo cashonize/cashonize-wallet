@@ -60,7 +60,12 @@ const RATE_DENOMINATOR = 10_000_000_000_000n;
 const POOL_SIZE = 197n;
 const BCH = "BCH";
 
-export class InsufficientCapitalInPools extends Error {}
+export class InsufficientCapitalInPools extends Error {
+  constructor(message = "No executable trade for this amount.") { super(message); }
+}
+export class BelowOneSatoshi extends Error {
+  constructor() { super("This amount buys less than one satoshi before fees."); }
+}
 class TradeMathError extends Error {}
 
 type Pair = {
@@ -1213,6 +1218,12 @@ export function quoteTrade({
     throw new InsufficientCapitalInPools("Nothing available to trade.");
   }
   const pairs = preparePairs(supplyCategory, demandCategory, pools);
+  // Even at the best spot price the full input must buy at least one satoshi.
+  // Fees and constant-product price impact can only reduce the payout.
+  if (target === "supply" && demandCategory === BCH &&
+      pools.every(pool => amount * pool.output.amount < pool.output.token.amount)) {
+    throw new BelowOneSatoshi();
+  }
   const entries = route(
     pairs,
     amount,

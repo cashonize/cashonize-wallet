@@ -7,7 +7,7 @@ import { gatewayUrl } from 'src/utils/utils'
 import { loadTokenCatalog, type MarketToken } from 'src/utils/defi/swap/tokenCatalog'
 import { useStore } from 'src/stores/store'
 import { fetchSwapPools } from 'src/utils/defi/swap/GuanacoPools'
-import { quoteTrade } from 'src/utils/defi/swap/CauldronExchange'
+import { BelowOneSatoshi, quoteTrade } from 'src/utils/defi/swap/CauldronExchange'
 import { getTradeServiceFee } from 'src/utils/defi/swap/CauldronTransactionBuilder'
 import { prepareSwap, signReviewedSwap } from 'src/utils/defi/swap/nativeSwap'
 import { formatTokenAmount as format, formatTokenAmountFromBigInt, parseTokenAmountToBigInt as parse } from 'src/utils/utils'
@@ -96,7 +96,7 @@ async function review() {
     expiry = setTimeout(() => {
       if (reviewed.value?.plan === plan) { reviewed.value = null; error.value = t('nativeSwap.expired') }
     }, 60_000)
-  } catch (e) { if (current === revision) error.value = String(e instanceof Error ? e.message : e) }
+  } catch (e) { if (current === revision) error.value = e instanceof BelowOneSatoshi ? t('nativeSwap.belowSatoshi') : String(e instanceof Error ? e.message : e) }
   finally { busy.value = false }
 }
 async function confirm() {

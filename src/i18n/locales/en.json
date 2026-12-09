@@ -1,5 +1,6 @@
 {
   "nativeSwap": {
+    "belowSatoshi": "This amount buys less than 1 satoshi before fees. Increase the token amount to get a quote.",
     "choose": "Choose token",
     "search": "Search by name, symbol or category",
     "pay": "You pay",

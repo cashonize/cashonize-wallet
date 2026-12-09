@@ -1,5 +1,6 @@
 {
   "nativeSwap": {
+    "belowSatoshi": "Este monto vale menos de 1 satoshi antes de comisiones. Aumentá la cantidad para cotizar.",
     "choose": "Elegir token",
     "search": "Buscar por nombre, símbolo o categoría",
     "pay": "Pagás",
