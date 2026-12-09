@@ -19,6 +19,7 @@ import { getAllWalletsWithNetworkInfo } from 'src/utils/wallet/dbUtils'
 import { isQuotaExceededError } from 'src/utils/errorHandling'
 import { isValidBip39Mnemonic, normalizeSeedPhrase } from 'src/utils/utils'
 import { appNetworks, libraryNetwork, walletDbName, type AppNetwork } from 'src/utils/wallet/networks'
+import type { WalletType } from 'src/interfaces/interfaces'
 import { i18n } from 'src/boot/i18n'
 const { t } = i18n.global
 
@@ -191,10 +192,41 @@ export async function suggestNextWalletName(network: AppNetwork = 'mainnet'): Pr
   return `wallet ${nextNumber}`;
 }
 
+// Makes a wallet just created or imported the active one. Everything kept by its name is written
+// before initializeWallet, which checks the stored wallet type against the wallet.
+async function openNewWallet(name: string, network: AppNetwork, wallet: WalletType, hd: boolean, imported: boolean) {
+  const store = useStore();
+  const settingsStore = useSettingsStore();
+
+  store.activeWalletName = name;
+  localStorage.setItem('activeWalletName', name);
+  localStorage.setItem('network', network);
+  // Clear previous wallet's state and dapp sessions before setting the new wallet (mirrors switchWallet)
+  await store.resetWalletState();
+  await store.setWallet(wallet);
+
+  // A new wallet can take the name of a deleted one, and everything per wallet is keyed by
+  // name, so drop what the old one left before recording anything of this one's
+  settingsStore.clearWalletSettings(name);
+  if (hd) settingsStore.setWalletType(name, 'hd');
+  // an imported seed was already in the user's hands
+  if (imported) settingsStore.setBackupStatus(name, 'imported');
+  settingsStore.setWalletCreatedAt(name);
+
+  await store.refreshAvailableWallets();
+  // Fire-and-forget: don't wait on full wallet initialization
+  void store.initializeWallet();
+}
+
+function walletFailure(error: unknown, message: string): WalletError {
+  if (isQuotaExceededError(error)) return makeError(t('walletUtils.errors.storageFull'), false);
+  return makeError(message, false);
+}
+
 /**
  * Creates a new wallet with the given name, on the given network only.
  */
-export async function createNewWallet(name: string, network: AppNetwork = 'mainnet'): Promise<WalletOperationResult> {
+async function createWallet(name: string, network: AppNetwork, hd: boolean): Promise<WalletOperationResult> {
   const validationError = validateWalletName(name);
   if (validationError) return validationError;
   const trimmedName = name.trim();
@@ -203,42 +235,26 @@ export async function createNewWallet(name: string, network: AppNetwork = 'mainn
     if (await walletNameTaken(trimmedName)) {
       return makeError(t('walletUtils.errors.walletAlreadyExists', { name: trimmedName }), true);
     }
-
-    const store = useStore();
-    const settingsStore = useSettingsStore();
-
     // the library's default is the BCH standard path too; set here so a new wallet's path never
     // depends on the library's default
     Config.DefaultParentDerivationPath = DERIVATION_PATHS.standard.parent;
     // .named() deliberately creates the new wallet here (non-existence checked above),
     // elsewhere wallets should be loaded through store.loadExistingWallet
-    const newWallet = await Wallet.named(trimmedName, { network: libraryNetwork(network) });
-
-    // Update store state
-    store.activeWalletName = trimmedName;
-    localStorage.setItem('activeWalletName', trimmedName);
-    localStorage.setItem('network', network);
-    // Clear previous wallet's state and dapp sessions before setting the new wallet (mirrors switchWallet)
-    await store.resetWalletState();
-    await store.setWallet(newWallet);
-
-    await store.refreshAvailableWallets();
-
-    // A new wallet can take the name of a deleted one, and everything per wallet is keyed by
-    // name, so drop what the old one left before recording anything of this one's
-    settingsStore.clearWalletSettings(trimmedName);
-    // Fire-and-forget: don't wait on full wallet initialization
-    void store.initializeWallet();
-
-    settingsStore.setWalletCreatedAt(trimmedName);
-
+    const walletClass = hd ? HDWallet : Wallet;
+    const newWallet = await walletClass.named(trimmedName, { network: libraryNetwork(network) });
+    await openNewWallet(trimmedName, network, newWallet, hd, false);
     return { success: true, walletName: trimmedName };
   } catch (error) {
-    if (isQuotaExceededError(error)) {
-      return makeError(t('walletUtils.errors.storageFull'), false);
-    }
-    return makeError(t('walletUtils.errors.failedToCreateWallet'), false);
+    return walletFailure(error, t('walletUtils.errors.failedToCreateWallet'));
   }
+}
+
+export function createNewWallet(name: string, network: AppNetwork = 'mainnet') {
+  return createWallet(name, network, false);
+}
+
+export function createNewHDWallet(name: string, network: AppNetwork = 'mainnet') {
+  return createWallet(name, network, true);
 }
 
 export interface ImportWalletParams {
@@ -252,7 +268,7 @@ export interface ImportWalletParams {
 /**
  * Imports a wallet from a seed phrase, on the given network only.
  */
-export async function importWallet(params: ImportWalletParams): Promise<WalletOperationResult> {
+async function importSeed(params: ImportWalletParams, hd: boolean): Promise<WalletOperationResult> {
   const { seedPhrase, seedPhraseValid, derivationPath, network = 'mainnet' } = params;
   const normalizedSeedPhrase = normalizeSeedPhrase(seedPhrase);
 
@@ -277,155 +293,26 @@ export async function importWallet(params: ImportWalletParams): Promise<WalletOp
       return makeError(t('walletUtils.errors.walletAlreadyExists', { name: trimmedName }), true);
     }
 
-    const store = useStore();
-    const settingsStore = useSettingsStore();
-
-    const fullDerivationPath = DERIVATION_PATHS[derivationPath].full;
-
     // stored without constructing it, then loaded by name below
-    const walletId = `seed:${libraryNetwork(network)}:${normalizedSeedPhrase}:${fullDerivationPath}`;
+    let walletId = `seed:${libraryNetwork(network)}:${normalizedSeedPhrase}:${DERIVATION_PATHS[derivationPath].full}`;
+    if (hd) walletId = `hd:${libraryNetwork(network)}:${normalizedSeedPhrase}:${DERIVATION_PATHS[derivationPath].parent}:0:0`;
     await saveNamedWallet(trimmedName, walletId, walletDbName(network));
 
-    const importedWallet = await Wallet.named(trimmedName, { network: libraryNetwork(network) });
-
-    // Update store state
-    store.activeWalletName = trimmedName;
-    localStorage.setItem('activeWalletName', trimmedName);
-    localStorage.setItem('network', network);
-    // Clear previous wallet's state and dapp sessions before setting the new wallet (mirrors switchWallet)
-    await store.resetWalletState();
-    await store.setWallet(importedWallet);
-
-    await store.refreshAvailableWallets();
-
-    settingsStore.clearWalletSettings(trimmedName);
-    // Fire-and-forget: don't wait on full wallet initialization
-    void store.initializeWallet();
-
-    // Mark as 'imported' - user already demonstrated having the seed phrase
-    settingsStore.setBackupStatus(trimmedName, 'imported');
-
-    // Store wallet creation date (import date)
-    settingsStore.setWalletCreatedAt(trimmedName);
-
+    const walletClass = hd ? HDWallet : Wallet;
+    const importedWallet = await walletClass.named(trimmedName, { network: libraryNetwork(network) });
+    await openNewWallet(trimmedName, network, importedWallet, hd, true);
     return { success: true, walletName: trimmedName };
   } catch (error) {
-    if (isQuotaExceededError(error)) {
-      return makeError(t('walletUtils.errors.storageFull'), false);
-    }
-    return makeError(t('walletUtils.errors.invalidSeedPhrase'), false);
+    return walletFailure(error, t('walletUtils.errors.invalidSeedPhrase'));
   }
 }
 
-/**
- * Creates a new HD wallet with the given name, on the given network only.
- * HD wallets support multiple addresses (BIP44) with automatic address discovery.
- */
-export async function createNewHDWallet(name: string, network: AppNetwork = 'mainnet'): Promise<WalletOperationResult> {
-  const validationError = validateWalletName(name);
-  if (validationError) return validationError;
-  const trimmedName = name.trim();
-
-  try {
-    if (await walletNameTaken(trimmedName)) {
-      return makeError(t('walletUtils.errors.walletAlreadyExists', { name: trimmedName }), true);
-    }
-
-    const store = useStore();
-    const settingsStore = useSettingsStore();
-
-    Config.DefaultParentDerivationPath = DERIVATION_PATHS.standard.parent;
-    // .named() deliberately creates the new wallet here (non-existence checked above),
-    // elsewhere wallets should be loaded through store.loadExistingWallet
-    const newWallet = await HDWallet.named(trimmedName, { network: libraryNetwork(network) });
-
-    store.activeWalletName = trimmedName;
-    localStorage.setItem('activeWalletName', trimmedName);
-    localStorage.setItem('network', network);
-    // Clear previous wallet's state and dapp sessions before setting the new wallet (mirrors switchWallet)
-    await store.resetWalletState();
-    await store.setWallet(newWallet);
-
-    settingsStore.clearWalletSettings(trimmedName);
-    // Set wallet type BEFORE initializeWallet (which validates type matches)
-    settingsStore.setWalletType(trimmedName, 'hd');
-    settingsStore.setWalletCreatedAt(trimmedName);
-
-    await store.refreshAvailableWallets();
-    void store.initializeWallet();
-
-    return { success: true, walletName: trimmedName };
-  } catch (error) {
-    if (isQuotaExceededError(error)) {
-      return makeError(t('walletUtils.errors.storageFull'), false);
-    }
-    return makeError(t('walletUtils.errors.failedToCreateWallet'), false);
-  }
+export function importWallet(params: ImportWalletParams) {
+  return importSeed(params, false);
 }
 
-/**
- * Imports an HD wallet from a seed phrase, on the given network only.
- * HD wallets support multiple addresses (BIP44) with automatic address discovery.
- */
-export async function importHDWallet(params: ImportWalletParams): Promise<WalletOperationResult> {
-  const { seedPhrase, seedPhraseValid, derivationPath, network = 'mainnet' } = params;
-  const normalizedSeedPhrase = normalizeSeedPhrase(seedPhrase);
-
-  const validationError = validateWalletName(params.name);
-  if (validationError) return validationError;
-  const trimmedName = params.name.trim();
-
-  if (!normalizedSeedPhrase) {
-    return makeError(t('walletUtils.errors.enterSeedPhrase'), true);
-  }
-
-  if (!seedPhraseValid) {
-    return makeError(t('walletUtils.errors.fixInvalidWords'), true);
-  }
-
-  if (!isValidBip39Mnemonic(normalizedSeedPhrase)) {
-    return makeError(t('walletUtils.errors.invalidSeedPhrase'), true);
-  }
-
-  try {
-    if (await walletNameTaken(trimmedName)) {
-      return makeError(t('walletUtils.errors.walletAlreadyExists', { name: trimmedName }), true);
-    }
-
-    const store = useStore();
-    const settingsStore = useSettingsStore();
-
-    const parentDerivationPath = DERIVATION_PATHS[derivationPath].parent;
-
-    // stored without constructing it, then loaded by name below
-    const walletId = `hd:${libraryNetwork(network)}:${normalizedSeedPhrase}:${parentDerivationPath}:0:0`;
-    await saveNamedWallet(trimmedName, walletId, walletDbName(network));
-
-    const importedWallet = await HDWallet.named(trimmedName, { network: libraryNetwork(network) });
-
-    store.activeWalletName = trimmedName;
-    localStorage.setItem('activeWalletName', trimmedName);
-    localStorage.setItem('network', network);
-    // Clear previous wallet's state and dapp sessions before setting the new wallet (mirrors switchWallet)
-    await store.resetWalletState();
-    await store.setWallet(importedWallet);
-
-    settingsStore.clearWalletSettings(trimmedName);
-    // Set wallet type BEFORE initializeWallet (which validates type matches)
-    settingsStore.setWalletType(trimmedName, 'hd');
-    settingsStore.setBackupStatus(trimmedName, 'imported');
-    settingsStore.setWalletCreatedAt(trimmedName);
-
-    await store.refreshAvailableWallets();
-    void store.initializeWallet();
-
-    return { success: true, walletName: trimmedName };
-  } catch (error) {
-    if (isQuotaExceededError(error)) {
-      return makeError(t('walletUtils.errors.storageFull'), false);
-    }
-    return makeError(t('walletUtils.errors.invalidSeedPhrase'), false);
-  }
+export function importHDWallet(params: ImportWalletParams) {
+  return importSeed(params, true);
 }
 
 export interface ConvertibleSeedWallet {
