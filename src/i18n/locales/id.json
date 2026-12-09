@@ -7,7 +7,8 @@
       "broadcastAgain": "Siarkan ulang",
       "dismiss": "Tutup",
       "done": "Selesai",
-      "disconnect": "Putuskan koneksi"
+      "disconnect": "Putuskan koneksi",
+      "copyExplorerLink": "Salin tautan explorer"
     },
     "status": {
       "sending": "Mengirim..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "Dompet ini mengendalikan identitas token ini.",
       "manage": "kelola identitas | kelola identitas"
-    }
+    },
+    "showFullImage": "Tampilkan gambar ukuran penuh"
   },
   "dapp": {
     "title": "Hubungkan ke dApp",
@@ -696,7 +698,6 @@
       "existsError": "Dompet \"{name}\" sudah ada"
     },
     "continueButton": "Lanjutkan",
-    "backButton": "← Kembali",
     "creating": "Membuat dompet:",
     "importing": "Mengimpor dompet:",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Memeriksa kunci publik yang terungkap...",
     "revealedCheckFailed": "Tidak semua alamat dapat diperiksa kunci publiknya.",
     "revealedInfo": "Pengeluaran dari sebuah alamat membuat kunci publiknya menjadi publik. Hanya pengeluaran dalam riwayat dompet ini yang dihitung.",
-    "revealedFaq": "Mengapa ini penting"
+    "revealedFaq": "Mengapa ini penting",
+    "showQrCode": "Tampilkan kode QR"
   },
   "addressManagement": {
     "markAddressUsed": "Tandai alamat sebagai terpakai",

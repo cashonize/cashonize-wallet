@@ -123,20 +123,18 @@
         <div style="display: flex; flex-direction: column; gap: 1rem">
           <div>
             {{ isMobilePhone? t('transactionDialog.txIdShort') : t('transactionDialog.txIdFull') }}
-            <span @click="() => copyToClipboard(historyItem.hash)" style="cursor:pointer; color: var(--color-grey);">
-              {{ historyItem.hash.slice(0, 12) + "..." + historyItem.hash.slice(52) }}
-            </span>
-            <span @click="() => copyToClipboard(historyItem.hash)" style="cursor:pointer;">
-              <img class="copyIcon" src="images/copyGrey.svg">
-            </span>
+            <button type="button" class="plain-button" @click="() => copyToClipboard(historyItem.hash)">
+              <span style="color: var(--color-grey);">{{ historyItem.hash.slice(0, 12) + "..." + historyItem.hash.slice(52) }}</span>
+              <img alt="" class="copyIcon" src="images/copyGrey.svg">
+            </button>
           </div>
           <div>
             <a :href="store.explorerTxUrl(historyItem.hash)" target="_blank" style="display: inline-block;">
               {{ t('transactionDialog.linkToExplorer') }}
             </a>
-            <span @click="() => copyToClipboard(store.explorerTxUrl(historyItem.hash))" style="cursor:pointer;">
-              <img class="copyIcon" src="images/copyGrey.svg" style="vertical-align: text-bottom;">
-            </span>
+            <button type="button" class="plain-button" :aria-label="t('common.actions.copyExplorerLink')" @click="() => copyToClipboard(store.explorerTxUrl(historyItem.hash))">
+              <img alt="" class="copyIcon" src="images/copyGrey.svg" style="vertical-align: text-bottom;">
+            </button>
           </div>
           <div>
             {{ t('transactionDialog.status') }}
@@ -220,7 +218,7 @@
             <span class="break" :class="store.walletHasAddress(input.address) ? 'thisWalletTag' : ''">{{ isCoinbase ? t('transactionDialog.coinbase') : input.address.split(":")[1] }}</span>
             <div style="margin-left: 25px;">
               <div v-if="!input.token || input.value > 10_000">{{ formatNumber(satsToBch(input.value), 8) }} {{ bchDisplayUnit }}</div>
-              <span v-if="input.token" @click="loadTokenMetadata(input.token!.category, input.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
+              <component :is="settingsStore.disableTokenIcons ? 'span' : 'button'" v-if="input.token" :type="settingsStore.disableTokenIcons ? undefined : 'button'" class="plain-button" @click="loadTokenMetadata(input.token!.category, input.token?.nft?.commitment)">
                 <span v-if="input.token.amount > 0n"> {{ " " + tokenAmountDisplay(input.token.amount, input.token.category) }}</span>
                 <span> {{ " " + (store.bcmrRegistries?.[input.token.category]?.token?.symbol ?? input.token.category.slice(0, 8)) }}</span>
                 <span v-if="input.token?.nft"> NFT</span>
@@ -230,7 +228,7 @@
                   :icon-url="!settingsStore.disableTokenIcons ? store.tokenIconUrl(input.token.category) : undefined"
                   :size="20"
                 />
-              </span>
+              </component>
             </div>
           </div>
         </fieldset>
@@ -242,7 +240,7 @@
             <span v-else>{{ index }}: <span class="break" :class="store.walletHasAddress(output.address) ? 'thisWalletTag' : ''">{{ output.address.split(":")[1] }}</span></span>
             <div style="margin-left: 25px;">
               <div v-if="!output.token || output.value > 10_000">{{ formatNumber(satsToBch(output.value), 8) }} {{ bchDisplayUnit }}</div>
-              <span v-if="output.token" @click="loadTokenMetadata(output.token!.category, output.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
+              <component :is="settingsStore.disableTokenIcons ? 'span' : 'button'" v-if="output.token" :type="settingsStore.disableTokenIcons ? undefined : 'button'" class="plain-button" @click="loadTokenMetadata(output.token!.category, output.token?.nft?.commitment)">
                 <span v-if="output.token.amount > 0n"> {{ " " + tokenAmountDisplay(output.token.amount, output.token.category) }}</span>
                 <span> {{ " " + (store.bcmrRegistries?.[output.token.category]?.token?.symbol ?? output.token.category.slice(0, 8)) }}</span>
                 <span v-if="output.token?.nft"> NFT</span>
@@ -252,7 +250,7 @@
                   :icon-url="!settingsStore.disableTokenIcons ? store.tokenIconUrl(output.token.category) : undefined"
                   :size="20"
                 />
-              </span>
+              </component>
             </div>
           </div>
         </fieldset>

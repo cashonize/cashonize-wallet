@@ -63,25 +63,25 @@
 
       <div class="converter-row">
         {{ t('addressConverter.cashAddress') }}
-        <span class="converter-copy" @click="copyToClipboard(converted.cashAddress)">
-          <span class="depositAddr">{{ converted.cashAddress }}</span> <img class="copyIcon" :src="copyIconSrc">
-        </span>
+        <button type="button" class="plain-button converter-copy" @click="copyToClipboard(converted.cashAddress)">
+          <span class="depositAddr">{{ converted.cashAddress }}</span> <img alt="" class="copyIcon" :src="copyIconSrc">
+        </button>
       </div>
 
       <div class="converter-row">
         {{ t('addressConverter.tokenAddress') }}
-        <span class="converter-copy" @click="copyToClipboard(converted.tokenAddress)">
-          <span class="depositAddr">{{ converted.tokenAddress }}</span> <img class="copyIcon" :src="copyIconSrc">
-        </span>
+        <button type="button" class="plain-button converter-copy" @click="copyToClipboard(converted.tokenAddress)">
+          <span class="depositAddr">{{ converted.tokenAddress }}</span> <img alt="" class="copyIcon" :src="copyIconSrc">
+        </button>
         <div class="converter-hint">{{ t('addressConverter.tokenWarning') }}</div>
       </div>
 
       <div class="converter-row">
         {{ t('addressConverter.legacyAddress') }}
         <template v-if="converted.legacyAddress">
-          <span class="converter-copy" @click="copyToClipboard(converted.legacyAddress)">
-            <span class="depositAddr">{{ converted.legacyAddress }}</span> <img class="copyIcon" :src="copyIconSrc">
-          </span>
+          <button type="button" class="plain-button converter-copy" @click="copyToClipboard(converted.legacyAddress)">
+            <span class="depositAddr">{{ converted.legacyAddress }}</span> <img alt="" class="copyIcon" :src="copyIconSrc">
+          </button>
           <div class="converter-hint">{{ t('addressConverter.legacyWarning') }}</div>
         </template>
         <span v-else style="color: grey;">{{ t('addressConverter.none') }}</span>
@@ -89,9 +89,9 @@
 
       <div class="converter-row">
         {{ t('addressConverter.lockingBytecode') }}
-        <span class="converter-copy" @click="copyToClipboard(converted.lockingBytecode)">
-          <span class="depositAddr">{{ converted.lockingBytecode }}</span> <img class="copyIcon" :src="copyIconSrc">
-        </span>
+        <button type="button" class="plain-button converter-copy" @click="copyToClipboard(converted.lockingBytecode)">
+          <span class="depositAddr">{{ converted.lockingBytecode }}</span> <img alt="" class="copyIcon" :src="copyIconSrc">
+        </button>
       </div>
 
       <div class="converter-row">

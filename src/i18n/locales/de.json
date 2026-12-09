@@ -7,7 +7,8 @@
       "broadcastAgain": "Erneut senden",
       "dismiss": "Schließen",
       "done": "Fertig",
-      "disconnect": "Trennen"
+      "disconnect": "Trennen",
+      "copyExplorerLink": "Explorer-Link kopieren"
     },
     "status": {
       "sending": "Senden..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "Dieses Wallet kontrolliert die Identität dieses Tokens.",
       "manage": "Identität verwalten | Identitäten verwalten"
-    }
+    },
+    "showFullImage": "Bild in voller Größe anzeigen"
   },
   "dapp": {
     "title": "Mit dApp verbinden",
@@ -696,7 +698,6 @@
       "existsError": "Wallet \"{name}\" existiert bereits"
     },
     "continueButton": "Weiter",
-    "backButton": "← Zurück",
     "creating": "Wallet wird erstellt:",
     "importing": "Wallet wird importiert:",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Suche nach offengelegten öffentlichen Schlüsseln...",
     "revealedCheckFailed": "Nicht jede Adresse konnte auf einen offengelegten öffentlichen Schlüssel geprüft werden.",
     "revealedInfo": "Eine Ausgabe von einer Adresse macht ihren öffentlichen Schlüssel öffentlich. Gezählt werden nur Ausgaben im Verlauf dieser Wallet.",
-    "revealedFaq": "Warum das wichtig ist"
+    "revealedFaq": "Warum das wichtig ist",
+    "showQrCode": "QR-Code anzeigen"
   },
   "addressManagement": {
     "markAddressUsed": "Adresse als verwendet markieren",

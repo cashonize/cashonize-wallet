@@ -795,7 +795,7 @@
         </select>
         <div v-if="store.electrumServerInUse[activeNetwork]" style="font-size: smaller; color: grey;">
           {{ t('settings.advanced.electrumInUse', { server: store.electrumServerInUse[activeNetwork] }) }}
-          <span class="action-link" @click="store.changeView(24)">{{ t('networkStatus.title') }} →</span>
+          <button type="button" class="plain-button action-link" @click="store.changeView(24)">{{ t('networkStatus.title') }} →</button>
         </div>
         <div v-if="selectedElectrumMode === 'single' && selectedElectrumServer === 'custom'" style="margin-top: 8px;">
           <input

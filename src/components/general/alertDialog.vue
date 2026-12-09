@@ -33,17 +33,17 @@
 
       <q-card-section class="q-pt-none">
         {{ alertInfo.message }} <br><br>
-        <span @click="copyToClipboard(alertInfo.txid)" style="cursor: pointer;">
+        <button type="button" class="plain-button" @click="copyToClipboard(alertInfo.txid)">
           {{ t('alertDialog.txId') }}
           <span style="color: var(--color-grey)">{{ alertInfo.txid.slice(0, 20) + "..." + alertInfo.txid.slice(-10) }}</span>
-          <img class="copyIcon icon" src="images/copyGrey.svg">
-        </span>
+          <img alt="" class="copyIcon icon" src="images/copyGrey.svg">
+        </button>
         <template v-if="!alertInfo.hideExplorerLink">
           <br><br>
           <a :href="store.explorerTxUrl(alertInfo.txid)" target="_blank">{{ t('alertDialog.linkExplorer') }}</a>
-          <span @click="copyToClipboard(store.explorerTxUrl(alertInfo.txid))" style="cursor: pointer;">
-            <img class="copyIcon icon" :src="settingsStore.darkMode? 'images/copyGrey.svg':'images/copy.svg'">
-          </span>
+          <button type="button" class="plain-button" :aria-label="t('common.actions.copyExplorerLink')" @click="copyToClipboard(store.explorerTxUrl(alertInfo.txid))">
+            <img alt="" class="copyIcon icon" :src="settingsStore.darkMode? 'images/copyGrey.svg':'images/copy.svg'">
+          </button>
         </template>
       </q-card-section>
       <br>

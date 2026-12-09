@@ -481,17 +481,17 @@
               <div v-if="isHdWallet" class="cell">
                 <span class="cell-label">{{ t('utxoManagement.tableHeaders.address') }}</span>
                 <!-- .stop so copying does not also open the row's actions -->
-                <span class="copy-target" :title="utxo.address" @click.stop="copyToClipboard(utxo.address)">
+                <button type="button" class="plain-button copy-target" :title="utxo.address" @click.stop="copyToClipboard(utxo.address)">
                   <span class="mono muted">{{ truncateAddressBody(utxo.address) }}</span>
-                  <img class="copyIcon" src="images/copyGrey.svg">
-                </span>
+                  <img alt="" class="copyIcon" src="images/copyGrey.svg">
+                </button>
               </div>
               <div class="cell">
                 <span class="cell-label">{{ t('utxoManagement.tableHeaders.txId') }}</span>
-                <span class="copy-target" :title="utxo.txid" @click.stop="copyToClipboard(utxo.txid)">
+                <button type="button" class="plain-button copy-target" :title="utxo.txid" @click.stop="copyToClipboard(utxo.txid)">
                   <span class="mono muted">{{ truncateHash(utxo.txid, 8, 6) }}</span>
-                  <img class="copyIcon" src="images/copyGrey.svg">
-                </span>
+                  <img alt="" class="copyIcon" src="images/copyGrey.svg">
+                </button>
               </div>
               <div class="cell">
                 <span class="cell-label">{{ t('utxoManagement.tableHeaders.vout') }}</span>
@@ -646,10 +646,10 @@
                 </div>
                 <div class="cell">
                   <span class="cell-label">{{ t('utxoManagement.tableHeaders.txId') }}</span>
-                  <span class="copy-target" :title="utxo.txid" @click="copyToClipboard(utxo.txid)">
+                  <button type="button" class="plain-button copy-target" :title="utxo.txid" @click="copyToClipboard(utxo.txid)">
                     <span class="mono muted">{{ truncateHash(utxo.txid, 8, 6) }}</span>
-                    <img class="copyIcon" src="images/copyGrey.svg">
-                  </span>
+                    <img alt="" class="copyIcon" src="images/copyGrey.svg">
+                  </button>
                 </div>
                 <div class="cell">
                   <span class="cell-label">{{ t('utxoManagement.tableHeaders.vout') }}</span>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import BackRow from 'src/components/general/BackRow.vue'
   import { devNetworks } from 'src/utils/wallet/networks'
   import { ref, computed, onActivated, onDeactivated } from "vue"
   import { useQuasar } from 'quasar'
@@ -159,9 +160,7 @@
     </div>
 
     <div v-else-if="step === 2">
-      <div style="margin-bottom: 15px; cursor: pointer;" @click="step = 1">
-        {{ t('addWallet.backButton') }}
-      </div>
+      <BackRow @click="step = 1" />
       <div style="margin-bottom: 20px;">
         {{ t('addWallet.creating') }} <span class="wallet-name-styled">{{ effectiveWalletName }}</span>
       </div>
@@ -200,9 +199,7 @@
     </div>
 
     <div v-else-if="step === 3">
-      <div style="margin-bottom: 15px; cursor: pointer;" @click="step = 2">
-        {{ t('addWallet.backButton') }}
-      </div>
+      <BackRow @click="step = 2" />
       <div style="margin-bottom: 10px;">
         {{ t('addWallet.importing') }} <span class="wallet-name-styled">{{ effectiveWalletName }}</span>
         <span v-if="walletType === 'single'"> as single address wallet</span>

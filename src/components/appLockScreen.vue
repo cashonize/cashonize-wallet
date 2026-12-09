@@ -56,9 +56,9 @@
       <span class="lock-badge"><q-icon name="lock" size="28px" /></span>
       <div class="lock-title">{{ t('appLock.lockedTitle') }}</div>
       <PinEntry ref="pinEntry" :check="appLock.unlock" :submit-label="t('appLock.unlockButton')" />
-      <span v-if="appLock.biometrics" class="lock-link lock-biometrics" @click="tryBiometrics()">
+      <button v-if="appLock.biometrics" type="button" class="plain-button lock-link lock-biometrics" @click="tryBiometrics()">
         <q-icon name="fingerprint" size="20px" /> {{ t('appLock.useBiometrics') }}
-      </span>
+      </button>
     </div>
     <div class="lock-forgot">
       <button type="button" class="plain-button lock-link lock-forgot-link" :aria-expanded="showForgot" @click="showForgot = !showForgot">{{ t('appLock.forgotPin') }}</button>

@@ -83,7 +83,7 @@
     <div v-if="seedPhraseValid && detectionStatus === 'idle'" style="margin-top: 5px; font-size: smaller; color: grey;">
       <i18n-t keypath="derivationPathSelect.scanPrompt" tag="span">
         <template #link>
-          <span class="scan-link" @click="scanForWalletActivity()">🔍 {{ t('derivationPathSelect.scanLinkText') }}</span>
+          <button type="button" class="plain-button scan-link" @click="scanForWalletActivity()">🔍 {{ t('derivationPathSelect.scanLinkText') }}</button>
         </template>
       </i18n-t>
     </div>

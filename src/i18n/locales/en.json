@@ -7,7 +7,8 @@
       "broadcastAgain": "Broadcast again",
       "dismiss": "Dismiss",
       "done": "Done",
-      "disconnect": "Disconnect"
+      "disconnect": "Disconnect",
+      "copyExplorerLink": "Copy explorer link"
     },
     "status": {
       "sending": "Sending..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "This wallet controls this token's identity.",
       "manage": "manage identity | manage identities"
-    }
+    },
+    "showFullImage": "Show full-size image"
   },
   "dapp": {
     "title": "Connect to dApp",
@@ -696,7 +698,6 @@
       "existsError": "Wallet \"{name}\" already exists"
     },
     "continueButton": "Continue",
-    "backButton": "← Back",
     "creating": "Creating wallet:",
     "importing": "Importing wallet:",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Checking for revealed public keys...",
     "revealedCheckFailed": "Could not check every address for a revealed public key.",
     "revealedInfo": "A spend from an address makes its public key public. Only spends in this wallet's history are counted.",
-    "revealedFaq": "Why this matters"
+    "revealedFaq": "Why this matters",
+    "showQrCode": "Show QR code"
   },
   "addressManagement": {
     "markAddressUsed": "Mark address as used",

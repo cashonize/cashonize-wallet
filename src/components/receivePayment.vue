@@ -316,10 +316,10 @@
     </div>
 
     <div class="selected-item mono" style="margin-top: 12px;">
-      <span @click="copyToClipboard(effectiveAddress)" style="cursor: pointer;">
+      <button type="button" class="plain-button" @click="copyToClipboard(effectiveAddress)">
         <span class="depositAddr">{{ effectiveAddress }}</span>
-        <img class="copyIcon" src="images/copyGrey.svg">
-      </span>
+        <img alt="" class="copyIcon" src="images/copyGrey.svg">
+      </button>
       <button
         v-if="isHdWallet"
         type="button"
@@ -456,7 +456,7 @@
         >
       </div>
 
-      <div v-if="isRequest" class="requestUri" @click="copyToClipboard(requestUri)">{{ requestUri }}</div>
+      <button v-if="isRequest" type="button" class="plain-button requestUri" @click="copyToClipboard(requestUri)">{{ requestUri }}</button>
       <div v-else class="requestHint">{{ emptyRequestHint }}</div>
     </div>
   </fieldset>
@@ -613,6 +613,8 @@ body.dark .currencySelect option {
   color: grey;
 }
 .requestUri {
+  display: block;
+  width: 100%;
   margin-top: 12px;
   padding: 8px 10px;
   border: 1px solid var(--surface-line);

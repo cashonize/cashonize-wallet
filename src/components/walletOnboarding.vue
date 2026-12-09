@@ -10,6 +10,7 @@
   import { formatDecimal, numberFormats } from 'src/utils/numberFormat'
   import derivationPathSelect from './general/derivationPathSelect.vue'
   import LanguageSelector from './general/LanguageSelector.vue'
+  import BackRow from './general/BackRow.vue'
   import { createNewWallet as createWallet, importWallet as importWalletUtil, createNewHDWallet, importHDWallet } from 'src/utils/wallet/walletUtils'
   import type { DerivationPathType } from 'src/utils/wallet/walletUtils'
   import { CurrencyShortNames, type Currency } from 'src/interfaces/interfaces'
@@ -171,9 +172,7 @@
     </div>
 
     <div v-else-if="step === 2">
-      <div style="margin-bottom: 15px; cursor: pointer;" @click="goBack()">
-        ← {{ t('common.actions.back') }}
-      </div>
+      <BackRow @click="goBack()" />
 
       <div v-if="mode === 'create'">
         <legend>{{ t('onboarding.create.title') }}</legend>

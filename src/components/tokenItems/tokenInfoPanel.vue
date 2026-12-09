@@ -93,9 +93,9 @@
   <div class="tokenAction infoPanel">
     <div v-if="description" class="infoLead">
       <p ref="lead" :class="{ clamped: !showFull }">{{ description }}</p>
-      <span v-if="overflowing" class="action-link" @click="showFull = !showFull">
+      <button v-if="overflowing" type="button" class="plain-button action-link" :aria-expanded="showFull" @click="showFull = !showFull">
         {{ showFull ? t('tokenItem.info.showLess') : t('tokenItem.info.showFull') }}
-      </span>
+      </button>
     </div>
 
     <dl v-if="facts?.length || webUrl" class="infoFacts">
@@ -128,13 +128,13 @@
       </dl>
     </template>
 
-    <div v-if="category" class="infoLink" @click="openIdentity()">
+    <button v-if="category" type="button" class="plain-button infoLink" @click="openIdentity()">
       <span>
         {{ hasIdentityCard ? t('tokenItem.info.viewIdentity') : t('tokenItem.info.watchIdentity') }}
         <span class="infoLinkNote">{{ t('tokenItem.info.identityNote') }}</span>
       </span>
       <q-icon name="chevron_right" size="16px" />
-    </div>
+    </button>
     <a v-if="category" class="infoLink" :href="'https://tokenexplorer.cash/?tokenId=' + category" target="_blank">
       <span>{{ t('tokenItem.info.seeDetailsOnExplorer') }}</span>
       <q-icon name="open_in_new" size="16px" />
@@ -215,6 +215,7 @@
 .infoLink {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 8px;
   min-height: 42px;
   padding: 8px 12px;

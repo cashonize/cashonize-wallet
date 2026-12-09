@@ -63,24 +63,26 @@
         </svg>
         <div class="title">{{ t('alertDialog.transactionSent') }}</div>
         <SendAmount :summary="sendInfo" class="amountBlock" />
-        <div class="recipient" @click="copyToClipboard(sendInfo.recipient)">
+        <button type="button" class="plain-button recipient" @click="copyToClipboard(sendInfo.recipient)">
           <span class="label">{{ t('sendSuccess.to') }}</span>
           <span>{{ shortRecipient }}</span>
-          <img class="copyIcon icon" :src="copyIconSrc">
-        </div>
+          <img alt="" class="copyIcon icon" :src="copyIconSrc">
+        </button>
       </div>
 
       <div class="details">
         <div class="detailRow">
           <span class="label">{{ t('alertDialog.txId') }}</span>
-          <span class="value" @click="copyToClipboard(sendInfo.txid)">
+          <button type="button" class="plain-button value" @click="copyToClipboard(sendInfo.txid)">
             {{ shortTxid }}
-            <img class="copyIcon icon" :src="copyIconSrc">
-          </span>
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
+          </button>
         </div>
         <div class="detailRow">
           <a :href="explorerLink" target="_blank">{{ t('alertDialog.linkExplorer') }}</a>
-          <img class="copyIcon icon value" :src="copyIconSrc" @click="copyToClipboard(explorerLink)">
+          <button type="button" class="plain-button value" :aria-label="t('common.actions.copyExplorerLink')" @click="copyToClipboard(explorerLink)">
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
+          </button>
         </div>
       </div>
 

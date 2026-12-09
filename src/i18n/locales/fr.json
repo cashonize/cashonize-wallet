@@ -7,7 +7,8 @@
       "broadcastAgain": "Diffuser à nouveau",
       "dismiss": "Fermer",
       "done": "Terminé",
-      "disconnect": "Déconnecter"
+      "disconnect": "Déconnecter",
+      "copyExplorerLink": "Copier le lien de l'explorateur"
     },
     "status": {
       "sending": "Envoi en cours..."
@@ -488,7 +489,8 @@
     "identity": {
       "held": "Ce portefeuille contrôle l'identité de ce token.",
       "manage": "gérer l'identité | gérer les identités"
-    }
+    },
+    "showFullImage": "Afficher l'image en taille réelle"
   },
   "dapp": {
     "title": "Connecter à une dApp",
@@ -696,7 +698,6 @@
       "existsError": "Le portefeuille « {name} » existe déjà"
     },
     "continueButton": "Continuer",
-    "backButton": "← Retour",
     "creating": "Création du portefeuille :",
     "importing": "Importation du portefeuille :",
     "createNew": {
@@ -1107,7 +1108,8 @@
     "revealedChecking": "Recherche des clés publiques révélées...",
     "revealedCheckFailed": "Impossible de vérifier la clé publique de toutes les adresses.",
     "revealedInfo": "Une dépense depuis une adresse rend sa clé publique publique. Seules les dépenses de l'historique de ce portefeuille sont comptées.",
-    "revealedFaq": "Pourquoi c'est important"
+    "revealedFaq": "Pourquoi c'est important",
+    "showQrCode": "Afficher le code QR"
   },
   "addressManagement": {
     "markAddressUsed": "Marquer l'adresse comme utilisée",
