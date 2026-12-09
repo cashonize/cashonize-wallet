@@ -3,7 +3,6 @@
   import nftMintForm from './nftMintForm.vue'
   import tokenInfoPanel from './tokenInfoPanel.vue'
   import { ref, onMounted, toRefs, computed, watch, nextTick } from 'vue';
-  import { TokenSendRequest, type TokenI } from "@cashonize/bch-wallet-lib"
   import { type Utxo } from "@cashonize/bch-wallet-lib"
   import QrCodeDialog from '../qr/qrCodeScanDialog.vue';
   import QrScanButton from '../qr/qrScanButton.vue';
@@ -15,8 +14,8 @@
   import { gatewayUrl } from 'src/utils/utils'
   import { useNftCommitmentParsing } from 'src/parsing/nftCommitmentParsing'
   import { parseTokenPaymentRequest } from 'src/utils/payments/paymentRequest'
-  import { getCashAddressScanError, validateTokenRecipientAddress } from 'src/utils/payments/recipientAddress'
-  import { confirmDialog, confirmSend, notifySending, handleTransactionBroadcastSuccess } from 'src/utils/txHelpers'
+  import { getCashAddressScanError } from 'src/utils/payments/recipientAddress'
+  import { sendNft as sendNftAction, burnNft as burnNftAction } from 'src/utils/payments/nftActions'
   import { outpointOf } from 'src/utils/wallet/reservedUtxos'
   import { displayAndLogError } from 'src/utils/errorHandling'
   import { appendBlockieIcon } from 'src/utils/icons/blockieIcon'
@@ -128,39 +127,10 @@
     if (activeAction.value) return;
     activeAction.value = 'sending';
     try{
-      destinationAddr.value = validateTokenRecipientAddress(destinationAddr.value, store.wallet.networkPrefix);
-      if((store.spendableBalance ?? 0n) < 550n) throw new Error(t('tokenItem.errors.needBchForFee'));
-      store.checkTokenUtxosSpendable([nftData.value]);
-
-      const nftInfo = nftData.value.token as TokenI;
-      const nftName = tokenName.value;
-      const sendInfo = {
-        recipient: destinationAddr.value,
-        amount: nftName || 'NFT',
-        // a nameless NFT is told apart by the start of its token id, as a nameless token's symbol is
-        unit: nftName ? '' : nftInfo.category.slice(0, 8),
-        token: { category: nftInfo.category, iconUrl: httpsUrlTokenIcon.value },
-      }
-      if (settingsStore.confirmBeforeSending && !await confirmSend(sendInfo)) return
-
-      notifySending();
-      const { txId } = await store.spend.send([
-        new TokenSendRequest({
-          cashaddr: destinationAddr.value,
-          category: nftInfo.category,
-          nft: {
-            commitment: nftInfo.nft!.commitment,
-            capability: nftInfo.nft!.capability,
-          },
-        }),
-      ], [nftData.value]);
-      let alertMessage = t('tokenItem.alerts.sentNft', { tokenId: nftInfo.category, address: destinationAddr.value });
-      if (nftName) {
-        alertMessage = t('tokenItem.alerts.sentNftNamed', { name: nftName, address: destinationAddr.value });
-      }
-      destinationAddr.value = "";
-      displaySendNft.value = false;
-      await handleTransactionBroadcastSuccess(alertMessage, txId, t('tokenItem.success.transactionSent'), sendInfo);
+      await sendNftAction(nftData.value, destinationAddr.value, tokenName.value, httpsUrlTokenIcon.value, () => {
+        destinationAddr.value = "";
+        displaySendNft.value = false;
+      });
     }catch(error){
       displayAndLogError(error)
     } finally {
@@ -171,33 +141,7 @@
     if (activeAction.value) return;
     activeAction.value = 'burning';
     try {
-      if((store.spendableBalance ?? 0n) < 550n) throw new Error(t('tokenItem.errors.needBchForFee'));
-      store.checkTokenUtxosSpendable([nftData.value]);
-
-      const nftInfo = nftData.value.token as TokenI;
-      const nftTypeString = nftInfo?.nft?.capability == 'minting' ? t('tokenItem.dialogs.burnNft.nftTypeMinting') : t('tokenItem.dialogs.burnNft.nftTypeRegular')
-      const confirmed = await confirmDialog(
-        t('tokenItem.dialogs.burnNft.title'),
-        t('tokenItem.dialogs.burnNft.message', { nftType: nftTypeString }),
-        t('tokenItem.dialogs.burnNft.burnButton'),
-        'red'
-      )
-      if (!confirmed) return
-
-      notifySending();
-      const { txId } = await store.spend.tokenBurn(
-        {
-          category: category.value,
-          nft: {
-            capability: nftInfo.nft!.capability,
-            commitment: nftInfo.nft!.commitment,
-          },
-        },
-        "burn", // optional OP_RETURN message
-      );
-      const displayId = `${category.value.slice(0, 20)}...${category.value.slice(-8)}`;
-      const alertMessage = t('tokenItem.alerts.burnedNft', { nftType: nftTypeString, tokenId: displayId });
-      await handleTransactionBroadcastSuccess(alertMessage, txId, t('tokenItem.success.burnSuccessful'));
+      await burnNftAction(nftData.value);
     } catch (error) {
       displayAndLogError(error)
     } finally {
