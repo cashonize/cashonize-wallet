@@ -49,7 +49,7 @@ overrides:
   '@bitauth/libauth': 3.1.0-next.8
   '@reown/walletkit': 1.6.0
   '@walletconnect/core': 2.25.0
-  '@wizardconnect/core': 0.2.10
+  '@wizardconnect/core': 0.2.15
   # ox (via @walletconnect/utils) pins @noble/curves 1.9.1 and relay-auth 1.8.0, while
   # @walletconnect/utils itself pins 1.9.7: one 1.x copy instead of three. A patch-level
   # move within 1.9 with no API changes for ox; drop once WalletConnect moves to noble 2.x.
@@ -63,9 +63,3 @@ overrides:
 # (src-electron has its own allowBuilds for electron's binary download.)
 allowBuilds:
   '@parcel/watcher': true
-
-# The manager can only end a session by telling the dApp it was disconnected. The patch adds
-# closeAll(), over the library's own close-without-message path, so a wallet switch can leave
-# the sessions for the switch back. Remove once the library has a public equivalent.
-patchedDependencies:
-  '@wizardconnect/wallet@0.2.4': patches/@wizardconnect__wallet@0.2.4.patch

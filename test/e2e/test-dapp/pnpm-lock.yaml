@@ -23,9 +23,12 @@ importers:
       '@walletconnect/sign-client':
         specifier: 2.26.0
         version: 2.26.0(zod@4.6.7)
+      '@wizardconnect/core':
+        specifier: 0.2.15
+        version: 0.2.15
       '@wizardconnect/dapp':
-        specifier: 0.2.7
-        version: 0.2.7
+        specifier: 0.2.13
+        version: 0.2.13
       vue:
         specifier: ^3.5.45
         version: 3.5.45
@@ -358,11 +361,11 @@ packages:
   '@walletconnect/window-metadata@1.0.1':
     resolution: {integrity: sha512-9koTqyGrM2cqFRW517BPY/iEtUDx2r1+Pwwu5m7sJ7ka79wi3EyqhqcICk/yDmv6jAS1rjKgTKXlEhanYjijcA==}
 
-  '@wizardconnect/core@0.2.4':
-    resolution: {integrity: sha512-CHcm3YWEdZHGSH6+Ml2H8LE4HCe2DWKX6PbzvGIaExYg1LGbiTXABPoBWMhCOibcQFz3BIgjfcewP29M0JFrUw==}
+  '@wizardconnect/core@0.2.15':
+    resolution: {integrity: sha512-7S5PYR+AmbJjMiEe3Sn0GzShQZ78WlPQl2nwO97Tr6Apkm+tP89eszzt6/j4HpHTLakjcU1Ijusfxh/SghBbNQ==}
 
-  '@wizardconnect/dapp@0.2.7':
-    resolution: {integrity: sha512-gnBo91zWNPQ4+RwNjhz6RsvnqgZk41GWfBIXUhxy7hw3iVLkJ3Q6+W3FPpbaWPnpG8zXZF0z9JH2pNOIASc4cA==}
+  '@wizardconnect/dapp@0.2.13':
+    resolution: {integrity: sha512-CGR2F57mnx6F6qQoH5c98um+4B5lwQp6dtJnJR+QuKC7pcHUObyXbfD9SdA7LUhSBZdLsnGOhoIMQenjJyoKIw==}
 
   abitype@1.3.0:
     resolution: {integrity: sha512-fk6Te+bojIFrMvMZrnOO+SxCB+RUksTGOzq/60ZRvs1L+BVzvi2bqt9L3W/17ZLdZsyM1FuYf65P5nlmoiH1Bg==}
@@ -1300,7 +1303,7 @@ snapshots:
       '@walletconnect/window-getters': 1.0.1
       tslib: 1.14.1
 
-  '@wizardconnect/core@0.2.4':
+  '@wizardconnect/core@0.2.15':
     dependencies:
       '@bch-wc2/interfaces': 0.0.8(@bitauth/libauth@3.1.0-next.8)
       '@bitauth/libauth': 3.1.0-next.8
@@ -1314,9 +1317,9 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wizardconnect/dapp@0.2.7':
+  '@wizardconnect/dapp@0.2.13':
     dependencies:
-      '@wizardconnect/core': 0.2.4
+      '@wizardconnect/core': 0.2.15
       eventemitter3: 5.0.1
     transitivePeerDependencies:
       - bufferutil

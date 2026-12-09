@@ -58,11 +58,11 @@ store's `activeWalletName`: a switch changes the name before it changes the wall
 ## WizardConnect
 
 The manager is made per `start()` for one wallet, with the HD nodes derived from it, so signing
-never reads another wallet's keys. `stop()` closes the connections with `closeAll()`, which a pnpm
-patch adds to `@wizardconnect/wallet` over its own close-without-message path: the library's public
-`disconnect` always tells the dApp the session ended. Reconnecting a saved URI re-derives the same
-relay identity, so the dApp recognises the wallet, as it does after an app reload. A request that
-was waiting when the wallet was left is not answered.
+never reads another wallet's keys. `stop()` closes the connections with `closeAll()`, which leaves
+the dApp the pairing, unlike `disconnect`, which tells it the session ended. Reconnecting a saved
+URI re-derives the same relay identity, so the dApp recognises the wallet, as it does after an app
+reload. A request that was waiting when the wallet was left is not answered, and the dApp sends it
+again once the session resumes.
 
 ## When sessions end
 
@@ -84,8 +84,12 @@ was waiting when the wallet was left is not answered.
   open refuses it at once, which the dApp usually sees before the right tab's dialog is answered.
   dApp sessions are reliable with one tab, or with every tab on the same wallet.
 - **A switch during a WizardConnect broadcast.** The transaction goes out from the wallet that
-  signed and is logged for it, but the session's connection is closed by the switch, so the dApp
-  gets no answer and may ask again for a transaction that is already out.
+  signed and is logged for it, but the switch closed the session's connection, so the dApp gets no
+  answer. The library still counts the request as answered, and when the dApp sends it again after
+  the switch back it gets an `already_answered` error rather than a second sign dialog, so it has
+  to look the transaction up itself. Two cases still ask again: the switch back comes before the
+  broadcast finished, or the broadcast timed out, whose error reply is not counted as an answer.
+  The library's marks live in memory, so after an app reload a re-sent request asks again too.
 - **Nothing is queued for a wallet that is not open.** The dApp has to send a refused request
   again once the user has switched.
 

@@ -512,7 +512,8 @@ export const useWizardconnectStore = defineStore("wizardconnectStore", () => {
       (queued) => !(queued.connectionId === connectionId && queued.request.sequence === sequence)
     );
     if (pendingDialog && pendingDialog.connectionId === connectionId && pendingDialog.sequence === sequence) {
-      // programmatic hide fires only onDismiss, which advances the queue
+      // hide() also fires onCancel, whose rejection the dApp ignores for a cancelled request;
+      // onDismiss advances the queue
       pendingDialog.handle.hide();
       Notify.create({
         color: "negative",
