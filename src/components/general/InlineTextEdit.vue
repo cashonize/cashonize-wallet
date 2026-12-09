@@ -20,6 +20,7 @@
   const draft = ref("");
   const editingRef = ref<HTMLElement | null>(null);
   const inputRef = ref<HTMLInputElement | null>(null);
+  const displayRef = ref<HTMLButtonElement | null>(null);
 
   async function startEdit() {
     editing.value = true;
@@ -38,6 +39,14 @@
   function cancelEdit() {
     editing.value = false;
     emit('cancel');
+  }
+
+  // Closed from the keyboard, focus goes back to the text, as it would after a native control
+  async function closeFromKey(save: boolean) {
+    if (save) saveEdit();
+    else cancelEdit();
+    await nextTick();
+    displayRef.value?.focus();
   }
 
   // For a parent that opens the editor from its own control (a menu action) rather
@@ -72,13 +81,13 @@
       autocomplete="off"
       spellcheck="false"
       @blur="saveEdit"
-      @keyup.enter="saveEdit"
-      @keyup.esc="cancelEdit"
+      @keydown.enter="closeFromKey(true)"
+      @keydown.esc="closeFromKey(false)"
     >
     <CharCounter :length="draft.length" :max-length="maxLength" />
   </div>
-  <button v-else-if="value" type="button" class="plain-button inline-edit" :title="value" @click.stop="startEdit()">{{ value }}</button>
-  <button v-else type="button" class="plain-button inline-edit inline-edit-add" @click.stop="startEdit()">
+  <button v-else-if="value" ref="displayRef" type="button" class="plain-button inline-edit" :title="value" @click.stop="startEdit()">{{ value }}</button>
+  <button v-else ref="displayRef" type="button" class="plain-button inline-edit inline-edit-add" @click.stop="startEdit()">
     <span class="inline-edit-hint">{{ hint }} <q-icon name="edit" size="14px" /></span>
   </button>
 </template>

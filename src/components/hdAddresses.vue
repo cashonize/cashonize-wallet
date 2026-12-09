@@ -404,7 +404,7 @@
                   <span>{{ addressBody(displayAddress(row)).slice(-addressTailLength) }}</span>
                 </span>
                 <template v-else>{{ truncateAddress(displayAddress(row)) }}</template>
-                <img class="copyIcon" src="images/copyGrey.svg">
+                <img alt="" class="copyIcon" src="images/copyGrey.svg">
               </button>
               <div class="address-sub">
                 <span class="mono">{{ formatNumber(satsToBch(row.spendableBalance), 8) }} {{ bchDisplayUnit }}</span>
@@ -499,7 +499,7 @@
                   </q-list>
                 </q-menu>
               </button>
-              <button type="button" class="plain-button qr-button" :title="t('hdAddresses.showQrCode')" :aria-label="t('hdAddresses.showQrCode')" @click.stop="openQrDialog(row)">
+              <button type="button" class="plain-button qr-button" :aria-label="t('hdAddresses.showQrCode')" @click.stop="openQrDialog(row)">
                 <q-icon name="qr_code_2" size="22px" />
               </button>
             </div>
@@ -524,7 +524,7 @@
            and labels are written for yourself, not for the payer to read -->
       <button type="button" class="plain-button full-address mono" @click="copyToClipboard(qrDialogAddress)">
         {{ qrDialogAddress }}
-        <img class="copyIcon" src="images/copyGrey.svg">
+        <img alt="" class="copyIcon" src="images/copyGrey.svg">
       </button>
       <button type="button" class="plain-button switch-address" @click="qrDialogTokenAddress = !qrDialogTokenAddress">
         <span class="switchAddressButton" :class="{ flipped: qrDialogTokenAddress }"><q-icon name="swap_horiz" /></span>

@@ -394,7 +394,7 @@
                 <span class="category">
                   {{ tokenIdDisplay }}
                 </span>
-                <img class="copyIcon" src="images/copyGrey.svg">
+                <img alt="" class="copyIcon" src="images/copyGrey.svg">
               </button>
             </div>
             <div v-if="isSingleNft && parsingNft && hasParyonUsdExtension">{{ t('tokenItem.loadingLoanData') }}</div>
@@ -491,7 +491,7 @@
           <div v-if="guardAddress" style="word-break: break-all;">
             {{ t('tokenItem.authKey.guardAddress') }}
             <button type="button" class="plain-button" @click="copyToClipboard(guardAddress)">
-              {{ guardAddress }}<img class="copyIcon" src="images/copyGrey.svg">
+              {{ guardAddress }}<img alt="" class="copyIcon" src="images/copyGrey.svg">
             </button>
           </div>
           <div class="indentText">{{ t('tokenItem.authKey.heldBack') }}</div>

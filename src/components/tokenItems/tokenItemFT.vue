@@ -213,7 +213,7 @@
                 <span class="category">
                   {{ tokenIdDisplay }}
                 </span>
-                <img class="copyIcon" src="images/copyGrey.svg">
+                <img alt="" class="copyIcon" src="images/copyGrey.svg">
               </button>
             </div>
             <div v-if="heldIdentityLine">{{ heldIdentityLine }}</div>
