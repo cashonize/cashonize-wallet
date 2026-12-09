@@ -674,6 +674,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // The setting turned on: the lookups start now rather than on the page's next visit, and the
   // page says they are running until they are done rather than showing the keys-only answer
   async function startFollowingTokenIdentities() {
+    const started = mainStore.currentInitializationToken();
     followedTokenIdentities.value = undefined;
     // the update notices for these start over too, rather than reporting what happened while off
     const since = Date.now();
@@ -681,16 +682,21 @@ export const useIdentitiesStore = defineStore('identities', () => {
     settingsStore.identityNotificationsFollowedSince = since;
     try {
       // The held tokens are what is looked up, so a wallet still loading them is waited for:
-      // asked now, it would answer that it holds none, and the page would show an empty result
-      if (!mainStore.walletUtxos || !mainStore.tokenList) {
+      // asked now, it would answer that it holds none, and the page would show an empty result.
+      // A failed load ends the wait too, leaving the lookup to the open that a retry runs, and so
+      // does following turned off meanwhile.
+      const tokensLoaded = () => !!mainStore.walletUtxos && !!mainStore.tokenList;
+      if (!tokensLoaded() && !mainStore.walletInitFailed) {
         await new Promise<void>((resolve) => {
-          const stop = watch(() => mainStore.walletUtxos && mainStore.tokenList, (loaded) => {
-            if (!loaded) return;
+          const stop = watch(() => tokensLoaded() || mainStore.walletInitFailed || !settingsStore.followTokenIdentities, (settled) => {
+            if (!settled) return;
             stop();
             resolve();
           });
         });
       }
+      // a wallet switched to, or an initialization retried, runs its own lookup at open
+      if (mainStore.walletSwitchedSince(started) || !tokensLoaded()) return;
       // turned off again meanwhile: the token list is not sent anywhere
       if (!settingsStore.followTokenIdentities) return;
       await followTokenIdentities('all');

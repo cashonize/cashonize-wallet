@@ -640,7 +640,8 @@
           <q-toggle :model-value="settingsStore.followTokenIdentities" @update:model-value="toggleFollowTokenIdentities" dense />
         </div>
         <!-- a list the open's lookup left short waits for the visit's rather than showing a count still growing -->
-        <div v-if="identitiesStore.followedTokenIdentities === undefined || (reloading && identitiesStore.followedPartial)" class="description">{{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span></div>
+        <div v-if="identitiesStore.followedTokenIdentities === undefined && store.walletInitFailed" class="description">{{ t('tokens.loadingFailed') }}</div>
+        <div v-else-if="identitiesStore.followedTokenIdentities === undefined || (reloading && identitiesStore.followedPartial)" class="description">{{ t('identities.follow.resolving') }} <q-spinner-dots size="1.2em" /><span v-if="identitiesStore.followProgress" class="follow-progress">{{ followProgressText }}</span></div>
         <div v-else class="follow-row">
           <button type="button" class="plain-button follow-head" :aria-expanded="showTokenIdentities" @click="showTokenIdentities = !showTokenIdentities">
             <span>{{ t('identities.follow.header', group.identities.length) }}</span>

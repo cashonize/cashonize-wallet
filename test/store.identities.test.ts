@@ -11,6 +11,7 @@ import {
 
 import { useStore } from '../src/stores/store'
 import { useIdentitiesStore } from '../src/stores/identitiesStore'
+import { useSettingsStore } from '../src/stores/settingsStore'
 import { authGuardLockingBytecodes } from '../src/utils/tools/authGuard'
 import { outpointOf } from '../src/utils/wallet/reservedUtxos'
 import { historyItem, opReturnOutput, p2pkhOutput, tokenOutput, spendOf } from './mocks/history.mocks'
@@ -608,6 +609,36 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.openCheckError).toBe('history refused')
     expect(identitiesStore.identityCategories).toEqual([])
     expect(store.walletInitFailed).toBe(false)
+  })
+
+  // following turned on while the wallet loads waits for its tokens, and a load that fails ends
+  // the wait rather than leaving the page resolving for good
+  it('stops waiting to follow when the wallet fails to load', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    const { store, identitiesStore } = await startStore([])
+    store.walletUtxos = undefined
+    useSettingsStore().followTokenIdentities = true
+
+    const following = identitiesStore.startFollowingTokenIdentities()
+    store.walletInitFailed = true
+    await following
+
+    expect(fetch).not.toHaveBeenCalled()
+    expect(identitiesStore.followedTokenIdentities).toBeUndefined()
+  })
+
+  it('stops waiting to follow when following is turned off while the wallet loads', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    const { store, identitiesStore } = await startStore([])
+    store.walletUtxos = undefined
+    const settingsStore = useSettingsStore()
+    settingsStore.followTokenIdentities = true
+
+    const following = identitiesStore.startFollowingTokenIdentities()
+    settingsStore.followTokenIdentities = false
+    await following
+
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   // a followed identity whose authhead arrives later is promoted on the next pass, held back and
