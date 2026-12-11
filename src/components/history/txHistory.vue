@@ -370,7 +370,7 @@
                   {{ formatBchAmount(transaction.valueChange, true) }} {{ bchDisplayUnit }}
                 </div>
                 <div class="tx-fiat" v-if="settingsStore.showFiatValueHistory && store.exchangeRate !== undefined">
-                  ({{ `${transaction.valueChange > 0 ? '+' : ''}` + formatFiatAmount(store.exchangeRate * transaction.valueChange / 100_000_000, settingsStore.currency) }})
+                  ({{ (transaction.valueChange > 0 ? '+' : '') + formatFiatAmount(store.exchangeRate * transaction.valueChange / 100_000_000, settingsStore.currency) }})
                 </div>
               </div>
               <div class="tx-balance" v-if="showBalance">

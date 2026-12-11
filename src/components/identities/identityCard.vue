@@ -701,7 +701,7 @@
             </span>
             <InfoPopup v-if="row.status">
               <template #trigger>
-                <span class="publication-badge" :class="badgeTone(row.status!)">{{ row.statusText }}</span>
+                <span class="publication-badge" :class="badgeTone(row.status)">{{ row.statusText }}</span>
               </template>
               <div style="max-width: 300px;">{{ t('identities.publication.statusHelp.' + row.status) }}</div>
               <div v-if="row.status === 'changed'" class="info-popup-note" style="max-width: 300px;">

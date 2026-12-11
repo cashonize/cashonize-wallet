@@ -254,7 +254,7 @@
                   <td></td>
                   <td>
                     {{input?.token?.nft && !input?.token?.amount ? t('walletConnect.transactionRequest.nft') : t('walletConnect.transactionRequest.token')}}
-                    {{ formatTokenDisplay(input.token as NonNullable<Output['token']>) }}
+                    {{ formatTokenDisplay(input.token) }}
                     <TokenIcon
                       :token-id="binToHex(input.token.category)"
                       :icon-url="!settingsStore.disableTokenIcons ? tokenIconUrl(binToHex(input.token.category)) : undefined"
@@ -263,7 +263,7 @@
                     <span v-if="isUnverifiedToken(binToHex(input.token.category))">*</span>
                   </td>
                   <td v-if="input.token.amount">
-                    {{ t('walletConnect.transactionRequest.amount') }} {{ calculateAmount(input.token as NonNullable<Output['token']>) }}
+                    {{ t('walletConnect.transactionRequest.amount') }} {{ calculateAmount(input.token) }}
                   </td>
                 </tr>
                 <tr v-if="input?.token?.nft">
@@ -292,7 +292,7 @@
                   <td></td>
                   <td>
                     {{output?.token?.nft && !output?.token?.amount ? t('walletConnect.transactionRequest.nft') : t('walletConnect.transactionRequest.token')}}
-                    {{ formatTokenDisplay(output.token as NonNullable<Output['token']>) }}
+                    {{ formatTokenDisplay(output.token) }}
                     <TokenIcon
                       :token-id="binToHex(output.token.category)"
                       :icon-url="!settingsStore.disableTokenIcons ? tokenIconUrl(binToHex(output.token.category)) : undefined"
@@ -301,7 +301,7 @@
                     <span v-if="isUnverifiedToken(binToHex(output.token.category))">*</span>
                   </td>
                   <td v-if="output.token.amount">
-                    {{ t('walletConnect.transactionRequest.amount') }} {{ calculateAmount(output.token as NonNullable<Output['token']>) }}
+                    {{ t('walletConnect.transactionRequest.amount') }} {{ calculateAmount(output.token) }}
                   </td>
                 </tr>
                 <tr v-if="output?.token?.nft">

@@ -34,7 +34,7 @@
   let scanner: QrScanner | null = null;
   let didDecode = false;
 
-  const emit = defineEmits(['hide', 'decode']);
+  const emit = defineEmits<{ hide: [], decode: [content: string] }>();
 
   function handleDecode(result: QrScanner.ScanResult) {
     if (didDecode) return;

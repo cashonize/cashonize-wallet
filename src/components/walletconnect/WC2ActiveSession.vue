@@ -16,7 +16,7 @@
   const { width } = useWindowSize();
   const isMobilePhone = computed(() => width.value < 480);
 
-  const emit = defineEmits(['deleteSession']);
+  const emit = defineEmits<{ deleteSession: [sessionId: string] }>();
 
   const props = defineProps<{
     dappMetadata: DappMetadata,

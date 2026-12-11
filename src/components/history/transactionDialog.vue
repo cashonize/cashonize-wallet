@@ -172,7 +172,7 @@
                 {{ formatBchAmount(historyItem.valueChange, true, 8) }} {{ bchDisplayUnit }}
               </span>
               <span class="balanceChangeFiat" v-if="store.exchangeRate !== undefined">
-                ({{ `${historyItem.valueChange > 0 ? '+' : ''}` + formatFiatAmount(store.exchangeRate * historyItem.valueChange / 100_000_000, settingsStore.currency) }})
+                ({{ (historyItem.valueChange > 0 ? '+' : '') + formatFiatAmount(store.exchangeRate * historyItem.valueChange / 100_000_000, settingsStore.currency) }})
               </span>
             <div class="tokenChanges" v-if="historyItem.tokenAmountChanges.length">
               <div class="token-chip" v-for="chip in tokenChangeChips(historyItem, store.bcmrRegistries)" :key="chip.key">
@@ -220,7 +220,7 @@
             <span class="break" :class="store.walletHasAddress(input.address) ? 'thisWalletTag' : ''">{{ isCoinbase ? t('transactionDialog.coinbase') : input.address.split(":")[1] }}</span>
             <div style="margin-left: 25px;">
               <div v-if="!input.token || input.value > 10_000">{{ formatNumber(satsToBch(input.value), 8) }} {{ bchDisplayUnit }}</div>
-              <span v-if="input.token" @click="loadTokenMetadata(input.token!.category, input.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
+              <span v-if="input.token" @click="loadTokenMetadata(input.token.category, input.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
                 <span v-if="input.token.amount > 0n"> {{ " " + tokenAmountDisplay(input.token.amount, input.token.category) }}</span>
                 <span> {{ " " + (store.bcmrRegistries?.[input.token.category]?.token?.symbol ?? input.token.category.slice(0, 8)) }}</span>
                 <span v-if="input.token?.nft"> NFT</span>
@@ -242,7 +242,7 @@
             <span v-else>{{ index }}: <span class="break" :class="store.walletHasAddress(output.address) ? 'thisWalletTag' : ''">{{ output.address.split(":")[1] }}</span></span>
             <div style="margin-left: 25px;">
               <div v-if="!output.token || output.value > 10_000">{{ formatNumber(satsToBch(output.value), 8) }} {{ bchDisplayUnit }}</div>
-              <span v-if="output.token" @click="loadTokenMetadata(output.token!.category, output.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
+              <span v-if="output.token" @click="loadTokenMetadata(output.token.category, output.token?.nft?.commitment)" :style="{ cursor: settingsStore.disableTokenIcons ? 'default' : 'pointer' }">
                 <span v-if="output.token.amount > 0n"> {{ " " + tokenAmountDisplay(output.token.amount, output.token.category) }}</span>
                 <span> {{ " " + (store.bcmrRegistries?.[output.token.category]?.token?.symbol ?? output.token.category.slice(0, 8)) }}</span>
                 <span v-if="output.token?.nft"> NFT</span>
