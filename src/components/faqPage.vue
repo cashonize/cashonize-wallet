@@ -86,7 +86,7 @@
           <div>{{ t(`faq.questions.${question.id}.more`) }}</div>
         </details>
         <div v-if="'more' in question" class="faq-text">{{ t(`faq.questions.${question.id}.closing`) }}</div>
-        <div v-if="'tool' in question" class="faq-tool">
+        <div v-if="question.tool" class="faq-tool">
           <button type="button" class="plain-button action-link" @click="openTool(question.tool)">{{ t(question.tool.label) }} →</button>
         </div>
       </div>
