@@ -2,8 +2,4 @@
 # Quasar installs these when building/running the capacitor mode.
 # https://quasar.dev/quasar-cli-vite/upgrade-guide#pnpm-related
 
-# Migrated from package.json "resolutions".
-overrides:
-  tar: 7.5.24
-
 allowBuilds:
