@@ -73,7 +73,9 @@
 </script>
 
 <template>
-  <div v-if="editing" ref="editingRef" class="inline-edit inline-edit-editing" @click.stop>
+  <!-- the Enter that opens or closes the editor stays here: a menu attached to a row around it
+       opens on an Enter keyup too -->
+  <div v-if="editing" ref="editingRef" class="inline-edit inline-edit-editing" @click.stop @keyup.enter.stop>
     <input
       ref="inputRef"
       v-model="draft"
@@ -88,8 +90,8 @@
     >
     <CharCounter :length="draft.length" :max-length="maxLength" />
   </div>
-  <button v-else-if="value" ref="displayRef" type="button" class="plain-button inline-edit" :title="value" @click.stop="startEdit()">{{ value }}</button>
-  <button v-else ref="displayRef" type="button" class="plain-button inline-edit inline-edit-add" @click.stop="startEdit()">
+  <button v-else-if="value" ref="displayRef" type="button" class="plain-button inline-edit" :title="value" @click.stop="startEdit()" @keyup.enter.stop>{{ value }}</button>
+  <button v-else ref="displayRef" type="button" class="plain-button inline-edit inline-edit-add" @click.stop="startEdit()" @keyup.enter.stop>
     <span class="inline-edit-hint">{{ hint }} <q-icon name="edit" size="14px" /></span>
   </button>
 </template>

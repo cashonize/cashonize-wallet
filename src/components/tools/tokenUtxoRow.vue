@@ -101,7 +101,8 @@
       <EmojiItem v-if="holdsSignificantBch" class="warn-marker" emoji="⚠️" :sizePx="16" :title="t('utxoManagement.markers.bchOnToken')"/>
       <span class="line-spacer"></span>
       <utxoRowStatus :utxo="utxo" compact />
-      <q-icon v-if="!heldByFeature" name="more_vert" size="18px" class="row-menu-trigger">
+      <button v-if="!heldByFeature" type="button" class="plain-button row-menu-trigger" aria-haspopup="menu" :aria-label="t('utxoManagement.moreActions')">
+        <q-icon name="more_vert" size="18px" />
         <q-menu anchor="bottom right" self="top right" @hide="emit('menuHidden')">
           <q-list dense>
             <q-item clickable v-close-popup @click="emit('toggleFreeze')">
@@ -114,7 +115,7 @@
             </q-item>
           </q-list>
         </q-menu>
-      </q-icon>
+      </button>
     </div>
     <!-- every value but the BCH amount, which carries its unit, says what it is -->
     <div class="utxo-line utxo-line-meta">

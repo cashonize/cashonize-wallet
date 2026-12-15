@@ -384,7 +384,7 @@
               {{ t('tokenItem.authKey.name') }}
               <!-- the two share a line: a line break between elements is dropped, a space is kept -->
               <template v-if="keyControls">
-                <span class="identity-key-line">· {{ keyControls.text }}</span> <button v-if="keyControls.more" type="button" class="plain-button identity-key-link" :aria-expanded="displayAuthKeyInfo" @click="displayAuthKeyInfo = true">{{ keyControls.more }}</button>
+                <span class="identity-key-line">· {{ keyControls.text }}</span> <button v-if="keyControls.more" type="button" class="plain-button identity-key-link" :aria-expanded="displayAuthKeyInfo" @click="displayAuthKeyInfo = !displayAuthKeyInfo">{{ keyControls.more }}</button>
               </template>
             </div>
             <div v-if="tokenName" class="tokenTitle">{{ tokenName }}</div>

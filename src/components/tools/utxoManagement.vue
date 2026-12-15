@@ -480,15 +480,15 @@
               </div>
               <div v-if="isHdWallet" class="cell">
                 <span class="cell-label">{{ t('utxoManagement.tableHeaders.address') }}</span>
-                <!-- .stop so copying does not also open the row's actions -->
-                <button type="button" class="plain-button copy-target" :title="utxo.address" @click.stop="copyToClipboard(utxo.address)">
+                <!-- .stop so copying does not also open the row's actions, which also open on an Enter keyup -->
+                <button type="button" class="plain-button copy-target" :title="utxo.address" @click.stop="copyToClipboard(utxo.address)" @keyup.enter.stop>
                   <span class="mono muted">{{ truncateAddressBody(utxo.address) }}</span>
                   <img alt="" class="copyIcon" src="images/copyGrey.svg">
                 </button>
               </div>
               <div class="cell">
                 <span class="cell-label">{{ t('utxoManagement.tableHeaders.txId') }}</span>
-                <button type="button" class="plain-button copy-target" :title="utxo.txid" @click.stop="copyToClipboard(utxo.txid)">
+                <button type="button" class="plain-button copy-target" :title="utxo.txid" @click.stop="copyToClipboard(utxo.txid)" @keyup.enter.stop>
                   <span class="mono muted">{{ truncateHash(utxo.txid, 8, 6) }}</span>
                   <img alt="" class="copyIcon" src="images/copyGrey.svg">
                 </button>
@@ -1055,6 +1055,8 @@ $col-name: 7em;
 }
 /* the menu sits at the end of the row, where the eye leaves it */
 :deep(.row-menu-trigger) {
+  display: inline-flex;
+  align-items: center;
   margin-left: auto;
   cursor: pointer;
 }

@@ -911,6 +911,7 @@
   },
   "utxoManagement": {
     "title": "Manajemen UTXO",
+    "moreActions": "Tindakan lainnya",
     "description": "UTXO individual yang membentuk saldo Anda.",
     "usageHint": "Setiap pembayaran membelanjakan UTXO secara utuh dan mengembalikan kembaliannya sebagai UTXO baru, sehingga jumlah dan ukurannya berubah dengan setiap transaksi. Dompet lain menyebutnya koin, dan menyebut pemilihan di antaranya coin control.",
     "loading": "Memuat data UTXO",
