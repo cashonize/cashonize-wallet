@@ -1,7 +1,7 @@
 # Accessibility
 
 Cashonize should be usable by anyone who holds Bitcoin Cash, whether they use a mouse, only a
-keyboard, or a screen reader. Since v0.19.0 every control in the wallet can be reached with Tab
+keyboard, or a screen reader. Since v0.18.1 every control in the wallet can be reached with Tab
 and pressed with Enter or Space, and tells a screen reader what it is and what state it is in.
 
 The wallet has not been audited against WCAG, so it makes no formal conformance claim. The rules
