@@ -51,15 +51,15 @@
 
 <template>
   <span>
-    <span v-if="props.iconOnly" class="activity-trigger" role="button" :aria-label="t('dappActivity.title')" @click="openLog">
+    <button v-if="props.iconOnly" type="button" class="plain-button activity-trigger" :aria-label="t('dappActivity.title')" aria-haspopup="dialog" @click="openLog">
       <q-icon name="receipt_long" size="20px" />
       <span v-if="store.unseenDappActivityCount" class="notification-count activity-count-corner">{{ store.unseenDappActivityCount }}</span>
-    </span>
-    <span v-else class="activity-trigger activity-link" role="button" @click="openLog">
+    </button>
+    <button v-else type="button" class="plain-button activity-trigger activity-link" aria-haspopup="dialog" @click="openLog">
       <q-icon name="receipt_long" size="18px" />
       {{ t('dappActivity.title') }}
       <span v-if="store.unseenDappActivityCount" class="notification-count">{{ store.unseenDappActivityCount }}</span>
-    </span>
+    </button>
 
     <q-dialog v-model="showDialog">
       <q-card style="width: 500px" class="activityDialog">
@@ -88,16 +88,16 @@
                 <a v-if="entry.txid && isOnChain(entry)" :href="store.explorerTxUrl(entry.txid)" target="_blank" rel="noopener" class="activity-txid">
                   {{ shortTxid(entry.txid) }}
                 </a>
-                <span v-else-if="entry.txid" class="activity-txid" style="cursor: pointer;" @click="copyToClipboard(entry.txid)">
+                <button v-else-if="entry.txid" type="button" class="plain-button activity-txid" @click="copyToClipboard(entry.txid)">
                   {{ shortTxid(entry.txid) }}
-                </span>
+                </button>
               </div>
             </div>
           </div>
           <div class="activity-actions" v-if="store.dappActivity.length">
-            <span v-if="store.dappActivity.length > shownCount" class="activity-action" @click="shownCount += pageSize">
+            <button v-if="store.dappActivity.length > shownCount" type="button" class="plain-button activity-action" @click="shownCount += pageSize">
               {{ t('dappActivity.showMore') }}
-            </span>
+            </button>
             <button type="button" class="button clear-button" @click="clearLog">{{ t('dappActivity.clear') }}</button>
           </div>
         </q-card-section>

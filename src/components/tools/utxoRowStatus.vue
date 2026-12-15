@@ -61,10 +61,11 @@
         <q-icon v-if="frozen" name="ac_unit" size="17px" class="held-marker frozen" :title="t('utxoManagement.markers.frozen')" />
         <span class="held-label">{{ stateLabel }}</span>
       </span>
-      <span v-if="!compact" class="held-action actions-trigger">
+      <!-- a button so the keyboard reaches the actions too: its click goes on to the row, which opens them -->
+      <button v-if="!compact" type="button" class="plain-button held-action actions-trigger" aria-haspopup="menu" :aria-label="t('utxoManagement.moreActions')">
         <span class="cell-label">{{ t('utxoManagement.tableHeaders.action') }}</span>
         <q-icon name="more_vert" size="18px" />
-      </span>
+      </button>
     </template>
   </component>
 </template>

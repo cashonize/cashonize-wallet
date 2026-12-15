@@ -7,7 +7,8 @@
       "broadcastAgain": "Transmitir de nuevo",
       "dismiss": "Cerrar",
       "done": "Listo",
-      "disconnect": "Desconectar"
+      "disconnect": "Desconectar",
+      "copyExplorerLink": "Copiar enlace del explorador"
     },
     "status": {
       "sending": "Enviando..."
@@ -489,7 +490,8 @@
     "identity": {
       "held": "Esta billetera controla la identidad de este token.",
       "manage": "gestionar identidad | gestionar identidades"
-    }
+    },
+    "showFullImage": "Mostrar imagen a tamaño completo"
   },
   "dapp": {
     "title": "Conectar a dApp",
@@ -697,7 +699,6 @@
       "existsError": "La billetera \"{name}\" ya existe"
     },
     "continueButton": "Continuar",
-    "backButton": "← Volver",
     "creating": "Creando billetera:",
     "importing": "Importando billetera:",
     "createNew": {
@@ -910,6 +911,7 @@
   },
   "utxoManagement": {
     "title": "Gestión de UTXO",
+    "moreActions": "Más acciones",
     "description": "Los UTXOs individuales que componen tu saldo.",
     "usageHint": "Cada pago gasta UTXOs enteros y devuelve el cambio como uno nuevo, así que su número y sus tamaños cambian con cada transacción. Otras billeteras los llaman monedas, y llaman control de monedas a elegir entre ellos.",
     "loading": "Cargando datos de UTXOs",
@@ -1108,7 +1110,8 @@
     "revealedChecking": "Buscando claves públicas reveladas...",
     "revealedCheckFailed": "No se pudo comprobar la clave pública de todas las direcciones.",
     "revealedInfo": "Un gasto desde una dirección hace pública su clave pública. Solo se cuentan los gastos del historial de esta billetera.",
-    "revealedFaq": "Por qué importa"
+    "revealedFaq": "Por qué importa",
+    "showQrCode": "Mostrar código QR"
   },
   "addressManagement": {
     "markAddressUsed": "Marcar dirección como usada",

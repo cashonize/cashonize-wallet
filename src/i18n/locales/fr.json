@@ -7,7 +7,8 @@
       "broadcastAgain": "Diffuser à nouveau",
       "dismiss": "Fermer",
       "done": "Terminé",
-      "disconnect": "Déconnecter"
+      "disconnect": "Déconnecter",
+      "copyExplorerLink": "Copier le lien de l'explorateur"
     },
     "status": {
       "sending": "Envoi en cours..."
@@ -489,7 +490,8 @@
     "identity": {
       "held": "Ce portefeuille contrôle l'identité de ce token.",
       "manage": "gérer l'identité | gérer les identités"
-    }
+    },
+    "showFullImage": "Afficher l'image en taille réelle"
   },
   "dapp": {
     "title": "Connecter à une dApp",
@@ -697,7 +699,6 @@
       "existsError": "Le portefeuille « {name} » existe déjà"
     },
     "continueButton": "Continuer",
-    "backButton": "← Retour",
     "creating": "Création du portefeuille :",
     "importing": "Importation du portefeuille :",
     "createNew": {
@@ -910,6 +911,7 @@
   },
   "utxoManagement": {
     "title": "Gestion des UTXO",
+    "moreActions": "Plus d'actions",
     "description": "Les UTXOs individuels qui composent votre solde.",
     "usageHint": "Chaque paiement dépense des UTXOs entiers et rend la monnaie sous la forme d'un nouveau, leur nombre et leurs tailles changent donc à chaque transaction. D'autres portefeuilles les appellent des pièces, et appellent le choix entre elles le contrôle des pièces.",
     "loading": "Chargement des données des UTXOs",
@@ -1108,7 +1110,8 @@
     "revealedChecking": "Recherche des clés publiques révélées...",
     "revealedCheckFailed": "Impossible de vérifier la clé publique de toutes les adresses.",
     "revealedInfo": "Une dépense depuis une adresse rend sa clé publique publique. Seules les dépenses de l'historique de ce portefeuille sont comptées.",
-    "revealedFaq": "Pourquoi c'est important"
+    "revealedFaq": "Pourquoi c'est important",
+    "showQrCode": "Afficher le code QR"
   },
   "addressManagement": {
     "markAddressUsed": "Marquer l'adresse comme utilisée",

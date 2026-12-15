@@ -107,11 +107,10 @@
 <template>
   <fieldset class="wallet-fieldset">
     <!-- the wallet's name on the box's border, with a menu to switch or add -->
-    <legend class="walletName" role="button" :aria-label="t('settings.currentWallet')">
+    <legend class="walletName">
+      <button type="button" class="plain-button walletNameButton" aria-haspopup="menu">
       <span class="walletNameText">{{ store.activeWalletName }}</span>
       <q-icon name="expand_more" size="20px" class="walletNameChevron" />
-      <!-- stops the click here, so the badge opens its own popup and not the wallet menu -->
-      <span class="walletNetworkBadge" @click.stop><NetworkBadge /></span>
       <q-menu ref="walletMenu" anchor="bottom left" self="top left" :transition-duration="walletMenuTransitionMs" @hide="onWalletMenuHide">
         <q-list dense style="min-width: 180px">
           <q-item v-for="wallet in store.availableWallets" :key="wallet.name" clickable v-close-popup @click="switchWalletWithNotice(wallet.name)">
@@ -127,6 +126,8 @@
           </template>
         </q-list>
       </q-menu>
+      </button>
+      <span class="walletNetworkBadge"><NetworkBadge /></span>
     </legend>
     <!-- named by a label too: on a phone the pill shows only its icon -->
     <button type="button" class="portfolioLink plain-button" :aria-label="t('portfolio.title')" @click="store.changeView(12)">
@@ -138,24 +139,23 @@
            are: the room beside them is not. The eye says so on hover, and for a moment after a
            switch, which is all a touch screen sees of it. -->
       <!-- both lines keep their place while they load, so the page does not shift when they arrive -->
-      <div
-        class="balanceLines" :class="{ eyeShown, arrived: balanceArrived }"
-        @animationend="balanceArrived = false" role="button" tabindex="0" :title="hideLabel" :aria-label="hideLabel"
+      <button
+        type="button" class="plain-button balanceLines" :class="{ eyeShown, arrived: balanceArrived }"
+        @animationend="balanceArrived = false" :title="hideLabel" :aria-label="hideLabel"
         @click="toggleHideBalances()"
-        @keydown.enter="toggleHideBalances()"
       >
-        <div class="balanceMain" :class="{ masked: settingsStore.hideBalances }">
+        <span class="balanceMain" :class="{ masked: settingsStore.hideBalances }">
           <template v-if="balanceLines[0]">
             {{ balanceLines[0].amount }} <span class="balanceUnit">{{ balanceLines[0].unit }}</span>
           </template>
           <span v-else class="placeholder-bar" style="width: 5em;"></span>
-        </div>
-        <div class="balanceSecondary">
+        </span>
+        <span class="balanceSecondary">
           <template v-if="balanceLines[1]">{{ balanceLines[1].amount }} {{ balanceLines[1].unit }}</template>
           <span v-else class="placeholder-bar" style="width: 7em;"></span>
-        </div>
+        </span>
         <q-icon :name="settingsStore.hideBalances ? 'sym_o_visibility_off' : 'sym_o_visibility'" size="22px" class="balanceEye" />
-      </div>
+      </button>
       <div v-if="reservedInBchUnit && !settingsStore.hideBalances" class="balanceReserved">
         {{ t('wallet.reservedBalance', {
           amount: formatNumber(reservedInBchUnit, 8) + displayUnitLong
@@ -207,11 +207,17 @@
   letter-spacing: normal;
   font-weight: 700;
   font-size: 1.25em;
+}
+.walletNameButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
   cursor: pointer;
   user-select: none;
   transition: color 0.2s;
 }
-.walletName:hover {
+.walletNameButton:hover {
   color: var(--color-primary);
 }
 .walletNameChevron {
@@ -263,6 +269,7 @@
   }
 }
 .balanceMain {
+  display: block;
   min-height: 1.3em;
   font-size: 2.4em;
   font-weight: 600;
@@ -283,6 +290,7 @@
   font-weight: 500;
 }
 .balanceSecondary {
+  display: block;
   min-height: 1.5em;
   font-size: 1.1em;
   line-height: 1.5;

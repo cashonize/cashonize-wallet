@@ -134,17 +134,19 @@
         :key="wallet.name"
         class="wallet-item"
         :class="{ active: wallet.name === store.activeWalletName, clickable: wallet.name !== store.activeWalletName }"
-        :role="wallet.name !== store.activeWalletName ? 'button' : undefined"
-        :tabindex="wallet.name !== store.activeWalletName ? 0 : undefined"
         @click="switchWalletWithNotice(wallet.name)"
-        @keydown.enter.self="switchWalletWithNotice(wallet.name)"
       >
         <div class="wallet-row">
-          <span class="wallet-section-left">
+          <component
+            :is="wallet.name === store.activeWalletName ? 'span' : 'button'"
+            :type="wallet.name === store.activeWalletName ? undefined : 'button'"
+            class="plain-button wallet-section-left"
+            @click.stop="switchWalletWithNotice(wallet.name)"
+          >
             <span class="wallet-name-styled">{{ wallet.name }}</span>
             <span v-if="wallet.name === store.activeWalletName" class="active-badge">{{ t('walletsOverview.current') }}</span>
             <span v-if="group.dev" class="wallet-network">{{ devNetwork(wallet) }}</span>
-          </span>
+          </component>
           <span class="wallet-section-center show-desktop-only">
             <span class="wallet-type-col">{{ t('walletsOverview.walletTypeLabel') }}{{ getWalletTypeLabel(wallet.name) }}</span>
             <span class="date-separator">|</span>
@@ -156,9 +158,11 @@
             </span>
             <button
               v-if="wallet.name !== store.activeWalletName"
+              type="button"
               class="delete-wallet-btn"
               @click.stop="deleteSingleWallet(wallet.name)"
               :title="t('walletsOverview.deleteWallet.buttonTitle')"
+              :aria-label="t('walletsOverview.deleteWallet.buttonTitle')"
             >
               ✕
             </button>

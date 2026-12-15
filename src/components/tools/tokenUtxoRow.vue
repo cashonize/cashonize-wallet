@@ -101,7 +101,8 @@
       <EmojiItem v-if="holdsSignificantBch" class="warn-marker" emoji="⚠️" :sizePx="16" :title="t('utxoManagement.markers.bchOnToken')"/>
       <span class="line-spacer"></span>
       <utxoRowStatus :utxo="utxo" compact />
-      <q-icon v-if="!heldByFeature" name="more_vert" size="18px" class="row-menu-trigger">
+      <button v-if="!heldByFeature" type="button" class="plain-button row-menu-trigger" aria-haspopup="menu" :aria-label="t('utxoManagement.moreActions')">
+        <q-icon name="more_vert" size="18px" />
         <q-menu anchor="bottom right" self="top right" @hide="emit('menuHidden')">
           <q-list dense>
             <q-item clickable v-close-popup @click="emit('toggleFreeze')">
@@ -114,29 +115,29 @@
             </q-item>
           </q-list>
         </q-menu>
-      </q-icon>
+      </button>
     </div>
     <!-- every value but the BCH amount, which carries its unit, says what it is -->
     <div class="utxo-line utxo-line-meta">
       <span class="mono bch-value">{{ formatBch(utxo.satoshis, store.network) }}</span>
       <span class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.tokenId') }}</span>
-        <span class="copy-target" :title="category" @click="copyToClipboard(category)">
-          <span class="mono">{{ truncateHash(category, 8, 6) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        <button type="button" class="plain-button copy-target" :title="category" @click="copyToClipboard(category)">
+          <span class="mono">{{ truncateHash(category, 8, 6) }}<img alt="" class="copyIcon" src="images/copyGrey.svg"></span>
+        </button>
       </span>
       <span v-if="kind === 'nft' || kind === 'ftNft'" class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.commitment') }}</span>
-        <span v-if="fullCommitment" class="copy-target" :title="fullCommitment" @click="copyToClipboard(fullCommitment)">
-          <span class="mono">{{ nftCommitment }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        <button v-if="fullCommitment" type="button" class="plain-button copy-target" :title="fullCommitment" @click="copyToClipboard(fullCommitment)">
+          <span class="mono">{{ nftCommitment }}<img alt="" class="copyIcon" src="images/copyGrey.svg"></span>
+        </button>
         <span v-else>{{ t('tokenItem.empty') }}</span>
       </span>
       <span v-if="showAddress" class="meta-field">
         <span class="meta-label">{{ t('utxoManagement.tableHeaders.address') }}</span>
-        <span class="copy-target" :title="utxo.address" @click="copyToClipboard(utxo.address)">
-          <span class="mono">{{ truncateAddressBody(utxo.address) }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        <button type="button" class="plain-button copy-target" :title="utxo.address" @click="copyToClipboard(utxo.address)">
+          <span class="mono">{{ truncateAddressBody(utxo.address) }}<img alt="" class="copyIcon" src="images/copyGrey.svg"></span>
+        </button>
       </span>
       <span class="meta-field">
         <InfoPopup>
@@ -145,9 +146,9 @@
           </template>
           {{ t('utxoManagement.tableHeaders.outpointHint') }}
         </InfoPopup>
-        <span class="copy-target" :title="outpointOf(utxo)" @click="copyToClipboard(outpointOf(utxo))">
-          <span class="mono">{{ truncateHash(utxo.txid, 8, 6) }}:{{ utxo.vout }}<img class="copyIcon" src="images/copyGrey.svg"></span>
-        </span>
+        <button type="button" class="plain-button copy-target" :title="outpointOf(utxo)" @click="copyToClipboard(outpointOf(utxo))">
+          <span class="mono">{{ truncateHash(utxo.txid, 8, 6) }}:{{ utxo.vout }}<img alt="" class="copyIcon" src="images/copyGrey.svg"></span>
+        </button>
       </span>
     </div>
     <div v-if="label || editingLabel" class="utxo-line utxo-label-line">

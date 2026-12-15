@@ -115,7 +115,7 @@
       </dl>
       <div class="statusLinks">
         <a :href="explorerHome" target="_blank" rel="noopener">{{ t('networkStatus.seeOnExplorer') }} ↗</a>
-        <span class="action-link" @click="store.changeView(menuSectionViewBase + 3)">{{ t('networkStatus.changeServer') }} →</span>
+        <button type="button" class="plain-button action-link" @click="store.changeView(menuSectionViewBase + 3)">{{ t('networkStatus.changeServer') }} →</button>
       </div>
     </div>
   </fieldset>

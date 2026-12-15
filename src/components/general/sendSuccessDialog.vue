@@ -37,9 +37,10 @@
   const explorerLink = computed(() => store.explorerTxUrl(props.sendInfo.txid))
   const copyIconSrc = computed(() => settingsStore.darkMode ? 'images/copyGrey.svg' : 'images/copy.svg')
 
-  // Enter closes the screen like Done, except while typing a note, where Enter saves the note
+  // Enter closes the screen like Done, except on a control: in the note field Enter saves the
+  // note, on a copy button it copies, and on the explorer link it opens it
   function onEnter(event: KeyboardEvent) {
-    if (event.target instanceof HTMLInputElement) return
+    if (event.target instanceof Element && event.target.closest('input, button, a')) return
     onDialogOK()
   }
 </script>
@@ -63,24 +64,26 @@
         </svg>
         <div class="title">{{ t('alertDialog.transactionSent') }}</div>
         <SendAmount :summary="sendInfo" class="amountBlock" />
-        <div class="recipient" @click="copyToClipboard(sendInfo.recipient)">
+        <button type="button" class="plain-button recipient" @click="copyToClipboard(sendInfo.recipient)">
           <span class="label">{{ t('sendSuccess.to') }}</span>
           <span>{{ shortRecipient }}</span>
-          <img class="copyIcon icon" :src="copyIconSrc">
-        </div>
+          <img alt="" class="copyIcon icon" :src="copyIconSrc">
+        </button>
       </div>
 
       <div class="details">
         <div class="detailRow">
           <span class="label">{{ t('alertDialog.txId') }}</span>
-          <span class="value" @click="copyToClipboard(sendInfo.txid)">
+          <button type="button" class="plain-button value" @click="copyToClipboard(sendInfo.txid)">
             {{ shortTxid }}
-            <img class="copyIcon icon" :src="copyIconSrc">
-          </span>
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
+          </button>
         </div>
         <div class="detailRow">
           <a :href="explorerLink" target="_blank">{{ t('alertDialog.linkExplorer') }}</a>
-          <img class="copyIcon icon value" :src="copyIconSrc" @click="copyToClipboard(explorerLink)">
+          <button type="button" class="plain-button value" :aria-label="t('common.actions.copyExplorerLink')" @click="copyToClipboard(explorerLink)">
+            <img alt="" class="copyIcon icon" :src="copyIconSrc">
+          </button>
         </div>
       </div>
 

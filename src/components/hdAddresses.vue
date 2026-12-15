@@ -384,10 +384,10 @@
     <div v-if="!addressGroups.length" class="description">{{ searching ? t('hdAddresses.noMatch') : t('hdAddresses.noAddresses') }}</div>
 
     <template v-for="group in addressGroups" :key="group.key">
-      <div class="group-header" @click="toggleGroup(group.key)">
+      <button type="button" class="plain-button group-header" :aria-expanded="!collapsedGroups[group.key] || searching" @click="toggleGroup(group.key)">
         {{ group.label }} ({{ group.rows.length }})
         <q-icon name="expand_more" class="chevron" :class="{ collapsed: collapsedGroups[group.key] }" />
-      </div>
+      </button>
       <template v-if="!collapsedGroups[group.key] || searching">
         <template v-for="row in group.rows" :key="row.index">
           <div
@@ -398,14 +398,14 @@
           >
             <div class="index-badge mono">{{ row.index }}</div>
             <div class="address-info">
-              <div class="address-text mono">
+              <button type="button" class="plain-button address-text mono" @click.stop="copyRowAddress(row)">
                 <span v-if="isMobile" class="address-fit">
                   <span class="address-head">{{ addressBody(displayAddress(row)).slice(0, -addressTailLength) }}</span>
                   <span>{{ addressBody(displayAddress(row)).slice(-addressTailLength) }}</span>
                 </span>
                 <template v-else>{{ truncateAddress(displayAddress(row)) }}</template>
-                <img class="copyIcon" src="images/copyGrey.svg">
-              </div>
+                <img alt="" class="copyIcon" src="images/copyGrey.svg">
+              </button>
               <div class="address-sub">
                 <span class="mono">{{ formatNumber(satsToBch(row.spendableBalance), 8) }} {{ bchDisplayUnit }}</span>
                 <template v-if="row.reservedBalance">{{ ' ' + t('hdAddresses.available') }}</template>
@@ -452,11 +452,19 @@
               @save="(label) => store.setAddressLabel(row.address, label)"
             />
             <div class="card-buttons">
-              <span v-if="hasTokens(row)" class="tokens-button" :title="t('hdAddresses.tokenCount', tokenCategoryCount(row))" @click.stop="toggleTokens(row)">
+              <button
+                v-if="hasTokens(row)"
+                type="button"
+                class="plain-button tokens-button"
+                :title="t('hdAddresses.tokenCount', tokenCategoryCount(row))"
+                :aria-label="t('hdAddresses.tokenCount', tokenCategoryCount(row))"
+                :aria-expanded="isTokensExpanded(row)"
+                @click.stop="toggleTokens(row)"
+              >
                 <q-icon name="expand_more" class="chevron" :class="{ open: isTokensExpanded(row) }" size="22px" />
-              </span>
+              </button>
               <!-- what is done to an address now and then sits behind one button -->
-              <span class="menu-button" role="button" :title="t('addressManagement.moreActions')" :aria-label="t('addressManagement.moreActions')" @click.stop>
+              <button type="button" class="plain-button menu-button" aria-haspopup="menu" :title="t('addressManagement.moreActions')" :aria-label="t('addressManagement.moreActions')" @click.stop>
                 <q-icon name="more_vert" size="22px" />
                 <q-menu anchor="bottom right" self="top right" @before-hide="menuClosedAt = Date.now()">
                   <q-list dense class="address-menu">
@@ -490,10 +498,10 @@
                     </q-item>
                   </q-list>
                 </q-menu>
-              </span>
-              <span class="qr-button" @click.stop="openQrDialog(row)">
+              </button>
+              <button type="button" class="plain-button qr-button" :aria-label="t('hdAddresses.showQrCode')" @click.stop="openQrDialog(row)">
                 <q-icon name="qr_code_2" size="22px" />
-              </span>
+              </button>
             </div>
           </div>
           <AddressTokenChips v-if="isTokensExpanded(row)" :utxos="row.utxos" />
@@ -514,14 +522,14 @@
       </div>
       <!-- no address label here: this dialog is held out to whoever scans the code,
            and labels are written for yourself, not for the payer to read -->
-      <div class="full-address mono" @click="copyToClipboard(qrDialogAddress)">
+      <button type="button" class="plain-button full-address mono" @click="copyToClipboard(qrDialogAddress)">
         {{ qrDialogAddress }}
-        <img class="copyIcon" src="images/copyGrey.svg">
-      </div>
-      <div class="switch-address" @click="qrDialogTokenAddress = !qrDialogTokenAddress">
+        <img alt="" class="copyIcon" src="images/copyGrey.svg">
+      </button>
+      <button type="button" class="plain-button switch-address" @click="qrDialogTokenAddress = !qrDialogTokenAddress">
         <span class="switchAddressButton" :class="{ flipped: qrDialogTokenAddress }"><q-icon name="swap_horiz" /></span>
         {{ qrDialogTokenAddress ? t('hdAddresses.changeToRegularAddress') : t('hdAddresses.changeToTokenAddress') }}
-      </div>
+      </button>
     </q-card>
   </q-dialog>
 
@@ -604,6 +612,9 @@
 }
 
 .group-header {
+  display: block;
+  width: calc(100% - 4px);
+  text-align: left;
   text-transform: uppercase;
   font-size: 0.8em;
   font-weight: 600;
@@ -771,6 +782,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
 }
 /* an address cut in its middle: a few characters more than the fixed cut where the row has the
    room, fewer where its actions need it */
@@ -830,6 +842,7 @@ body.dark .qr-card {
 
 .switch-address {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -847,6 +860,8 @@ body.dark .qr-card {
 /* wide enough that the last line of the address still has room for the copy icon,
    which otherwise drops onto a line of its own */
 .full-address {
+  display: block;
+  width: 100%;
   max-width: 280px;
   margin-top: 1rem;
   text-align: center;
