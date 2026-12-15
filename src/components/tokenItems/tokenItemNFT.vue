@@ -363,7 +363,7 @@
             @click="() => showNftImage = true"
           >
             <img
-              class="tokenIcon" width="48" height="48" loading="lazy"
+              alt="" class="tokenIcon" width="48" height="48" loading="lazy"
               :src="httpsUrlTokenIcon"
               @error="() => imageLoadFailed = true"
             >

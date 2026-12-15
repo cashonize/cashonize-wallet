@@ -37,9 +37,10 @@
   const explorerLink = computed(() => store.explorerTxUrl(props.sendInfo.txid))
   const copyIconSrc = computed(() => settingsStore.darkMode ? 'images/copyGrey.svg' : 'images/copy.svg')
 
-  // Enter closes the screen like Done, except while typing a note, where Enter saves the note
+  // Enter closes the screen like Done, except on a control: in the note field Enter saves the
+  // note, on a copy button it copies, and on the explorer link it opens it
   function onEnter(event: KeyboardEvent) {
-    if (event.target instanceof HTMLInputElement) return
+    if (event.target instanceof Element && event.target.closest('input, button, a')) return
     onDialogOK()
   }
 </script>

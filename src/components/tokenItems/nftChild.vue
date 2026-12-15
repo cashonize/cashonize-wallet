@@ -169,7 +169,7 @@
           @click="() => showNftImage = true"
         >
           <img
-            class="tokenIcon" width="48" height="48" loading="lazy"
+            alt="" class="tokenIcon" width="48" height="48" loading="lazy"
             :src="httpsUrlTokenIcon"
             @error="() => imageLoadFailed = true"
           >
@@ -256,6 +256,10 @@
 .iconButton {
   display: flex;
   flex-shrink: 0;
+  margin-right: 14px;
   cursor: pointer;
+}
+.iconButton .tokenIcon {
+  margin-right: 0;
 }
 </style>
