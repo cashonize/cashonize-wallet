@@ -1,4 +1,27 @@
 {
+  "nativeSwap": {
+    "belowSatoshi": "This amount buys less than 1 satoshi before fees. Increase the token amount to get a quote.",
+    "choose": "Choose token",
+    "search": "Search by name, symbol or category",
+    "pay": "You pay",
+    "receive": "You receive",
+    "amount": "Amount to swap",
+    "reverse": "Reverse swap",
+    "loading": "Loading markets…",
+    "unavailable": "Markets unavailable",
+    "retry": "Retry",
+    "more": "Show more",
+    "empty": "No matching tokens",
+    "balance": "Balance",
+    "max": "Max",
+    "traded": "Swap amount",
+    "dexFees": "DEX fees paid separately",
+    "networkFee": "Network fee",
+    "sign": "Sign and swap",
+    "review": "Review swap",
+    "broadcast": "Broadcast",
+    "expired": "Quote expired. Review the latest price."
+  },
   "common": {
     "actions": {
       "back": "Back",
@@ -317,7 +340,7 @@
     "actions": {
       "send": "send",
       "info": "info",
-      "swap": "swap",
+      "swap": "Swap",
       "burnTokens": "burn tokens",
       "burnNft": "burn NFT",
       "mintNfts": "mint NFTs",
@@ -1713,7 +1736,7 @@
     "userOptions": {
       "confirmPayments": "Confirm payments before sending",
       "confirmPaymentsHint": "Shows the amount and address for a final check after you click send. Recommended, since a payment can't be undone.",
-      "showCauldronSwap": "Show Cauldron Swap Button",
+      "showCauldronSwap": "Show swap button (Guanaco + Cauldron liquidity)",
       "showCauldronFTValue": "Show fiat value in the tokens list",
       "showCauldronFTValueHint": "Display fiat value on the Tokens tab and when sending, for fungible tokens with at least 1 BCH combined liquidity across Cauldron DEX pools",
       "showCauldronFTValuePortfolioNote": "The portfolio view always shows token values",
