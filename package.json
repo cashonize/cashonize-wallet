@@ -35,12 +35,12 @@
     "@walletconnect/core": "2.26.2",
     "@wizardconnect/core": "0.2.16",
     "@wizardconnect/wallet": "0.2.11",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "qr-scanner": "1.4.2",
     "qrcode-generator": "2.0.4",
     "quasar": "^2.36.0",
     "vue": "^3.5.47",
-    "vue-i18n": "^11.4.29",
+    "vue-i18n": "^11.5.2",
     "vue-router": "^4.6.4",
     "zod": "^4.6.7"
   },
@@ -65,8 +65,8 @@
     "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "^6.0.3",
     "vitest": "5.1.2",
-    "vue-tsc": "^3.4.1",
-    "ws": "^8.23.2"
+    "vue-tsc": "^3.4.3",
+    "ws": "^8.23.3"
   },
   "engines": {
     "node": "^26 || ^24 || ^22.12.0",

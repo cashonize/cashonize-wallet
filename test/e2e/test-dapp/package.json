@@ -14,10 +14,10 @@
     "@walletconnect/sign-client": "2.26.2",
     "@wizardconnect/core": "0.2.16",
     "@wizardconnect/dapp": "0.2.14",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
-    "vite": "^8.4.2"
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.4"
   }
 }
