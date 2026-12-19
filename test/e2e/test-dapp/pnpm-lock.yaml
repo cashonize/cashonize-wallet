@@ -21,8 +21,8 @@ importers:
         specifier: 1.0.0-alpha.32
         version: 1.0.0-alpha.32
       '@walletconnect/sign-client':
-        specifier: 2.26.1
-        version: 2.26.1(zod@4.6.7)
+        specifier: 2.26.2
+        version: 2.26.2(zod@4.6.7)
       '@wizardconnect/core':
         specifier: 0.2.16
         version: 0.2.16
@@ -282,8 +282,8 @@ packages:
   '@vue/shared@3.5.47':
     resolution: {integrity: sha512-MrIBiAoWPEs9NBg2ZElTghaUMDfpVL+Zbogw31saY9vmHXShBncOAUzuYkAVASRWB3AsDhgCcn8L9LDG7Lez2Q==}
 
-  '@walletconnect/core@2.26.1':
-    resolution: {integrity: sha512-0nSJopMTAoENHXcX0gUPyduRnktEVHKAXCeVgW+rhce7NGOPIADEbrITCTpCND94VsGVNLMhHvwVqJwRdUUvdg==}
+  '@walletconnect/core@2.26.2':
+    resolution: {integrity: sha512-sGDUTVozf2C4cO+a2jUPu/mA1vUVcmy88PxF4rAQ/BOQWn54cPX9h60tRKeVuhCd70E0mRpOb7uaczA6ITnbTg==}
     engines: {node: '>=18.20.8'}
 
   '@walletconnect/environment@1.0.1':
@@ -327,17 +327,17 @@ packages:
   '@walletconnect/safe-json@1.0.2':
     resolution: {integrity: sha512-Ogb7I27kZ3LPC3ibn8ldyUr5544t3/STow9+lzz7Sfo808YD7SBWk7SAsdBFlYgP2zDRy2hS3sKRcuSRM0OTmA==}
 
-  '@walletconnect/sign-client@2.26.1':
-    resolution: {integrity: sha512-whXnixyot8/8Nyw/TYdfDPmHlVJ7v0ez23sfKZbQOGQm15g5M4pSGfuZAAqRPNASFYLRX5Kwow/FaAaqPolyNg==}
+  '@walletconnect/sign-client@2.26.2':
+    resolution: {integrity: sha512-w5Reu2ZdrEQQfQetpVLaUBB05IWbGTfZiSNf8DM6QxVbzIxEci8WDiNNZcUeU/go6pm8fQOcry3cQKWNzWPgaQ==}
 
   '@walletconnect/time@1.0.2':
     resolution: {integrity: sha512-uzdd9woDcJ1AaBZRhqy5rNC9laqWGErfc4dxA9a87mPdKOgWMD85mcFo9dIYIts/Jwocfwn07EC6EzclKubk/g==}
 
-  '@walletconnect/types@2.26.1':
-    resolution: {integrity: sha512-oXwk0po9MChd3LKLyPGBAEbU4bbc/1SFGrRGmjlUDONaatr7cMARRrvFLEqGi5VPxrZFIv7CezD+e9FBt9uUzQ==}
+  '@walletconnect/types@2.26.2':
+    resolution: {integrity: sha512-eeFpR/1iFiGHEuBAwdz/f9DWoADOFDMNH1RD/jQ4Y6lpS7vmerxv5NL7aWyoUm1Xe3ZBkPBxNV6i6ZVvc9hD2A==}
 
-  '@walletconnect/utils@2.26.1':
-    resolution: {integrity: sha512-eVv+wMOY6ls6Cxokdd+092LDCOrUy2lHZarsc69w223FhpQQC84CxaWO+s9vtcXkMVa2G8/cmUSrrd1zmyI1iQ==}
+  '@walletconnect/utils@2.26.2':
+    resolution: {integrity: sha512-7OlABEG3FMa8iVU4Uz99POPT8rkWPr7Id+drYLs8ORmaXeWMAmit9t1Lun8pscVyDeldoL+OD2TDNpt3c+H/vQ==}
 
   '@walletconnect/window-getters@1.0.1':
     resolution: {integrity: sha512-vHp+HqzGxORPAN8gY03qnbTMnhqIwjeRJNOMOAzePRg4xVEEE2WvYsI9G2NMjOknA8hnuYbU3/hwLcKbjhc8+Q==}
@@ -1015,7 +1015,7 @@ snapshots:
 
   '@vue/shared@3.5.47': {}
 
-  '@walletconnect/core@2.26.1(zod@4.6.7)':
+  '@walletconnect/core@2.26.2(zod@4.6.7)':
     dependencies:
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-provider': 1.0.14
@@ -1028,8 +1028,8 @@ snapshots:
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1
-      '@walletconnect/utils': 2.26.1(zod@4.6.7)
+      '@walletconnect/types': 2.26.2
+      '@walletconnect/utils': 2.26.2(zod@4.6.7)
       '@walletconnect/window-getters': 1.0.1
       es-toolkit: 1.45.1
       events: 3.3.0
@@ -1147,14 +1147,14 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/sign-client@2.26.1(zod@4.6.7)':
+  '@walletconnect/sign-client@2.26.2(zod@4.6.7)':
     dependencies:
-      '@walletconnect/core': 2.26.1(zod@4.6.7)
+      '@walletconnect/core': 2.26.2(zod@4.6.7)
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1
-      '@walletconnect/utils': 2.26.1(zod@4.6.7)
+      '@walletconnect/types': 2.26.2
+      '@walletconnect/utils': 2.26.2(zod@4.6.7)
       events: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -1185,7 +1185,7 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/types@2.26.1':
+  '@walletconnect/types@2.26.2':
     dependencies:
       '@walletconnect/events': 1.0.1
       '@walletconnect/heartbeat': 1.2.2
@@ -1214,7 +1214,7 @@ snapshots:
       - ioredis
       - uploadthing
 
-  '@walletconnect/utils@2.26.1(zod@4.6.7)':
+  '@walletconnect/utils@2.26.2(zod@4.6.7)':
     dependencies:
       '@msgpack/msgpack': 3.1.3
       '@noble/ciphers': 1.3.0
@@ -1227,7 +1227,7 @@ snapshots:
       '@walletconnect/relay-api': 1.0.11
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.26.1
+      '@walletconnect/types': 2.26.2
       '@walletconnect/window-getters': 1.0.1
       '@walletconnect/window-metadata': 1.0.1
       blakejs: 1.2.1

@@ -26,7 +26,7 @@ WalletKit and its `Core` are not per wallet, and cannot simply be made so:
   way to separate two instances. The lookup is also skipped when `process.env.DISABLE_GLOBAL_CORE`
   is `"true"`, but the web build replaces `process.env` at build time, so that switch is not
   available here.
-- This is read from `@walletconnect/core` 2.26.1. Two Cores side by side have not been run.
+- This is read from `@walletconnect/core` 2.26.2. Two Cores side by side have not been run.
 
 So the app sets WalletKit up once (`initweb3wallet`), every wallet's sessions sit in that one
 instance, and the wallet is fixed per request instead of per instance.

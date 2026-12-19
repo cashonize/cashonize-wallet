@@ -48,7 +48,12 @@ overrides:
   # package.json.
   '@bitauth/libauth': 3.1.0-next.8
   '@reown/walletkit': 1.7.0
-  '@walletconnect/core': 2.26.1
+  # walletkit 1.7.0 pins 2.26.1; 2.26.2 fixes a session_request never emitted while the one
+  # before it is still being deleted from storage. One set ahead of walletkit until it catches up.
+  '@walletconnect/core': 2.26.2
+  '@walletconnect/sign-client': 2.26.2
+  '@walletconnect/types': 2.26.2
+  '@walletconnect/utils': 2.26.2
   '@wizardconnect/core': 0.2.16
   # ox (via @walletconnect/utils) pins @noble/curves 1.9.1 and relay-auth 1.8.0, while
   # @walletconnect/utils itself pins 1.9.7: one 1.x copy instead of three. A patch-level
