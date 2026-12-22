@@ -1,0 +1,49 @@
+{
+  "asOfHeight": 981027,
+  "discoveryScope": "announcements_and_covenant_spends",
+  "limit": 1000,
+  "network": "mainnet",
+  "offset": 0,
+  "pools": [
+    {
+      "category": "ad3812835dc4c008e77dc6a85eecc47c78da9ec97a35798930b099d5d53158bf",
+      "feeLevel": null,
+      "lockingBytecode": "aa20804830e104cd60fdfbbd65f89d85885978e4fda70ea857b83b7c864f3f16404487",
+      "owner": "a9362a2ec16208a3f25326f9de1d134737c9656b",
+      "protocol": "cauldron",
+      "satoshis": "76740",
+      "tokenAmount": "504419",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000001",
+      "version": "v0",
+      "vout": 0
+    },
+    {
+      "category": "ad3812835dc4c008e77dc6a85eecc47c78da9ec97a35798930b099d5d53158bf",
+      "feeLevel": 3,
+      "lockingBytecode": "aa204c949c00f3965fdd1ccb05104b154834dd75cc23fc8f4a514e85c56466b737bc87",
+      "owner": "480473092df531e5c292b3a9a09d2a52472595cf",
+      "protocol": "guanaco",
+      "satoshis": "4222279",
+      "tokenAmount": "27250187",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000002",
+      "version": "v1",
+      "vout": 0
+    },
+    {
+      "category": "ad3812835dc4c008e77dc6a85eecc47c78da9ec97a35798930b099d5d53158bf",
+      "feeLevel": null,
+      "lockingBytecode": "aa20c662259e757687aeaad1de55a6e22f9e7bc2c536bd13241a88d5023e746d7b7e87",
+      "owner": "ce8a106e7b04dc2b2c920324bbf01cf5e6d1cb06",
+      "protocol": "cauldron",
+      "satoshis": "10865096",
+      "tokenAmount": "72059727",
+      "txid": "0000000000000000000000000000000000000000000000000000000000000003",
+      "version": "v0",
+      "vout": 0
+    }
+  ],
+  "snapshot": "test-snapshot",
+  "state": "live",
+  "total": 3,
+  "unannouncedTransfersIncluded": false
+}

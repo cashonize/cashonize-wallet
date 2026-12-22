@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-  import { ref, computed, watch, nextTick } from 'vue'
+  import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue'
   import { useI18n } from 'vue-i18n'
   import tokenItemNFT from './tokenItems/tokenItemNFT.vue'
   import tokenItemFT from './tokenItems/tokenItemFT.vue'
@@ -17,6 +17,8 @@
   const identitiesStore = useIdentitiesStore()
   const { t } = useI18n()
 
+  const swapToken = ref<string | null>(null)
+  const SwapDialog = defineAsyncComponent(() => import('./tokenItems/SwapDialog.vue'))
   const showOptions = ref(false)
   const searchQuery = ref('')
   const searchInputRef = ref<HTMLInputElement | null>(null)
@@ -145,6 +147,9 @@
   </div>
 
   <div v-else>
+    <template v-if="settingsStore.showCauldronSwap && store.network === 'mainnet'">
+      <SwapDialog v-if="swapToken !== null" :initial-category="swapToken" @close="swapToken = null" />
+    </template>
     <div v-if="store.tokenList?.length" class="control-row">
       <div class="type-filter">
         <button
@@ -193,7 +198,7 @@
       category alone is not a unique key: duplicate keys break the keyed list diff
       and leave stale items behind when filtering -->
     <div v-for="tokenData in searchFilteredTokenList" :key="tokenData.category + ('amount' in tokenData ? '-ft' : '-nft')">
-      <tokenItemFT v-if="'amount' in tokenData" :tokenData="tokenData"/>
+      <tokenItemFT v-if="'amount' in tokenData" :tokenData="tokenData" @swap="swapToken = $event"/>
       <tokenItemNFT v-else :tokenData="tokenData"/>
     </div>
 
