@@ -151,6 +151,19 @@ describe("encrypted wallet storage", () => {
     expect(await storedRow("bchtest", "mine")).toBe(chipnetId);
   });
 
+  it("refuses the password from before encryption was turned off and on again", async () => {
+    await turnOnEncryption(password);
+    await saveNamedWallet("mine", walletId);
+    await turnOffEncryption();
+    await turnOnEncryption("new password");
+    lockVaults();
+
+    expect(await unlockVault(password)).toBe(false);
+    await expect(getNamedWalletId("mine")).rejects.toBeInstanceOf(VaultLockedError);
+    expect(await unlockVault("new password")).toBe(true);
+    expect(await getNamedWalletId("mine")).toBe(walletId);
+  });
+
   it("stays on when it is turned off while locked", async () => {
     await turnOnEncryption(password);
     lockVaults();

@@ -154,14 +154,18 @@ export async function createVault(password: string): Promise<void> {
   if (!unlockedKeys.has(keyId)) throw new Error('The stored vault does not open')
 }
 
-// Unlocks every key the password opens, a retired one too, and says whether there was any
+// Unlocks every key the password opens, a retired one too, as a row may still need it. True only
+// for the current password: one from before encryption was turned off and on again must not pass
+// the app's lock. With encryption off, a retired key's password counts, to finish turning it off.
 export async function unlockVault(password: string): Promise<boolean> {
+  const records = await readRecords()
+  const encryptionOn = records.some(({ active }) => active)
   let opened = false
-  for (const record of await readRecords()) {
+  for (const record of records) {
     const dataKey = await unwrapDataKey(record, password)
     if (!dataKey) continue
     unlockedKeys.set(record.keyId, await importDataKey(dataKey))
-    opened = true
+    if (record.active || !encryptionOn) opened = true
   }
   return opened
 }
