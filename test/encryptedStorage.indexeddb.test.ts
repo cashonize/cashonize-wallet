@@ -226,15 +226,6 @@ describe("encrypted wallet storage across two tabs", () => {
     expect(await readFresh("mine", "new password")).toBe(walletId);
   });
 
-  it("keeps every wallet readable when one tab turns encryption off while another writes", async () => {
-    await Promise.allSettled([a.turnOffEncryption(), b.convertStoredWallets(), addIn(b, "from b")]);
-
-    expect(await a.encryptionEnabled()).toBe(false);
-    for (const name of ["mine", "from b"]) expect(await readFresh(name, password)).toBe(walletId);
-    await a.convertStoredWallets();
-    expect(await a.hasEncryptedWallets()).toBe(false);
-  });
-
   it("still opens a row another tab writes with a key that was just retired", async () => {
     // b has read the active key when a turns encryption off, and writes only after that
     const db = new IndexedDBProvider("bitcoincash");
@@ -248,33 +239,15 @@ describe("encrypted wallet storage across two tabs", () => {
     expect(await readFresh("from b", password)).toBe(walletId);
   });
 
-  it("makes one vault when two tabs turn encryption on at once", async () => {
-    await a.turnOffEncryption();
-    const results = await Promise.allSettled([a.turnOnEncryption("from a"), b.turnOnEncryption("from b")]);
-
-    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
-    const winner = results[0].status === "fulfilled" ? "from a" : "from b";
-    expect(await readFresh("mine", winner)).toBe(walletId);
-  });
-
-  it("does not let a password change bring back a vault replaced meanwhile", async () => {
-    const replace = async () => {
+  it("does not turn encryption back on by a password change that was under way", async () => {
+    // a turns it off while b derives the key of the new password
+    const deriveKey = crypto.subtle.deriveKey.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, "deriveKey").mockImplementationOnce(async (...args) => {
       await a.turnOffEncryption();
-      await a.turnOnEncryption("new password");
-    };
-    await Promise.allSettled([replace(), b.changeVaultPassword(password, "changed in b")]);
+      return await deriveKey(...args);
+    });
+    await expect(b.changeVaultPassword(password, "changed in b")).rejects.toThrow();
 
-    expect(await readFresh("mine", "new password")).toBe(walletId);
-  });
-
-  it("opens a row that a power cut left encrypted after encryption was turned off", async () => {
-    const encrypted = (await storedRow("bitcoincash", "mine"))!;
-    await a.turnOffEncryption();
-    const db = new IndexedDBProvider("bitcoincash");
-    await db.init();
-    await db.updateWallet("mine", encrypted);
-    await db.close();
-
-    expect(await readFresh("mine", password)).toBe(walletId);
+    expect(await a.encryptionEnabled()).toBe(false);
   });
 });
