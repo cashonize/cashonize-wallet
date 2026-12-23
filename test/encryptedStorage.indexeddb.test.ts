@@ -2,9 +2,9 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { vi } from "vitest";
 import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb";
-import { BaseWallet, deleteNamedWallet, getNamedWalletId, namedWalletExists, saveNamedWallet } from "@cashonize/bch-wallet-lib";
-import { convertStoredWallets, EncryptedStorageProvider, hasEncryptedWallets, isEncryptedRow, turnOffEncryption, turnOnEncryption } from "../src/utils/wallet/encryptedStorage";
-import { changeVaultPassword, createVault, encryptionEnabled, lockVaults, unlockVault, VaultLockedError } from "../src/utils/wallet/walletVault";
+import { BaseWallet, Config, deleteNamedWallet, getNamedWalletId, namedWalletExists, saveNamedWallet } from "@cashonize/bch-wallet-lib";
+import { encryptStoredWallets, EncryptedStorageProvider, isEncryptedRow, turnOffEncryption, turnOnEncryption } from "../src/utils/wallet/encryptedStorage";
+import { changeVaultPassword, createVault, encryptionEnabled, lockVaults, NewerFormatError, unlockVault, vaultDbName, VaultKeyMissingError, VaultLockedError } from "../src/utils/wallet/walletVault";
 
 // Against a real IndexedDB implementation and through the library's own functions, as the app
 // stores and opens wallets
@@ -87,26 +87,94 @@ describe("encrypted wallet storage", () => {
     expect(await getNamedWalletId("mine")).toBe(walletId);
   });
 
-  it("finishes a conversion that was cut short", async () => {
-    await saveNamedWallet("a", walletId);
-    await saveNamedWallet("b", walletId);
-    await createVault(password);
-    // only the first of the two rows is written
-    let writes = 0;
-    const real = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "updateWallet")!.value as IndexedDBProvider["updateWallet"];
+  it("converts the wallets it can, names the others, and finishes at the next unlock", async () => {
+    for (const name of ["a", "b", "c"]) await saveNamedWallet(name, walletId);
+    const update = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "updateWallet")!.value as IndexedDBProvider["updateWallet"];
     vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockImplementation(async function (this: IndexedDBProvider, name, id) {
-      writes += 1;
-      if (writes > 1) throw new Error("cut short");
-      await real.call(this, name, id);
+      if (name === "a") throw new Error("disk full");
+      // reported as written, but never committed
+      if (name === "b") return;
+      await update.call(this, name, id);
     });
-    await expect(convertStoredWallets()).rejects.toThrow("cut short");
+    await expect(turnOnEncryption(password)).rejects.toThrow("Not converted: a, b");
     vi.restoreAllMocks();
-
+    expect(isEncryptedRow((await storedRow("bitcoincash", "c"))!)).toBe(true);
     expect(await getNamedWalletId("a")).toBe(walletId);
-    expect(await getNamedWalletId("b")).toBe(walletId);
-    await convertStoredWallets();
-    expect(isEncryptedRow((await storedRow("bitcoincash", "a"))!)).toBe(true);
-    expect(isEncryptedRow((await storedRow("bitcoincash", "b"))!)).toBe(true);
+
+    await turnOnEncryption(password);
+    for (const name of ["a", "b", "c"]) {
+      expect(isEncryptedRow((await storedRow("bitcoincash", name))!)).toBe(true);
+      expect(await getNamedWalletId(name)).toBe(walletId);
+    }
+  });
+
+  it("removes the private keys an older version cached for a wallet that is not opened", async () => {
+    Config.UseIndexedDBCache = true;
+    const cache = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("WalletCache", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("WalletCache");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(new Error("could not open the cache"));
+    });
+    const store = () => cache.transaction("WalletCache", "readwrite").objectStore("WalletCache");
+    store().put('{"walletCache":{"id-0-false":{"privateKey":"11"}},"indexCache":{}}', "walletCache-id");
+    await turnOnEncryption(password);
+
+    const record = await new Promise((resolve) => {
+      const request = store().get("walletCache-id");
+      request.onsuccess = () => resolve(request.result);
+    });
+    cache.close();
+    Config.UseIndexedDBCache = false;
+    expect(record).toContain("id-0-false");
+    expect(record).not.toContain("privateKey");
+  });
+
+  it("refuses what a newer version encrypted, rather than taking it for plaintext or a wrong password", async () => {
+    await turnOnEncryption(password);
+    const db = new IndexedDBProvider("bitcoincash");
+    await db.init();
+    await db.addWallet("newer", "enc2:something");
+    await db.close();
+
+    await expect(getNamedWalletId("newer")).rejects.toBeInstanceOf(NewerFormatError);
+    await expect(encryptStoredWallets()).rejects.toThrow("Not converted: newer");
+    expect(await storedRow("bitcoincash", "newer")).toBe("enc2:something");
+
+    const vault = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open(vaultDbName, 1);
+      request.onsuccess = () => resolve(request.result);
+    });
+    const records = vault.transaction("keys", "readwrite").objectStore("keys");
+    await new Promise<void>((resolve) => {
+      records.put({ keyId: "later", version: 2, active: false }).onsuccess = () => resolve();
+    });
+    vault.close();
+    await expect(unlockVault(password)).rejects.toBeInstanceOf(NewerFormatError);
+  });
+
+  it("says that a key is gone, rather than that the wallet is locked", async () => {
+    await turnOnEncryption(password);
+    await saveNamedWallet("mine", walletId);
+    await new Promise<void>((resolve) => {
+      indexedDB.deleteDatabase(vaultDbName).onsuccess = () => resolve();
+    });
+    lockVaults();
+    await expect(getNamedWalletId("mine")).rejects.toBeInstanceOf(VaultKeyMissingError);
+  });
+
+  it("does not block deleting the database after a read while locked", async () => {
+    await turnOnEncryption(password);
+    await saveNamedWallet("mine", walletId);
+    lockVaults();
+    await expect(getNamedWalletId("mine")).rejects.toBeInstanceOf(VaultLockedError);
+
+    const outcome = await new Promise<string>((resolve) => {
+      const request = indexedDB.deleteDatabase("bitcoincash");
+      request.onsuccess = () => resolve("deleted");
+      request.onblocked = () => resolve("blocked");
+    });
+    expect(outcome).toBe("deleted");
   });
 
   it("does not open a row copied to another name or network", async () => {
@@ -131,24 +199,26 @@ describe("encrypted wallet storage", () => {
     expect(await getNamedWalletId("mine")).toBe(walletId);
   });
 
-  it("finishes turning off at the next unlock when it was cut short", async () => {
+  it("stays on when turning off is cut short, and encrypts again at the next unlock", async () => {
     await turnOnEncryption(password);
-    await saveNamedWallet("mine", walletId);
-    await saveNamedWallet("mine", chipnetId, "bchtest");
-    vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockRejectedValue(new Error("disk full"));
-    await expect(turnOffEncryption()).rejects.toThrow("disk full");
+    await saveNamedWallet("a", walletId);
+    await saveNamedWallet("b", walletId);
+    const update = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "updateWallet")!.value as IndexedDBProvider["updateWallet"];
+    vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockImplementation(async function (this: IndexedDBProvider, name, id) {
+      if (name === "b") throw new Error("disk full");
+      await update.call(this, name, id);
+    });
+    await expect(turnOffEncryption()).rejects.toThrow("Not converted: b");
     vi.restoreAllMocks();
-    lockVaults();
+    expect(await storedRow("bitcoincash", "a")).toBe(walletId);
+    expect(await encryptionEnabled()).toBe(true);
 
+    await encryptStoredWallets();
+    expect(isEncryptedRow((await storedRow("bitcoincash", "a"))!)).toBe(true);
+    await turnOffEncryption();
     expect(await encryptionEnabled()).toBe(false);
-    expect(await hasEncryptedWallets()).toBe(true);
-    // a new password cannot take over while a row still needs the old one
-    await expect(turnOnEncryption("another")).rejects.toBeInstanceOf(VaultLockedError);
-    expect(await unlockVault(password)).toBe(true);
-    await convertStoredWallets();
-    expect(await hasEncryptedWallets()).toBe(false);
-    expect(await storedRow("bitcoincash", "mine")).toBe(walletId);
-    expect(await storedRow("bchtest", "mine")).toBe(chipnetId);
+    expect(await storedRow("bitcoincash", "a")).toBe(walletId);
+    expect(await storedRow("bitcoincash", "b")).toBe(walletId);
   });
 
   it("refuses the password from before encryption was turned off and on again", async () => {
@@ -166,8 +236,9 @@ describe("encrypted wallet storage", () => {
 
   it("stays on when it is turned off while locked", async () => {
     await turnOnEncryption(password);
+    await saveNamedWallet("mine", walletId);
     lockVaults();
-    await expect(turnOffEncryption()).rejects.toBeInstanceOf(VaultLockedError);
+    await expect(turnOffEncryption()).rejects.toThrow("Not converted: mine");
     expect(await encryptionEnabled()).toBe(true);
   });
 });
@@ -221,7 +292,7 @@ describe("encrypted wallet storage across two tabs", () => {
     await a.turnOnEncryption("new password");
 
     await expect(addIn(b, "from b")).rejects.toThrow("locked");
-    await expect(b.convertStoredWallets()).rejects.toThrow("locked");
+    await expect(b.encryptStoredWallets()).rejects.toThrow("locked");
     expect(await storedRow("bitcoincash", "from b")).toBeUndefined();
     expect(await readFresh("mine", "new password")).toBe(walletId);
   });
@@ -237,6 +308,9 @@ describe("encrypted wallet storage across two tabs", () => {
     await db.close();
 
     expect(await readFresh("from b", password)).toBe(walletId);
+    // and it moves to the current key once both are unlocked
+    await a.turnOnEncryption("new password");
+    expect(await readFresh("from b", "new password")).toBe(walletId);
   });
 
   it("does not turn encryption back on by a password change that was under way", async () => {

@@ -26,6 +26,20 @@ The wallet databases' names come from the library (`networkConfig(network).dbNam
 `utils/wallet/networks.ts`), not from string literals in the app. The settings menu's cache-size
 and delete-all flows still open these databases directly.
 
+## Encrypted wallets
+
+Not used by the app yet. `utils/wallet/encryptedStorage.ts` wraps the library's wallet storage and
+encrypts the wallet ids; names stay readable. A random data key encrypts the rows, and the password
+encrypts that key in a database of its own, `cashonize-vault` (`utils/wallet/walletVault.ts`).
+
+- An encrypted row is `enc1:<key id>:<iv and ciphertext>` and opens only under its own name in its
+  own database, so renaming a wallet has to encrypt it again.
+- Turning encryption off retires a key and never deletes it: another tab may still write a row with
+  it. The key opens with the password it had.
+- A row or key in a format this version does not know is refused, never read as plaintext.
+- The data key survives a password change, so an old copy of the vault still opens with the old
+  password. Seeds stored before encryption can stay in the browser's files until it compacts them.
+
 ## Chipnet is "testnet" in storage
 
 The app says chipnet everywhere a person sees a network, and in its own localStorage keys. The

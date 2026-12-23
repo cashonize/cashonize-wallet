@@ -1,18 +1,20 @@
 // The library's wallet storage with the wallet ids, which hold the seed phrases, encrypted. Names
 // stay readable, for the wallet list while locked, and so do rows not encrypted yet.
 import { binToHex, hexToBin } from '@bitauth/libauth'
-import type { WalletDbEntryI } from '@cashonize/bch-wallet-lib'
+import { removeCachedPrivateKeys, type WalletDbEntryI } from '@cashonize/bch-wallet-lib'
 import { IndexedDBProvider } from '@cashonize/bch-wallet-lib/indexeddb'
 import { appNetworks, walletDbName } from 'src/utils/wallet/networks'
 import {
-  activeVaultKey, decryptBytes, encryptBytes, retireVault, unlockedKey, type VaultKey, createVault,
+  activeVaultKey, createVault, decryptBytes, encryptBytes, encryptionEnabled, NewerFormatError, retireVault, vaultKey,
+  type VaultKey,
 } from 'src/utils/wallet/walletVault'
 
 // `enc1:<key id>:<iv and ciphertext in hex>`; no wallet id of the library starts this way
 const rowPrefix = 'enc1'
 
+// In a later format too, which must never be taken for plaintext
 export function isEncryptedRow(storedId: string): boolean {
-  return storedId.startsWith(`${rowPrefix}:`)
+  return /^enc\d+:/.test(storedId)
 }
 
 // A row decrypts only under its own name in its own database
@@ -25,8 +27,10 @@ async function encryptRow({ keyId, key }: VaultKey, dbName: string, name: string
 
 async function decryptRow(dbName: string, name: string, storedId: string): Promise<string> {
   if (!isEncryptedRow(storedId)) return storedId
-  const [, keyId = '', encrypted = ''] = storedId.split(':')
-  const walletId = await decryptBytes(unlockedKey(keyId), hexToBin(encrypted), rowContext(dbName, name))
+  const [prefix, keyId = '', encrypted = ''] = storedId.split(':')
+  if (prefix !== rowPrefix) throw new NewerFormatError()
+  const key = await vaultKey(keyId)
+  const walletId = await decryptBytes(key, hexToBin(encrypted), rowContext(dbName, name))
   return new TextDecoder().decode(walletId)
 }
 
@@ -50,9 +54,9 @@ export class EncryptedStorageProvider {
   // Asks the vault itself rather than a flag in memory: with encryption turned on in another
   // tab, this one fails as locked instead of storing a seed phrase in plaintext
   private async toStore(name: string, walletId: string): Promise<string> {
-    const vaultKey = await activeVaultKey()
-    if (!vaultKey) return walletId
-    return await encryptRow(vaultKey, this.dbName, name, walletId)
+    const activeKey = await activeVaultKey()
+    if (!activeKey) return walletId
+    return await encryptRow(activeKey, this.dbName, name, walletId)
   }
 
   async addWallet(name: string, walletId: string): Promise<boolean> {
@@ -68,7 +72,14 @@ export class EncryptedStorageProvider {
   async getWallet(name: string): Promise<WalletDbEntryI | undefined> {
     const row = await this.rows.getWallet(name)
     if (!row) return undefined
-    return { name, wallet: await decryptRow(this.dbName, name, row.wallet) }
+    try {
+      return { name, wallet: await decryptRow(this.dbName, name, row.wallet) }
+    } catch (error) {
+      // the library closes the connection only after a read that succeeds, and an open one blocks
+      // deleting the database
+      await this.close()
+      throw error
+    }
   }
 
   async getWallets(): Promise<WalletDbEntryI[]> {
@@ -87,70 +98,72 @@ export class EncryptedStorageProvider {
   }
 }
 
+export class WalletConversionError extends Error {
+  override name = 'WalletConversionError'
+  constructor(readonly failed: { wallet: string, error: unknown }[]) {
+    super(`Not converted: ${failed.map(({ wallet }) => wallet).join(', ')}`)
+  }
+}
+
+// Converts every row it can, and names the ones it could not at the end
 async function convertRows(
   needsConverting: (storedId: string) => boolean,
   convert: (dbName: string, name: string, storedId: string) => Promise<string>,
 ): Promise<void> {
+  const failed: { wallet: string, error: unknown }[] = []
   for (const dbName of appNetworks.map(walletDbName)) {
     const rows = new IndexedDBProvider(dbName)
     await rows.init()
     try {
       for (const { name, wallet } of await rows.getWallets()) {
         if (!needsConverting(wallet)) continue
-        const converted = await convert(dbName, name, wallet)
-        // the row again, right before it is replaced: another tab may have changed or deleted it
-        const current = await rows.getWallet(name)
-        if (current?.wallet !== wallet) throw new Error(`The stored wallet '${name}' changed meanwhile`)
-        await rows.updateWallet(name, converted)
+        try {
+          const converted = await convert(dbName, name, wallet)
+          // another tab may have deleted, replaced or converted it meanwhile
+          const current = await rows.getWallet(name)
+          if (!current || !needsConverting(current.wallet)) continue
+          if (current.wallet !== wallet) throw new Error('The stored wallet changed meanwhile')
+          await rows.updateWallet(name, converted)
+          // the library reports a write before it is committed, which can still fail
+          const written = await rows.getWallet(name)
+          if (written?.wallet === wallet) throw new Error('The wallet was not saved')
+        } catch (error) {
+          failed.push({ wallet: name, error })
+        }
       }
     } finally {
       await rows.close()
     }
   }
+  if (failed.length) throw new WalletConversionError(failed)
 }
 
-// Whether the password is needed, which it can still be after encryption was turned off: a
-// conversion cut short leaves encrypted rows behind
-export async function hasEncryptedWallets(): Promise<boolean> {
-  for (const dbName of appNetworks.map(walletDbName)) {
-    const rows = new IndexedDBProvider(dbName)
-    await rows.init()
-    try {
-      const wallets = await rows.getWallets()
-      if (wallets.some(({ wallet }) => isEncryptedRow(wallet))) return true
-    } finally {
-      await rows.close()
-    }
-  }
-  return false
-}
-
-// Brings every row in line with encryption being on or off. Run it after each unlock, to finish a
-// conversion that was cut short.
-export async function convertStoredWallets(): Promise<void> {
-  const vaultKey = await activeVaultKey()
-  if (!vaultKey) {
-    await convertRows(isEncryptedRow, decryptRow)
-    return
-  }
-  await convertRows(storedId => !isEncryptedRow(storedId), async (dbName, name, walletId) => {
-    const storedId = await encryptRow(vaultKey, dbName, name, walletId)
-    const reopened = await decryptRow(dbName, name, storedId)
-    if (reopened !== walletId) throw new Error(`The wallet '${name}' could not be encrypted`)
-    return storedId
+// Encrypts what is not encrypted with the active key, and removes the private keys older versions
+// cached. Run it after each unlock: it finishes a conversion that was cut short. Never decrypts.
+export async function encryptStoredWallets(): Promise<void> {
+  const activeKey = await activeVaultKey()
+  if (!activeKey) return
+  const underActiveKey = `${rowPrefix}:${activeKey.keyId}:`
+  await removeCachedPrivateKeys()
+  await convertRows(storedId => !storedId.startsWith(underActiveKey), async (dbName, name, storedId) => {
+    const walletId = await decryptRow(dbName, name, storedId)
+    const encrypted = await encryptRow(activeKey, dbName, name, walletId)
+    const reopened = await decryptRow(dbName, name, encrypted)
+    if (reopened !== walletId) throw new Error('The encrypted wallet does not open')
+    return encrypted
   })
 }
 
-// Converts first as well: a row still encrypted with a retired key needs that key's password
+// Can be called again after a failure, with encryption already on
 export async function turnOnEncryption(password: string): Promise<void> {
-  await convertStoredWallets()
-  await createVault(password)
-  await convertStoredWallets()
+  if (!await encryptionEnabled()) await createVault(password)
+  await encryptStoredWallets()
 }
 
+// Encryption stays on until every wallet is decrypted, so one cut short is undone at the next unlock
 export async function turnOffEncryption(): Promise<void> {
-  // while locked this fails here, with encryption still on
-  await activeVaultKey()
+  await convertRows(isEncryptedRow, decryptRow)
   await retireVault()
-  await convertStoredWallets()
+  // what another tab added meanwhile
+  await convertRows(isEncryptedRow, decryptRow)
 }

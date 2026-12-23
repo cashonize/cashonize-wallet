@@ -24,6 +24,17 @@ export class VaultLockedError extends Error {
   constructor() { super('The wallets are encrypted and locked') }
 }
 
+export class VaultKeyMissingError extends Error {
+  override name = 'VaultKeyMissingError'
+  constructor() { super('The key this wallet is encrypted with is gone') }
+}
+
+// Told apart from a wrong password and from plaintext, so a later format can be introduced safely
+export class NewerFormatError extends Error {
+  override name = 'NewerFormatError'
+  constructor() { super('Encrypted by a newer version of the app') }
+}
+
 export interface VaultKey { keyId: string, key: CryptoKey }
 
 // by key id
@@ -58,7 +69,11 @@ async function vaultTransaction<T>(mode: IDBTransactionMode, run: (store: IDBObj
 }
 
 async function readRecords(): Promise<VaultRecord[]> {
-  return await vaultTransaction('readonly', store => store.getAll() as IDBRequest<VaultRecord[]>)
+  const records = await vaultTransaction('readonly', store => store.getAll() as IDBRequest<VaultRecord[]>)
+  // as strings: the types only allow what this version writes
+  const known = records.every(({ version, kdf }) => `${version} ${kdf}` === '1 PBKDF2-SHA256')
+  if (!known) throw new NewerFormatError()
+  return records
 }
 
 async function activeRecord(): Promise<VaultRecord | undefined> {
@@ -117,7 +132,7 @@ async function wrapDataKey(keyId: string, dataKey: Uint8Array, password: string)
   }
 }
 
-// Undefined for a wrong password, which AES-GCM reports as an OperationError
+// Undefined for a wrong password or a damaged record, which AES-GCM cannot tell apart
 async function unwrapDataKey(record: VaultRecord, password: string): Promise<Uint8Array | undefined> {
   const wrappingKey = await passwordKey(password, hexToBin(record.salt), record.iterations)
   try {
@@ -179,7 +194,7 @@ export async function changeVaultPassword(oldPassword: string, newPassword: stri
 export async function activeVaultKey(): Promise<VaultKey | undefined> {
   const record = await activeRecord()
   if (!record) return undefined
-  return { keyId: record.keyId, key: unlockedKey(record.keyId) }
+  return { keyId: record.keyId, key: await vaultKey(record.keyId) }
 }
 
 export async function retireVault(): Promise<void> {
@@ -190,8 +205,10 @@ export async function retireVault(): Promise<void> {
   ))
 }
 
-export function unlockedKey(keyId: string): CryptoKey {
+export async function vaultKey(keyId: string): Promise<CryptoKey> {
   const key = unlockedKeys.get(keyId)
-  if (!key) throw new VaultLockedError()
-  return key
+  if (key) return key
+  const records = await readRecords()
+  if (records.some(record => record.keyId === keyId)) throw new VaultLockedError()
+  throw new VaultKeyMissingError()
 }

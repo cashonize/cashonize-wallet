@@ -72,7 +72,7 @@ The wallet functionality is powered by `bch-wallet-lib`, continued from mainnet-
 - **localStorage** holds everything the app persists itself: the settings, which wallet is open, each wallet's private data per network (notes, labels, reservations, identity lists, dApp activity), dApp session bookkeeping, and caches shared by all wallets (fetched metadata, token decimals). Keys, layout and rules: `docs/localstorage.md`.
 
 ### Direct IndexedDB Access
-Wallet ids, deletes and pruning the cached keys of deleted wallets go through the library (`utils/wallet/dbUtils.ts`). The settings menu's cache-size and delete-all flows are still raw IndexedDB, and there we have to keep matching the library's versions, store names and key formats, and mistakes fail silently: opening a database that does not exist yet creates it, and the library finding it already there never runs its own setup.
+Wallet ids, deletes and pruning the caches of deleted wallets go through the library (`utils/wallet/dbUtils.ts`). The settings menu's cache-size and delete-all flows are still raw IndexedDB, and there we have to keep matching the library's versions, store names and key formats, and mistakes fail silently: opening a database that does not exist yet creates it, and the library finding it already there never runs its own setup.
 
 ### Electrum Connections
 The library keeps the `@electrum-cash/web-socket` connection alive across visibility changes (tab switches, app backgrounding, window minimizing) rather than disconnecting/reconnecting. Safari and iOS still kill idle WebSockets in backgrounded tabs regardless, so a connection can come back stale; the library reconnects on the actual failure, not on the visibility change.
