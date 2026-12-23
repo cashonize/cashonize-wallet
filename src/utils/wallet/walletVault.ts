@@ -1,13 +1,7 @@
-// The keys that encrypt the stored wallets. A random data key encrypts the wallet rows, and a key
-// made from the password encrypts (wraps) that data key, so changing the password rewrites one
-// record and no wallet. The records have a database of their own: a wallet encrypted under a lost
-// record cannot be opened again, and a write to IndexedDB, unlike one to localStorage, can be
-// waited for until it is on disk.
-//
-// Browser tabs share the records but not the unlocked keys, and another tab can turn encryption off
-// or on at any moment. So each data key has an id of its own, named in the rows it encrypted, and
-// turning encryption off retires its record but never deletes it: whatever the tabs do, a row can
-// be opened with the password of the key it names.
+// The keys that encrypt the stored wallets. A random data key encrypts the wallet rows and the
+// password encrypts that data key, so changing the password rewrites no wallet.
+// Turning encryption off retires a key but never deletes it, as another browser tab may still write
+// a row with it. In IndexedDB because a write there can be waited for until it is on disk.
 import { binToHex, hexToBin } from '@bitauth/libauth'
 
 export const vaultDbName = 'cashonize-vault'
@@ -85,8 +79,7 @@ async function writeRecord(record: VaultRecord, allowed: (stored: VaultRecord[])
   })
 }
 
-// AES-GCM with the context it belongs to authenticated along, so that a ciphertext copied to
-// another place does not decrypt there. The random iv comes first in the result.
+// The context is authenticated along, so a ciphertext copied elsewhere does not decrypt there
 export async function encryptBytes(key: CryptoKey, data: Uint8Array, context: string[]): Promise<Uint8Array> {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const additionalData = new TextEncoder().encode(JSON.stringify(context))
@@ -144,8 +137,7 @@ export async function encryptionEnabled(): Promise<boolean> {
   return record !== undefined
 }
 
-// Makes the data key and stores it under the password. The stored record is read back and opened
-// before this resolves, so nothing is ever encrypted with a key that was not kept.
+// Opens the stored record before it resolves, so nothing is encrypted with a key that was not kept
 export async function createVault(password: string): Promise<void> {
   const keyId = binToHex(crypto.getRandomValues(new Uint8Array(8)))
   const record = await wrapDataKey(keyId, crypto.getRandomValues(new Uint8Array(32)), password)
@@ -154,9 +146,8 @@ export async function createVault(password: string): Promise<void> {
   if (!unlockedKeys.has(keyId)) throw new Error('The stored vault does not open')
 }
 
-// Unlocks every key the password opens, a retired one too, as a row may still need it. True only
-// for the current password: one from before encryption was turned off and on again must not pass
-// the app's lock. With encryption off, a retired key's password counts, to finish turning it off.
+// Unlocks retired keys too, as a row may still need one, but while encryption is on only the
+// current password returns true: an old one must not pass the app's lock
 export async function unlockVault(password: string): Promise<boolean> {
   const records = await readRecords()
   const encryptionOn = records.some(({ active }) => active)

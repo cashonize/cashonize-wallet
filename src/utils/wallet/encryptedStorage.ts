@@ -1,6 +1,5 @@
-// The library's wallet storage with the wallet ids, which hold the seed phrases, encrypted once a
-// vault exists. Wallet names stay readable, so the wallet list works while locked. Plaintext rows
-// are read as they are: turning encryption on converts them one by one and may be interrupted.
+// The library's wallet storage with the wallet ids, which hold the seed phrases, encrypted. Names
+// stay readable, for the wallet list while locked, and so do rows not encrypted yet.
 import { binToHex, hexToBin } from '@bitauth/libauth'
 import type { WalletDbEntryI } from '@cashonize/bch-wallet-lib'
 import { IndexedDBProvider } from '@cashonize/bch-wallet-lib/indexeddb'
@@ -110,8 +109,8 @@ async function convertRows(
   }
 }
 
-// Whether the password is needed. Not the same as encryption being on: a conversion cut short, or
-// another tab, can leave an encrypted row behind after it was turned off.
+// Whether the password is needed, which it can still be after encryption was turned off: a
+// conversion cut short leaves encrypted rows behind
 export async function hasEncryptedWallets(): Promise<boolean> {
   for (const dbName of appNetworks.map(walletDbName)) {
     const rows = new IndexedDBProvider(dbName)
@@ -126,8 +125,8 @@ export async function hasEncryptedWallets(): Promise<boolean> {
   return false
 }
 
-// Brings every row in line with encryption being on or off. Meant to run after each unlock, which
-// finishes a conversion that was cut short and picks up what another tab left behind.
+// Brings every row in line with encryption being on or off. Run it after each unlock, to finish a
+// conversion that was cut short.
 export async function convertStoredWallets(): Promise<void> {
   const vaultKey = await activeVaultKey()
   if (!vaultKey) {
@@ -142,8 +141,7 @@ export async function convertStoredWallets(): Promise<void> {
   })
 }
 
-// The switch goes first and the rows follow, so a wallet another tab adds meanwhile is stored the
-// new way. Rows left from an earlier time are decrypted before a new password takes over.
+// Converts first as well: a row still encrypted with a retired key needs that key's password
 export async function turnOnEncryption(password: string): Promise<void> {
   await convertStoredWallets()
   await createVault(password)
