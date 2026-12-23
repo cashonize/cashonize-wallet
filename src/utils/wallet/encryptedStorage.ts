@@ -146,7 +146,7 @@ async function convertRows(
 }
 
 // Encrypts what is not encrypted with the active key, and removes the private keys older versions
-// cached. Run it after each unlock: it finishes a conversion that was cut short. Never decrypts.
+// cached. Run it after each unlock: it finishes a conversion that was cut short.
 export async function encryptStoredWallets(): Promise<void> {
   const activeKey = await activeVaultKey()
   if (!activeKey) return
@@ -159,6 +159,8 @@ export async function encryptStoredWallets(): Promise<void> {
   } finally {
     await removeCachedPrivateKeys()
   }
+  // another tab turned encryption off meanwhile, and may have missed what was encrypted here
+  if (!await encryptionEnabled()) await convertRows(isEncryptedRow, decryptRow)
 }
 
 // Can be called again after a failure, with the same password: encryption is already on by then

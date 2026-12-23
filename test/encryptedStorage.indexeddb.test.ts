@@ -190,6 +190,18 @@ describe("encrypted wallet storage", () => {
     expect(await storedRow("bitcoincash", "mine")).toBe("another wallet");
   });
 
+  it("leaves nothing encrypted when another tab turns encryption off while this one encrypts", async () => {
+    await saveNamedWallet("mine", walletId);
+    const update = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "updateWallet")!.value as IndexedDBProvider["updateWallet"];
+    vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockImplementationOnce(async function (this: IndexedDBProvider, name, id) {
+      await turnOffEncryption();
+      await update.call(this, name, id);
+    });
+    await turnOnEncryption(password);
+    expect(await encryptionEnabled()).toBe(false);
+    expect(await storedRow("bitcoincash", "mine")).toBe(walletId);
+  });
+
   it("also decrypts a wallet added while encryption is being turned off", async () => {
     await turnOnEncryption(password);
     await saveNamedWallet("mine", walletId);
