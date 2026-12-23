@@ -39,8 +39,8 @@ importers:
         specifier: 1.0.0-alpha.32
         version: 1.0.0-alpha.32
       '@cashonize/bch-wallet-lib':
-        specifier: 0.3.3
-        version: 0.3.3
+        specifier: 0.4.0
+        version: 0.4.0
       '@noble/ciphers':
         specifier: 2.5.0
         version: 2.5.0
@@ -231,8 +231,8 @@ packages:
   '@cashconnect-js/nostr@1.0.0-alpha.32':
     resolution: {integrity: sha512-r1+h7mZbKR/RBMTtRw6ZyHQg1ciS9GGzhVRHZYfwNoPZOuV48OhssVcUovyNvbVOiI8cdGXG9GsUSCYwvXvzcQ==}
 
-  '@cashonize/bch-wallet-lib@0.3.3':
-    resolution: {integrity: sha512-W9s/I5RyDL4jWDWy2s7fmLgC4f5uD5gp/zlCbEhf4ZC1kkZTXEhKw+lASkWmvq/ksqER8iQyJXPA32zFYWs3Rw==}
+  '@cashonize/bch-wallet-lib@0.4.0':
+    resolution: {integrity: sha512-Bi10FCFH3OBh3j6AEWD1GdjY3720bIsebU5fSLnhinGoP430uJqFErYBT6AmhM79zbn2DDwfZt9M3zDcO2Dmqw==}
     engines: {node: ^26 || ^24 || ^22.12.0}
 
   '@clack/core@1.6.0':
@@ -2487,7 +2487,7 @@ snapshots:
       '@cashconnect-js/core': 1.0.0-alpha.32
       zod: 4.6.7
 
-  '@cashonize/bch-wallet-lib@0.3.3':
+  '@cashonize/bch-wallet-lib@0.4.0':
     dependencies:
       '@bitauth/libauth': 3.1.0-next.8
       '@electrum-cash/network': 4.4.8

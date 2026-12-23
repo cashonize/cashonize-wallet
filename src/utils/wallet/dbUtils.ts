@@ -40,7 +40,7 @@ export async function getAllWalletsWithNetworkInfo(): Promise<WalletInfo[]> {
 }
 
 // Every wallet's stored id, from every network's database. The prune needs these to work out which
-// cached keys still belong to a wallet: an id missing here has its cached keys deleted.
+// caches still belong to a wallet: an id missing here has its cache deleted.
 async function getAllStoredWalletIds(): Promise<string[]> {
   const storedIds: string[] = [];
   for (const { wallets } of await storedWalletsPerNetwork()) {
@@ -51,10 +51,9 @@ async function getAllStoredWalletIds(): Promise<string[]> {
   return storedIds;
 }
 
-// Deletes the cached keys of every wallet that is no longer in the databases. An HD wallet keeps
-// a private key per address in the library's wallet cache, and deleting a wallet left these
-// keys behind up to and including v0.12, so working from the wallets that remain rather than
-// from the one just deleted is what clears those too.
+// Deletes the cache of every wallet that is no longer in the databases. Deleting an HD wallet left
+// its cache behind up to and including v0.12, with a private key per address, so working from the
+// wallets that remain rather than from the one just deleted is what clears those too.
 export async function pruneDeletedWalletCaches(): Promise<void> {
   const storedWalletIds = await getAllStoredWalletIds();
   await pruneWalletCaches(storedWalletIds);
