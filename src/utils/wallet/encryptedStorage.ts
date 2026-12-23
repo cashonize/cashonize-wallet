@@ -5,8 +5,8 @@ import { removeCachedPrivateKeys, type WalletDbEntryI } from '@cashonize/bch-wal
 import { IndexedDBProvider } from '@cashonize/bch-wallet-lib/indexeddb'
 import { appNetworks, walletDbName } from 'src/utils/wallet/networks'
 import {
-  activeVaultKey, createVault, decryptBytes, encryptBytes, encryptionEnabled, NewerFormatError, retireVault, vaultKey,
-  type VaultKey,
+  activeVaultKey, createVault, decryptBytes, encryptBytes, encryptionEnabled, NewerFormatError, retireVault, unlockVault,
+  vaultKey, type VaultKey,
 } from 'src/utils/wallet/walletVault'
 
 // `enc1:<key id>:<iv and ciphertext in hex>`; no wallet id of the library starts this way
@@ -54,9 +54,22 @@ export class EncryptedStorageProvider {
   // Asks the vault itself rather than a flag in memory: with encryption turned on in another
   // tab, this one fails as locked instead of storing a seed phrase in plaintext
   private async toStore(name: string, walletId: string): Promise<string> {
-    const activeKey = await activeVaultKey()
-    if (!activeKey) return walletId
-    return await encryptRow(activeKey, this.dbName, name, walletId)
+    return await this.closeOnFailure(async () => {
+      const activeKey = await activeVaultKey()
+      if (!activeKey) return walletId
+      return await encryptRow(activeKey, this.dbName, name, walletId)
+    })
+  }
+
+  // The library closes the connection only after a success, and an open one blocks deleting the
+  // database
+  private async closeOnFailure<T>(action: () => Promise<T>): Promise<T> {
+    try {
+      return await action()
+    } catch (error) {
+      await this.close()
+      throw error
+    }
   }
 
   async addWallet(name: string, walletId: string): Promise<boolean> {
@@ -72,14 +85,8 @@ export class EncryptedStorageProvider {
   async getWallet(name: string): Promise<WalletDbEntryI | undefined> {
     const row = await this.rows.getWallet(name)
     if (!row) return undefined
-    try {
-      return { name, wallet: await decryptRow(this.dbName, name, row.wallet) }
-    } catch (error) {
-      // the library closes the connection only after a read that succeeds, and an open one blocks
-      // deleting the database
-      await this.close()
-      throw error
-    }
+    const wallet = await this.closeOnFailure(() => decryptRow(this.dbName, name, row.wallet))
+    return { name, wallet }
   }
 
   async getWallets(): Promise<WalletDbEntryI[]> {
@@ -144,25 +151,35 @@ export async function encryptStoredWallets(): Promise<void> {
   const activeKey = await activeVaultKey()
   if (!activeKey) return
   const underActiveKey = `${rowPrefix}:${activeKey.keyId}:`
-  await removeCachedPrivateKeys()
-  await convertRows(storedId => !storedId.startsWith(underActiveKey), async (dbName, name, storedId) => {
-    const walletId = await decryptRow(dbName, name, storedId)
-    const encrypted = await encryptRow(activeKey, dbName, name, walletId)
-    const reopened = await decryptRow(dbName, name, encrypted)
-    if (reopened !== walletId) throw new Error('The encrypted wallet does not open')
-    return encrypted
-  })
+  try {
+    await convertRows(storedId => !storedId.startsWith(underActiveKey), async (dbName, name, storedId) => {
+      const walletId = await decryptRow(dbName, name, storedId)
+      return await encryptRow(activeKey, dbName, name, walletId)
+    })
+  } finally {
+    await removeCachedPrivateKeys()
+  }
 }
 
-// Can be called again after a failure, with encryption already on
+// Can be called again after a failure, with the same password: encryption is already on by then
 export async function turnOnEncryption(password: string): Promise<void> {
-  if (!await encryptionEnabled()) await createVault(password)
+  if (!await encryptionEnabled()) {
+    await createVault(password)
+  } else if (!await unlockVault(password)) {
+    throw new Error('Encryption is already on with another password')
+  }
   await encryptStoredWallets()
 }
 
 // Encryption stays on until every wallet is decrypted, so one cut short is undone at the next unlock
 export async function turnOffEncryption(): Promise<void> {
-  await convertRows(isEncryptedRow, decryptRow)
+  try {
+    await convertRows(isEncryptedRow, decryptRow)
+  } catch (error) {
+    // still on: what was decrypted is encrypted again, by the next unlock if this fails too
+    await encryptStoredWallets().catch(() => undefined)
+    throw error
+  }
   await retireVault()
   // what another tab added meanwhile
   await convertRows(isEncryptedRow, decryptRow)

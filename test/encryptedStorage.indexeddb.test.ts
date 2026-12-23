@@ -101,6 +101,7 @@ describe("encrypted wallet storage", () => {
     expect(isEncryptedRow((await storedRow("bitcoincash", "c"))!)).toBe(true);
     expect(await getNamedWalletId("a")).toBe(walletId);
 
+    await expect(turnOnEncryption("another password")).rejects.toThrow("already on");
     await turnOnEncryption(password);
     for (const name of ["a", "b", "c"]) {
       expect(isEncryptedRow((await storedRow("bitcoincash", name))!)).toBe(true);
@@ -163,11 +164,12 @@ describe("encrypted wallet storage", () => {
     await expect(getNamedWalletId("mine")).rejects.toBeInstanceOf(VaultKeyMissingError);
   });
 
-  it("does not block deleting the database after a read while locked", async () => {
+  it("does not block deleting the database after a read or write while locked", async () => {
     await turnOnEncryption(password);
     await saveNamedWallet("mine", walletId);
     lockVaults();
     await expect(getNamedWalletId("mine")).rejects.toBeInstanceOf(VaultLockedError);
+    await expect(saveNamedWallet("new", walletId)).rejects.toBeInstanceOf(VaultLockedError);
 
     const outcome = await new Promise<string>((resolve) => {
       const request = indexedDB.deleteDatabase("bitcoincash");
@@ -175,6 +177,30 @@ describe("encrypted wallet storage", () => {
       request.onblocked = () => resolve("blocked");
     });
     expect(outcome).toBe("deleted");
+  });
+
+  it("leaves a wallet alone that another tab replaced meanwhile", async () => {
+    await saveNamedWallet("mine", walletId);
+    const read = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "getWallet")!.value as IndexedDBProvider["getWallet"];
+    vi.spyOn(IndexedDBProvider.prototype, "getWallet").mockImplementationOnce(async function (this: IndexedDBProvider, name) {
+      await this.updateWallet(name, "another wallet");
+      return await read.call(this, name);
+    });
+    await expect(turnOnEncryption(password)).rejects.toThrow("Not converted: mine");
+    expect(await storedRow("bitcoincash", "mine")).toBe("another wallet");
+  });
+
+  it("also decrypts a wallet added while encryption is being turned off", async () => {
+    await turnOnEncryption(password);
+    await saveNamedWallet("mine", walletId);
+    const update = Object.getOwnPropertyDescriptor(IndexedDBProvider.prototype, "updateWallet")!.value as IndexedDBProvider["updateWallet"];
+    vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockImplementationOnce(async function (this: IndexedDBProvider, name, id) {
+      await update.call(this, name, id);
+      await saveNamedWallet("late", walletId);
+      expect(isEncryptedRow((await storedRow("bitcoincash", "late"))!)).toBe(true);
+    });
+    await turnOffEncryption();
+    expect(await storedRow("bitcoincash", "late")).toBe(walletId);
   });
 
   it("does not open a row copied to another name or network", async () => {
@@ -199,7 +225,7 @@ describe("encrypted wallet storage", () => {
     expect(await getNamedWalletId("mine")).toBe(walletId);
   });
 
-  it("stays on when turning off is cut short, and encrypts again at the next unlock", async () => {
+  it("stays on when a wallet cannot be decrypted, and encrypts the others again", async () => {
     await turnOnEncryption(password);
     await saveNamedWallet("a", walletId);
     await saveNamedWallet("b", walletId);
@@ -210,10 +236,7 @@ describe("encrypted wallet storage", () => {
     });
     await expect(turnOffEncryption()).rejects.toThrow("Not converted: b");
     vi.restoreAllMocks();
-    expect(await storedRow("bitcoincash", "a")).toBe(walletId);
     expect(await encryptionEnabled()).toBe(true);
-
-    await encryptStoredWallets();
     expect(isEncryptedRow((await storedRow("bitcoincash", "a"))!)).toBe(true);
     await turnOffEncryption();
     expect(await encryptionEnabled()).toBe(false);
