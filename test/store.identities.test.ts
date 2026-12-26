@@ -1010,6 +1010,59 @@ describe('auth reservations follow the authchain', () => {
     expect(globalThis.fetch).not.toHaveBeenCalled()
   })
 
+  // a lagging Chaingraph replica answers with the chain from before the guard, which names no key
+  it('keeps an AuthKey known while the wallet holds it, until its identity is removed', async () => {
+    const keyCategory = '1122334455667788'.repeat(4)
+    const guarded = guardedOutput(keyCategory, categoryA, '50')
+    const guardedAnswer = () => stubAuthheadQueries(
+      { [keyCategory]: authheadA, [categoryA]: authheadA },
+      { [keyCategory]: guarded, [categoryA]: guarded },
+      { [keyCategory]: guardGenesis(keyCategory, '00') },
+    )
+    guardedAnswer()
+    const key = authKeyUtxo(keyCategory)
+    const { store, identitiesStore } = await startStore([key])
+    store.tokenList = [{ category: keyCategory, amount: 0n }]
+    await identitiesStore.followTokenIdentities('keys')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+
+    stubAuthheadQueries({ [categoryA]: authheadB })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+
+    guardedAnswer()
+    await identitiesStore.refreshIdentities()
+    await identitiesStore.removeIdentity(categoryA)
+    expect(identitiesStore.authKeyOutpoints).toEqual([])
+  })
+
+  it('does not hold up a refresh while the file of a found identity is loading', async () => {
+    const keyCategory = '1122334455667788'.repeat(4)
+    const { registryHex } = publishedRegistry({ [categoryA]: publishedToken })
+    const guarded = guardedOutput(keyCategory, categoryA, '50')
+    stubAuthheadQueries(
+      { [keyCategory]: authheadA, [categoryA]: authheadA },
+      { [keyCategory]: guarded, [categoryA]: guarded },
+      { [keyCategory]: guardGenesis(keyCategory, '00') },
+      { [categoryA]: registryHex },
+    )
+    const answer = globalThis.fetch
+    const askedHost = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string, options: RequestInit) => {
+      if (!url.includes('registry.example')) return answer(url, options)
+      askedHost()
+      return new Promise(() => {}) // a host that never answers
+    }))
+    const { store, identitiesStore } = await startStore([authKeyUtxo(keyCategory)])
+    store.tokenList = [{ category: keyCategory, amount: 0n }]
+
+    void identitiesStore.followTokenIdentities('keys')
+    await vi.waitFor(() => expect(askedHost).toHaveBeenCalled())
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
+  })
+
   // The indexer can be a day behind a token made minutes ago, whose file is already published
   const publishedToken = { '2024-01-01T00:00:00.000Z': { name: 'Super Trophy', token: { category: categoryA, symbol: 'TROPHY', decimals: 2 } } }
   it('names a controlled identity from its own publication when the indexer has no answer', async () => {
@@ -1035,7 +1088,8 @@ describe('auth reservations follow the authchain', () => {
     const { store, identitiesStore } = await startStore([utxo(authheadA, 0)])
 
     await identitiesStore.refreshIdentities()
-    await identitiesStore.fetchMetadataFor([categoryA])
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('registry.example'), expect.anything()))
+    await new Promise(resolve => setTimeout(resolve, 20))
 
     expect(store.bcmrRegistries[categoryA]).toBeUndefined()
   })
@@ -1049,7 +1103,7 @@ describe('auth reservations follow the authchain', () => {
     const { identitiesStore } = await startStore([])
 
     await identitiesStore.refreshIdentities()
-    await identitiesStore.fetchMetadataFor([categoryA])
+    await new Promise(resolve => setTimeout(resolve, 20))
 
     expect(identitiesStore.identities?.[0]?.publication).toBeDefined()
     const reached = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.map(([url]) => String(url))

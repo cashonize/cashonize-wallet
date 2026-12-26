@@ -1744,7 +1744,7 @@
       "addressesInNav": "Show the Addresses tab in the top navigation",
       "addressesInNavHint": "For HD wallets, on screens wide enough for it. Without the tab, the Addresses page opens from the ⋯ menu.",
       "followTokenIdentities": "Follow the identities of all tokens in this wallet",
-      "followTokenIdentitiesHint": "The list of tokens in this wallet goes to the Chaingraph server as a set, so that the identity of a token reaching this wallet is noticed and held back. Off by default: then only a token whose AuthKey this wallet holds has its identity looked up. Turning it on looks up every token in the wallet at every wallet open.",
+      "followTokenIdentitiesHint": "The list of tokens in this wallet goes to the Chaingraph server as a set, so that the identity of a token reaching this wallet is noticed and held back. Off by default: then only a token whose AuthKey this wallet holds has its identity looked up. Turning it on looks up every token in the wallet at every wallet open. Tokens are also looked up there, whatever this setting says, when the token metadata indexer is down or not configured, to find their names.",
       "allowDappIdentitySpends": "Let connected apps spend identity UTXOs",
       "allowDappIdentitySpendsHint": "Off: a WalletConnect or WizardConnect request that spends the UTXO of one of this wallet's identities is refused, the way a pledged UTXO is. On: the request reaches the approval dialog, which names the identity and says what its UTXO carries before and after. A request that would move an identity out of this wallet is refused either way. AuthKeys are not affected: a request using one is signed when the AuthKey comes back, which is how CashTokens Studio works.",
       "disableTokenIcons": "Disable token image loading",
@@ -2273,7 +2273,8 @@
       "authKey": "AuthKey NFT",
       "keyManages": "This wallet holds the AuthKey NFT for this token. Whoever holds this NFT manages the token's identity: its name, icon and other metadata. | This wallet holds the AuthKey NFTs for these tokens. Whoever holds such an NFT manages the identity of its token: the name, icon and other metadata.",
       "keyManagesWithSupply": "This wallet holds the AuthKey NFT for this token. Whoever holds this NFT manages the token's identity: its name, icon and other metadata, and its unissued supply.",
-      "heldMixed": "Some are managed by whoever holds their AuthKey NFT, which is in this wallet. The identity UTXOs of the others are kept out of normal sends from this app, so nothing here spends them by accident. Other wallets on the same seed can still spend them."
+      "heldMixed": "Some are managed by whoever holds their AuthKey NFT, which is in this wallet. The identity UTXOs of the others are kept out of normal sends from this app, so nothing here spends them by accident. Other wallets on the same seed can still spend them.",
+      "keepKey": "Keep the AuthKey NFT: without it, nobody can manage its token. | Keep the AuthKey NFTs: without them, nobody can manage their tokens."
     },
     "locationLabel": "At address:",
     "locationScriptLabel": "Locked by script:",

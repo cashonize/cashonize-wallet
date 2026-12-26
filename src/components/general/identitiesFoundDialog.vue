@@ -82,9 +82,14 @@
     if (heldHere.value.length < props.ids.length) return t('identities.found.heldMixed')
     return t('identities.found.heldBackCoin', props.ids.length)
   })
+  // nothing holds the NFT back, so keeping it is up to the user
+  const keepKey = computed(() => {
+    const keyCount = props.ids.length - heldHere.value.length
+    return keyCount ? t('identities.found.keepKey', keyCount) : undefined
+  })
   // Joined here rather than in the template: a space beside an interpolation is the last child
   // of its element, which Vue's whitespace condensing drops, running the two sentences together.
-  const summary = computed(() => [capability.value, holding.value].filter(Boolean).join(' '))
+  const summary = computed(() => [capability.value, holding.value, keepKey.value].filter(Boolean).join(' '))
 </script>
 
 <template>

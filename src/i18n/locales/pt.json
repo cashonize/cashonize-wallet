@@ -1744,7 +1744,7 @@
       "addressesInNav": "Mostrar a aba Endereços na navegação superior",
       "addressesInNavHint": "Para carteiras HD, em ecrãs com largura suficiente. Sem a aba, a página Endereços abre a partir do menu ⋯.",
       "followTokenIdentities": "Seguir as identidades de todos os tokens desta carteira",
-      "followTokenIdentitiesHint": "A lista de tokens desta carteira vai para o servidor Chaingraph como um conjunto, para que a identidade de um token que chegue a esta carteira seja notada e retida. Desligado por defeito: então só é consultada a identidade de um token cuja AuthKey esta carteira tem. Ligar consulta todos os tokens da carteira em cada abertura da carteira.",
+      "followTokenIdentitiesHint": "A lista de tokens desta carteira vai para o servidor Chaingraph como um conjunto, para que a identidade de um token que chegue a esta carteira seja notada e retida. Desligado por defeito: então só é consultada a identidade de um token cuja AuthKey esta carteira tem. Ligar consulta todos os tokens da carteira em cada abertura da carteira. Seja qual for esta definição, os tokens também são consultados lá para encontrar os seus nomes quando o indexador de metadados de tokens está em baixo ou não está configurado.",
       "allowDappIdentitySpends": "Permitir que apps ligadas gastem UTXOs de identidade",
       "allowDappIdentitySpendsHint": "Desligado: um pedido WalletConnect ou WizardConnect que gaste o UTXO de uma identidade desta carteira é recusado, como um UTXO comprometido. Ligado: o pedido chega ao diálogo de aprovação, que nomeia a identidade e diz o que o seu UTXO carrega antes e depois. Um pedido que tirasse uma identidade desta carteira é recusado em ambos os casos. As AuthKeys não são afetadas: um pedido que use uma é assinado quando a AuthKey volta, que é como o CashTokens Studio funciona.",
       "disableTokenIcons": "Desabilitar carregamento de imagens dos tokens",
@@ -2273,7 +2273,8 @@
       "authKey": "NFT AuthKey",
       "keyManages": "Esta carteira tem o NFT AuthKey deste token. Quem tiver este NFT gerencia a identidade do token: seu nome, ícone e outros metadados. | Esta carteira tem os NFTs AuthKey destes tokens. Quem tiver um desses NFTs gerencia a identidade do seu token: o nome, o ícone e outros metadados.",
       "keyManagesWithSupply": "Esta carteira tem o NFT AuthKey deste token. Quem tiver este NFT gerencia a identidade do token: seu nome, ícone e outros metadados, e seu suprimento não emitido.",
-      "heldMixed": "Algumas são gerenciadas por quem tiver o seu NFT AuthKey, que está nesta carteira. Os UTXOs de identidade das outras ficam fora dos envios normais deste app, então nada aqui os gasta por acidente. Outras carteiras com a mesma seed ainda podem gastá-los."
+      "heldMixed": "Algumas são gerenciadas por quem tiver o seu NFT AuthKey, que está nesta carteira. Os UTXOs de identidade das outras ficam fora dos envios normais deste app, então nada aqui os gasta por acidente. Outras carteiras com a mesma seed ainda podem gastá-los.",
+      "keepKey": "Guarde o NFT AuthKey: sem ele, ninguém pode gerenciar o seu token. | Guarde os NFTs AuthKey: sem eles, ninguém pode gerenciar os seus tokens."
     },
     "locationLabel": "No endereço:",
     "locationScriptLabel": "Bloqueado por script:",

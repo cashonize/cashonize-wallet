@@ -1744,7 +1744,7 @@
       "addressesInNav": "Tampilkan tab Alamat di navigasi atas",
       "addressesInNavHint": "Untuk dompet HD, di layar yang cukup lebar. Tanpa tab, halaman Alamat dibuka dari menu ⋯.",
       "followTokenIdentities": "Ikuti identitas semua token di dompet ini",
-      "followTokenIdentitiesHint": "Daftar token di dompet ini dikirim ke server Chaingraph sebagai satu kumpulan, sehingga identitas token yang masuk ke dompet ini terdeteksi dan ditahan. Nonaktif secara default: maka hanya token yang AuthKey-nya dimiliki dompet ini yang identitasnya dicari. Mengaktifkannya akan mencari setiap token di dompet setiap kali dompet dibuka.",
+      "followTokenIdentitiesHint": "Daftar token di dompet ini dikirim ke server Chaingraph sebagai satu kumpulan, sehingga identitas token yang masuk ke dompet ini terdeteksi dan ditahan. Nonaktif secara default: maka hanya token yang AuthKey-nya dimiliki dompet ini yang identitasnya dicari. Mengaktifkannya akan mencari setiap token di dompet setiap kali dompet dibuka. Apa pun pengaturan ini, token juga dicari di sana untuk menemukan namanya saat pengindeks metadata token tidak merespons atau tidak dikonfigurasi.",
       "allowDappIdentitySpends": "Izinkan aplikasi terhubung membelanjakan UTXO identitas",
       "allowDappIdentitySpendsHint": "Nonaktif: permintaan WalletConnect atau WizardConnect yang membelanjakan UTXO salah satu identitas dompet ini ditolak, sama seperti UTXO yang dijanjikan. Aktif: permintaan sampai ke dialog persetujuan, yang menyebutkan identitasnya dan apa yang dibawa UTXO-nya sebelum dan sesudah. Permintaan yang akan memindahkan identitas keluar dari dompet ini tetap ditolak. AuthKey tidak terpengaruh: permintaan yang menggunakan AuthKey ditandatangani jika AuthKey tersebut kembali, seperti cara kerja CashTokens Studio.",
       "disableTokenIcons": "Nonaktifkan pemuatan gambar token",
@@ -2273,7 +2273,8 @@
       "authKey": "NFT AuthKey",
       "keyManages": "Dompet ini memegang NFT AuthKey untuk token ini. Siapa pun yang memegang NFT ini mengelola identitas token: nama, ikon, dan metadata lainnya. | Dompet ini memegang NFT AuthKey untuk token-token ini. Siapa pun yang memegang NFT semacam itu mengelola identitas tokennya: nama, ikon, dan metadata lainnya.",
       "keyManagesWithSupply": "Dompet ini memegang NFT AuthKey untuk token ini. Siapa pun yang memegang NFT ini mengelola identitas token: nama, ikon, dan metadata lainnya, serta pasokan yang belum diterbitkan.",
-      "heldMixed": "Sebagian dikelola oleh siapa pun yang memegang NFT AuthKey-nya, yang ada di dompet ini. UTXO identitas yang lainnya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini. Dompet lain dengan seed yang sama masih dapat membelanjakannya."
+      "heldMixed": "Sebagian dikelola oleh siapa pun yang memegang NFT AuthKey-nya, yang ada di dompet ini. UTXO identitas yang lainnya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini. Dompet lain dengan seed yang sama masih dapat membelanjakannya.",
+      "keepKey": "Simpan NFT AuthKey ini: tanpanya, tidak ada yang bisa mengelola tokennya. | Simpan NFT AuthKey ini: tanpanya, tidak ada yang bisa mengelola token-tokennya."
     },
     "locationLabel": "Di alamat:",
     "locationScriptLabel": "Dikunci oleh script:",

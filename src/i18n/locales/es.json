@@ -1744,7 +1744,7 @@
       "addressesInNav": "Mostrar la pestaña Direcciones en la navegación superior",
       "addressesInNavHint": "Para billeteras HD, en pantallas lo bastante anchas. Sin la pestaña, la página Direcciones se abre desde el menú ⋯.",
       "followTokenIdentities": "Seguir las identidades de todos los tokens de esta billetera",
-      "followTokenIdentitiesHint": "La lista de tokens de esta billetera se envía al servidor Chaingraph como conjunto, para que la identidad de un token que llegue a esta billetera se note y quede retenida. Desactivado por defecto: entonces solo se consulta la identidad de un token cuya AuthKey tiene esta billetera. Activarlo consulta todos los tokens de la billetera en cada apertura de la billetera.",
+      "followTokenIdentitiesHint": "La lista de tokens de esta billetera se envía al servidor Chaingraph como conjunto, para que la identidad de un token que llegue a esta billetera se note y quede retenida. Desactivado por defecto: entonces solo se consulta la identidad de un token cuya AuthKey tiene esta billetera. Activarlo consulta todos los tokens de la billetera en cada apertura de la billetera. Sea cual sea este ajuste, los tokens también se consultan allí para encontrar sus nombres cuando el indexador de metadatos de tokens no responde o no está configurado.",
       "allowDappIdentitySpends": "Permitir que las apps conectadas gasten UTXOs de identidad",
       "allowDappIdentitySpendsHint": "Apagado: una solicitud de WalletConnect o WizardConnect que gaste el UTXO de una identidad de esta billetera se rechaza, como un UTXO comprometido. Encendido: la solicitud llega al diálogo de aprobación, que nombra la identidad y dice qué lleva su UTXO antes y después. Una solicitud que sacara una identidad de esta billetera se rechaza en ambos casos. Las AuthKeys no se ven afectadas: una solicitud que usa una se firma cuando la AuthKey vuelve, que es como funciona CashTokens Studio.",
       "disableTokenIcons": "Deshabilitar carga de imágenes de tokens",
@@ -2273,7 +2273,8 @@
       "authKey": "NFT AuthKey",
       "keyManages": "Esta billetera tiene el NFT AuthKey de este token. Quien tenga este NFT gestiona la identidad del token: su nombre, icono y demás metadatos. | Esta billetera tiene los NFT AuthKey de estos tokens. Quien tenga uno de estos NFT gestiona la identidad de su token: el nombre, el icono y demás metadatos.",
       "keyManagesWithSupply": "Esta billetera tiene el NFT AuthKey de este token. Quien tenga este NFT gestiona la identidad del token: su nombre, icono y demás metadatos, y su suministro no emitido.",
-      "heldMixed": "Algunas las gestiona quien tenga su NFT AuthKey, que está en esta billetera. Los UTXO de identidad de las demás se mantienen fuera de los envíos normales desde esta app, así que nada aquí los gasta por accidente. Otras billeteras con la misma semilla aún pueden gastarlos."
+      "heldMixed": "Algunas las gestiona quien tenga su NFT AuthKey, que está en esta billetera. Los UTXO de identidad de las demás se mantienen fuera de los envíos normales desde esta app, así que nada aquí los gasta por accidente. Otras billeteras con la misma semilla aún pueden gastarlos.",
+      "keepKey": "Conserva el NFT AuthKey: sin él, nadie puede gestionar su token. | Conserva los NFT AuthKey: sin ellos, nadie puede gestionar sus tokens."
     },
     "locationLabel": "En la dirección:",
     "locationScriptLabel": "Bloqueado por script:",

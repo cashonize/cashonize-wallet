@@ -120,10 +120,9 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   forward, and the one whose chain ends at a coin this wallet holds is the identity, which
   need not be the publication's own output, since the identity may have moved to another own
   address since. The file is trusted for nothing, since the hash proves the bytes and the
-  resolve proves the match. This is the one hosting fetch the open pass makes, every other
-  waits for a page visit, and it is allowed because only a publication this wallet made is
-  fetched for, so the host reached is one the user chose when publishing, or the configured
-  IPFS gateway; each publication is tried once per wallet load, twenty authbases at most. A chain
+  resolve proves the match. Only a publication this wallet made is fetched for, so the host
+  reached is one the user chose when publishing, or the configured IPFS gateway; the open pass
+  otherwise reaches hosting only for metadata the indexer does not give. Each publication is tried once per wallet load, twenty authbases at most. A chain
   that never published, or whose file no location serves, is listed by the user adding its
   authbase.
 - **Followed as a held token's identity.** The identity of every token the wallet holds is
@@ -249,8 +248,7 @@ only record (`utils/tools/identityUpdates.ts`).
   does not do is make a collectible into a key. A griefer can still send a commitment-`00` NFT
   of a category the wallet follows and have it read as key-shaped, which costs a resolve and
   nothing else: the NFT stays an ordinary transferable NFT unless a real covenant matches, and
-  where one does the wallet holding the NFT back is the right answer, which is the worst either
-  source can do.
+  where one does the NFT really is that identity's key.
   A key is any NFT of that category with no amount and no capability; that much
   is the standard's. Studio mints its keys with commitment `00`, which the covenant never
   reads, so that is a convention, and the one thing that tells a Studio key from a

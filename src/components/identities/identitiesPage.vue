@@ -182,9 +182,10 @@
   ]);
 
   // From the listed categories rather than the resolved states: a watched identity's token is not
-  // in the wallet, so nothing else fetches the name its card is known by
+  // in the wallet, so nothing else fetches the name its card is known by. The indexer only: the page
+  // waits for this, and a name from a publisher's host fills in behind the refresh.
   async function fetchMissingMetadata() {
-    await identitiesStore.fetchMetadataFor(identitiesStore.identityCategories);
+    await identitiesStore.fetchIndexedMetadata(identitiesStore.identityCategories);
   }
 
   // Re-resolving on every visit is the point of the page: the authhead moves whenever the identity's

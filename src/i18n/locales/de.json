@@ -1744,7 +1744,7 @@
       "addressesInNav": "Den Tab „Adressen“ in der oberen Navigation anzeigen",
       "addressesInNavHint": "Für HD-Wallets, auf ausreichend breiten Bildschirmen. Ohne den Tab öffnet sich die Adressen-Seite über das ⋯-Menü.",
       "followTokenIdentities": "Die Identitäten aller Tokens in diesem Wallet verfolgen",
-      "followTokenIdentitiesHint": "Die Liste der Tokens in diesem Wallet geht als Ganzes an den Chaingraph-Server, damit die Identität eines Tokens, die dieses Wallet erreicht, bemerkt und zurückgehalten wird. Standardmäßig aus: dann wird nur die Identität eines Tokens nachgeschlagen, dessen AuthKey dieses Wallet hält. Einschalten schlägt bei jedem Öffnen des Wallets jeden Token im Wallet nach.",
+      "followTokenIdentitiesHint": "Die Liste der Tokens in diesem Wallet geht als Ganzes an den Chaingraph-Server, damit die Identität eines Tokens, die dieses Wallet erreicht, bemerkt und zurückgehalten wird. Standardmäßig aus: dann wird nur die Identität eines Tokens nachgeschlagen, dessen AuthKey dieses Wallet hält. Einschalten schlägt bei jedem Öffnen des Wallets jeden Token im Wallet nach. Unabhängig von dieser Einstellung werden Tokens dort auch nachgeschlagen, um ihre Namen zu finden, wenn der Token-Metadaten-Indexer ausfällt oder nicht konfiguriert ist.",
       "allowDappIdentitySpends": "Verbundene Apps dürfen Identitäts-UTXOs ausgeben",
       "allowDappIdentitySpendsHint": "Aus: Eine WalletConnect- oder WizardConnect-Anfrage, die den UTXO einer Identität dieses Wallets ausgibt, wird abgelehnt, so wie ein zugesagter UTXO. An: Die Anfrage erreicht den Bestätigungsdialog, der die Identität nennt und sagt, was ihr UTXO vorher und nachher trägt. Eine Anfrage, die eine Identität aus diesem Wallet bewegen würde, wird in beiden Fällen abgelehnt. AuthKeys sind nicht betroffen: Eine Anfrage, die einen verwendet, wird signiert, wenn der AuthKey zurückkommt, so arbeitet CashTokens Studio.",
       "disableTokenIcons": "Token-Bilder deaktivieren",
@@ -2273,7 +2273,8 @@
       "authKey": "AuthKey-NFT",
       "keyManages": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten. | Dieses Wallet hält die AuthKey-NFTs dieser Tokens. Wer einen solchen NFT hält, verwaltet die Identität des zugehörigen Tokens: Name, Icon und weitere Metadaten.",
       "keyManagesWithSupply": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten sowie die nicht ausgegebene Menge.",
-      "heldMixed": "Einige werden von dem verwaltet, der ihren AuthKey-NFT hält, und dieser ist in diesem Wallet. Die Identitäts-UTXOs der anderen werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben."
+      "heldMixed": "Einige werden von dem verwaltet, der ihren AuthKey-NFT hält, und dieser ist in diesem Wallet. Die Identitäts-UTXOs der anderen werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
+      "keepKey": "Bewahre den AuthKey-NFT auf: ohne ihn kann niemand seinen Token verwalten. | Bewahre die AuthKey-NFTs auf: ohne sie kann niemand ihre Tokens verwalten."
     },
     "locationLabel": "An Adresse:",
     "locationScriptLabel": "Durch Skript gesperrt:",

@@ -1744,7 +1744,7 @@
       "addressesInNav": "Afficher l'onglet Adresses dans la navigation supérieure",
       "addressesInNavHint": "Pour les portefeuilles HD, sur les écrans assez larges. Sans l'onglet, la page Adresses s'ouvre depuis le menu ⋯.",
       "followTokenIdentities": "Suivre les identités de tous les tokens de ce portefeuille",
-      "followTokenIdentitiesHint": "La liste des tokens de ce portefeuille est envoyée au serveur Chaingraph comme un ensemble, pour que l'identité d'un token qui atteint ce portefeuille soit remarquée et retenue. Désactivé par défaut : seule l'identité d'un token dont ce portefeuille détient l'AuthKey est alors recherchée. L'activer recherche tous les tokens du portefeuille à chaque ouverture du portefeuille.",
+      "followTokenIdentitiesHint": "La liste des tokens de ce portefeuille est envoyée au serveur Chaingraph comme un ensemble, pour que l'identité d'un token qui atteint ce portefeuille soit remarquée et retenue. Désactivé par défaut : seule l'identité d'un token dont ce portefeuille détient l'AuthKey est alors recherchée. L'activer recherche tous les tokens du portefeuille à chaque ouverture du portefeuille. Quel que soit ce réglage, les tokens y sont aussi recherchés pour trouver leurs noms lorsque l'indexeur de métadonnées de tokens est en panne ou n'est pas configuré.",
       "allowDappIdentitySpends": "Laisser les applications connectées dépenser les UTXO d'identité",
       "allowDappIdentitySpendsHint": "Désactivé : une requête WalletConnect ou WizardConnect qui dépense l'UTXO d'une identité de ce portefeuille est refusée, comme un UTXO engagé. Activé : la requête atteint le dialogue d'approbation, qui nomme l'identité et dit ce que son UTXO porte avant et après. Une requête qui ferait sortir une identité de ce portefeuille est refusée dans les deux cas. Les AuthKeys ne sont pas concernées : une requête qui en utilise une est signée quand l'AuthKey revient, ce qui est le fonctionnement de CashTokens Studio.",
       "disableTokenIcons": "Désactiver le chargement des images de tokens",
@@ -2273,7 +2273,8 @@
       "authKey": "NFT AuthKey",
       "keyManages": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées. | Ce portefeuille détient les NFT AuthKey de ces jetons. Qui détient un tel NFT gère l'identité de son jeton : le nom, l'icône et les autres métadonnées.",
       "keyManagesWithSupply": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées, ainsi que son offre non émise.",
-      "heldMixed": "Certaines sont gérées par qui détient leur NFT AuthKey, qui se trouve dans ce portefeuille. Les UTXO d'identité des autres sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser."
+      "heldMixed": "Certaines sont gérées par qui détient leur NFT AuthKey, qui se trouve dans ce portefeuille. Les UTXO d'identité des autres sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
+      "keepKey": "Conservez le NFT AuthKey : sans lui, personne ne peut gérer son jeton. | Conservez les NFT AuthKey : sans eux, personne ne peut gérer leurs jetons."
     },
     "locationLabel": "À l'adresse :",
     "locationScriptLabel": "Verrouillé par script :",
