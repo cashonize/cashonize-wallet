@@ -4,6 +4,8 @@ import { binToHex, sha256, utf8ToBin } from "@bitauth/libauth";
 import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb";
 import { BaseWallet, HDWallet, Config, DefaultProvider, deleteNamedWallet, saveNamedWallet } from "@cashonize/bch-wallet-lib";
 import { pruneDeletedWalletCaches, getAllWalletsWithNetworkInfo } from "../src/utils/wallet/dbUtils";
+import { turnOnEncryption } from "../src/utils/wallet/encryptedStorage";
+import { lockVaults, unlockVault } from "../src/utils/wallet/walletVault";
 import { openIndexedDB, getElectrumCacheSize, clearElectrumCache } from "../src/utils/cacheUtils";
 
 // These run against a real IndexedDB implementation rather than a mock on purpose: both bugs
@@ -137,6 +139,23 @@ describe('pruneDeletedWalletCaches', () => {
     await pruneDeletedWalletCaches();
 
     expect(await cacheKeys()).toEqual([liveMainnet]);
+  });
+
+  // an encrypted row does not say which cache is its wallet's until it is decrypted
+  it('keeps the entries of encrypted wallets, and prunes nothing while they are locked', async () => {
+    await addWallet("bitcoincash", "kept", hdWalletId(mnemonic, "mainnet"));
+    const live = cacheKeyOf(mnemonic, "mainnet");
+    const orphan = cacheKeyOf(otherMnemonic, "mainnet");
+    await turnOnEncryption("a password");
+    await seedCache([[live, { a: 1 }], [orphan, { a: 2 }]]);
+
+    lockVaults();
+    await expect(pruneDeletedWalletCaches()).rejects.toThrow();
+    expect(await cacheKeys()).toHaveLength(2);
+
+    await unlockVault("a password");
+    await pruneDeletedWalletCaches();
+    expect(await cacheKeys()).toEqual([live]);
   });
 
   // testnet4 is registered by the app, not built into the library: a prune that does not read its

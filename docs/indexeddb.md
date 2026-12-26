@@ -28,9 +28,11 @@ and delete-all flows still open these databases directly.
 
 ## Encrypted wallets
 
-Not used by the app yet. `utils/wallet/encryptedStorage.ts` wraps the library's wallet storage and
+Optional, turned on in the menu. `utils/wallet/encryptedStorage.ts` wraps the library's wallet storage and
 encrypts the wallet ids; names stay readable. A random data key encrypts the rows, and the password
 encrypts that key in a database of its own, `cashonize-vault` (`utils/wallet/walletVault.ts`).
+`stores/encryptionStore.ts` asks for the password before the first wallet loads, then finishes a
+conversion that was cut short.
 
 - An encrypted row is `enc1:<key id>:<iv and ciphertext>` and opens only under its own name in its
   own database, so renaming a wallet has to encrypt it again.

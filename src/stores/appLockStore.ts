@@ -1,10 +1,11 @@
 // The app lock: an optional PIN asked when the app opens, after it sat in the background, and
 // before what moves funds or shows the seed phrase.
-import { computed, ref } from 'vue'
+import { computed, ref, type Component } from 'vue'
 import { defineStore } from 'pinia'
 import { Dialog } from 'quasar'
 import { freeAttempts, makePinRecord, maxDelayMs, pinMatches, retryDelayMs, type PinRecord } from 'src/utils/appLock'
 import { biometricsSupported, verifyBiometrics } from 'src/utils/biometrics'
+import { useEncryptionStore } from 'src/stores/encryptionStore'
 import { i18n } from 'src/boot/i18n'
 const { t } = i18n.global
 
@@ -14,12 +15,15 @@ const biometricsKey = 'appLockBiometrics'
 interface Attempts { failed: number, retryAt: number }
 
 export const useAppLockStore = defineStore('appLock', () => {
+  const encryption = useEncryptionStore()
   const pinRecord = ref<PinRecord | undefined>()
   const storedPin = localStorage.getItem(pinKey)
   if (storedPin) pinRecord.value = JSON.parse(storedPin) as PinRecord
 
   const enabled = computed(() => pinRecord.value !== undefined)
   const locked = ref(enabled.value)
+  // encrypted wallets ask for their password where there is no PIN
+  const asksToConfirm = computed(() => enabled.value || encryption.enabled)
 
   // Unlocking with a fingerprint or face instead of the PIN, an option on top of the PIN
   const biometrics = ref(biometricsSupported && enabled.value && localStorage.getItem(biometricsKey) === 'on')
@@ -85,13 +89,19 @@ export const useAppLockStore = defineStore('appLock', () => {
   }
 
   function lock() {
-    if (enabled.value) locked.value = true
+    if (asksToConfirm.value) locked.value = true
   }
 
   async function unlock(pin: string) {
     const matches = await checkPin(pin)
     if (matches) locked.value = false
     return matches
+  }
+
+  // After the password of the encrypted wallets, which shows the owner is there as well
+  function open() {
+    saveAttempts({ failed: 0, retryAt: 0 })
+    locked.value = false
   }
 
   async function unlockWithBiometrics() {
@@ -105,13 +115,23 @@ export const useAppLockStore = defineStore('appLock', () => {
   // leaving it opens the PIN dialog; changing or removing the lock itself asks for the typed PIN,
   // so a fingerprint enrolled on the device since cannot replace it.
   async function confirmPin(allowBiometrics = true) {
-    if (!enabled.value) return true
+    if (!enabled.value) return encryption.enabled ? await confirmPassword() : true
     // not behind the lock screen, whose own prompt would answer for both
     if (allowBiometrics && !locked.value && await passBiometrics(t('appLock.confirmTitleBiometrics'))) return true
     // loaded here, so the stores asking for a PIN do not import a component
     const { default: pinDialog } = await import('src/components/general/pinDialog.vue')
+    return await askInDialog(pinDialog)
+  }
+
+  // The password of the encrypted wallets, whether or not there is a PIN
+  async function confirmPassword() {
+    const { default: passwordDialog } = await import('src/components/general/passwordDialog.vue')
+    return await askInDialog(passwordDialog)
+  }
+
+  function askInDialog(component: Component) {
     return new Promise<boolean>((resolve) => {
-      Dialog.create({ component: pinDialog })
+      Dialog.create({ component })
         .onOk(() => resolve(true))
         .onCancel(() => resolve(false))
         .onDismiss(() => resolve(false))
@@ -119,7 +139,7 @@ export const useAppLockStore = defineStore('appLock', () => {
   }
 
   return {
-    enabled, locked, biometrics, retryAt, triesLeft,
-    checkPin, setPin, removePin, setBiometrics, lock, unlock, unlockWithBiometrics, confirmPin,
+    enabled, locked, asksToConfirm, biometrics, retryAt, triesLeft,
+    checkPin, setPin, removePin, setBiometrics, lock, unlock, open, unlockWithBiometrics, confirmPin, confirmPassword,
   }
 })

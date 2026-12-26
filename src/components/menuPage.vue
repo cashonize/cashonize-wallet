@@ -15,6 +15,8 @@
   import { menuSectionViewBase } from '../stores/constants'
   import { useIdentitiesStore } from '../stores/identitiesStore'
   import { useAppLockStore } from '../stores/appLockStore'
+  import { useEncryptionStore } from '../stores/encryptionStore'
+  import { vaultDbName } from 'src/utils/wallet/walletVault'
   import { useSettingsStore, removeSettingsMenuKeys } from '../stores/settingsStore'
   import { useWalletconnectStore } from '../stores/walletconnectStore'
   import { useCashconnectStore } from '../stores/cashconnectStore'
@@ -35,6 +37,9 @@
   const store = useStore()
   const identitiesStore = useIdentitiesStore()
   const appLock = useAppLockStore()
+  const encryption = useEncryptionStore()
+  // missing on a page served over plain http
+  const canEncrypt = window.isSecureContext
   const settingsStore = useSettingsStore()
   const walletconnectStore = useWalletconnectStore()
   const cashconnectStore = useCashconnectStore()
@@ -495,6 +500,7 @@
       for (const network of appNetworks) indexedDB.deleteDatabase(walletDbName(network));
       indexedDB.deleteDatabase("ElectrumNetworkProviderCache");
       indexedDB.deleteDatabase("WalletCache");
+      indexedDB.deleteDatabase(vaultDbName);
 
       // WalletConnect session database
       indexedDB.deleteDatabase("WALLET_CONNECT_V2_INDEXED_DB");
@@ -1108,6 +1114,9 @@
           </MenuRow>
           <MenuRow icon="lock" :label="t('appLock.title')" @click="store.changeView(22)">
             <span class="description">{{ appLock.enabled ? t('appLock.on') : t('appLock.off') }}</span>
+          </MenuRow>
+          <MenuRow v-if="canEncrypt" icon="enhanced_encryption" :label="t('encryption.title')" @click="store.changeView(26)">
+            <span class="description">{{ encryption.enabled ? t('appLock.on') : t('appLock.off') }}</span>
           </MenuRow>
         </div>
       </div>

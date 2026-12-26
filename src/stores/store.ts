@@ -2,7 +2,6 @@ import { defineStore } from "pinia"
 import { ref, shallowRef, reactive, computed, watch, toRaw } from 'vue'
 import {
   HDWallet,
-  BaseWallet,
   GAP_SIZE,
   DEPOSIT_BRANCH,
   Config,
@@ -29,7 +28,8 @@ import {
   type TokenBurnRequest,
   decodeHeader,
 } from "@cashonize/bch-wallet-lib"
-import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb"
+import "src/utils/wallet/libraryStorage"
+import { deleteUnreadableWallet } from "src/utils/wallet/encryptedStorage"
 import {
   type BcmrTokenMetadata,
   type TokenList,
@@ -129,12 +129,9 @@ const HISTORY_PAGE = 100;
 // All of it has to be applied before the first wallet is constructed. Wallet
 // creation reads several of these at construction time, and an HD wallet starts
 // address discovery straight away, so anything set later arrives too late.
+// Where it stores its data is set in utils/wallet/libraryStorage.ts.
 
 Config.EnforceCashTokenReceiptAddresses = true;
-// Also where an HD wallet's address cache lives, in the WalletCache database mainnet-js wrote;
-// without it the cache would be in memory only and every open would rediscover the addresses
-Config.UseIndexedDBCache = true;
-BaseWallet.StorageProvider = IndexedDBProvider;
 
 // The servers each network's mode may use, in the order they are tried
 function electrumServers(network: AppNetwork) {
@@ -1160,7 +1157,11 @@ export const useStore = defineStore('store', () => {
     }
     // Delete from every network's database, each with its HD wallet's cache
     for (const network of appNetworks) {
-      await deleteNamedWallet(walletName, walletDbName(network));
+      try {
+        await deleteNamedWallet(walletName, walletDbName(network));
+      } catch (error) {
+        if (!await deleteUnreadableWallet(walletName, walletDbName(network))) throw error;
+      }
     }
     removeTxNotes(walletName);
     removeTransactionIndex(walletName);

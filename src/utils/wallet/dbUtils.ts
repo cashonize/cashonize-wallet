@@ -1,5 +1,6 @@
 import { pruneWalletCaches } from "@cashonize/bch-wallet-lib"
 import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb"
+import { EncryptedStorageProvider } from "src/utils/wallet/encryptedStorage"
 import type { WalletDbEntryI } from "@cashonize/bch-wallet-lib"
 import { appNetworks, walletDbName, type AppNetwork } from "src/utils/wallet/networks"
 
@@ -17,8 +18,8 @@ export interface WalletInfo {
 
 // Every network's stored wallets, read once per database. The library has no wallet listing above
 // the storage provider, so this uses its getWallets().
-async function storedWalletsPerNetwork(): Promise<{ network: AppNetwork; wallets: WalletDbEntryI[] }[]> {
-  const databases = appNetworks.map(network => ({ network, db: new IndexedDBProvider(walletDbName(network)) }));
+async function storedWalletsPerNetwork(Provider: typeof IndexedDBProvider | typeof EncryptedStorageProvider = IndexedDBProvider): Promise<{ network: AppNetwork; wallets: WalletDbEntryI[] }[]> {
+  const databases = appNetworks.map(network => ({ network, db: new Provider(walletDbName(network)) }));
   await Promise.all(databases.map(({ db }) => db.init()));
   try {
     return await Promise.all(databases.map(async ({ network, db }) => ({ network, wallets: await db.getWallets() })));
@@ -40,10 +41,11 @@ export async function getAllWalletsWithNetworkInfo(): Promise<WalletInfo[]> {
 }
 
 // Every wallet's stored id, from every network's database. The prune needs these to work out which
-// caches still belong to a wallet: an id missing here has its cache deleted.
+// caches still belong to a wallet: an id missing here has its cache deleted. So it throws when an
+// encrypted wallet cannot be read, and nothing is pruned.
 async function getAllStoredWalletIds(): Promise<string[]> {
   const storedIds: string[] = [];
-  for (const { wallets } of await storedWalletsPerNetwork()) {
+  for (const { wallets } of await storedWalletsPerNetwork(EncryptedStorageProvider)) {
     for (const walletEntry of wallets) {
       if (walletEntry.wallet) storedIds.push(walletEntry.wallet);
     }

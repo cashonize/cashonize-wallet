@@ -20,6 +20,7 @@
   import addressConverterView from 'src/components/tools/addressConverter.vue'
   import faqPageView from 'src/components/faqPage.vue'
   import appLockView from 'src/components/settings/appLock.vue'
+  import walletEncryptionView from 'src/components/settings/walletEncryption.vue'
   import receivePaymentView from 'src/components/receivePayment.vue'
   import sendPaymentView from 'src/components/sendPayment.vue'
   import hdAddressesView from 'src/components/hdAddresses.vue'
@@ -38,6 +39,7 @@
   import { menuSectionViewBase } from 'src/stores/constants'
   import { useIdentitiesStore } from 'src/stores/identitiesStore'
   import { useSettingsStore } from 'src/stores/settingsStore'
+  import { useEncryptionStore } from 'src/stores/encryptionStore'
   import { Dialog } from 'quasar'
   import IdentitiesFoundDialog from 'src/components/general/identitiesFoundDialog.vue'
   import AndroidBackupNoticeDialog from 'src/components/general/androidBackupNoticeDialog.vue'
@@ -104,6 +106,7 @@
       case 23: return sendPaymentView;
       case 24: return networkStatusView;
       case 25: return priceChartView;
+      case 26: return walletEncryptionView;
       default: return walletOnboardingView; // undefined or 0 shows onboarding
     }
   });
@@ -127,12 +130,14 @@
   for (const network of appNetworks) {
     if (await namedWalletExists(walletToLoad, walletDbName(network))) walletNetworks.push(network);
   }
-  let walletExists = walletNetworks.length > 0;
+  // one that cannot be decrypted would keep the app from opening
+  const { unreadable } = useEncryptionStore();
+  let walletExists = walletNetworks.length > 0 && !unreadable.includes(walletToLoad);
 
   // If active wallet doesn't exist somehow, try to fall back to any existing wallet
   if (!walletExists) {
     const allWallets = await getAllWalletsWithNetworkInfo();
-    const fallbackWallet = allWallets[0];
+    const fallbackWallet = allWallets.find(({ name }) => !unreadable.includes(name));
     if (fallbackWallet) {
       walletToLoad = fallbackWallet.name;
       walletNetworks = fallbackWallet.networks;

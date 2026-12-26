@@ -64,8 +64,8 @@ export function confirmSend(summary: SendSummary): Promise<boolean> {
 }
 
 export function notifySending(message?: string){
-  // with the app lock on the PIN is asked first, and nothing is being sent yet
-  if (useAppLockStore().enabled) return
+  // the PIN or password is asked first, and nothing is being sent yet
+  if (useAppLockStore().asksToConfirm) return
   Notify.create({
     spinner: true,
     message: message ?? t('common.status.sending'),

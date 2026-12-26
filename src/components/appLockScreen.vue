@@ -1,20 +1,41 @@
 <script setup lang="ts">
   // What the app shows while locked: it lies over everything, dialogs and notifications included
-  import { onMounted, onUnmounted, ref } from 'vue'
+  import { computed, onMounted, onUnmounted, ref } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { useAppLockStore } from 'src/stores/appLockStore'
+  import { useEncryptionStore } from 'src/stores/encryptionStore'
   import PinEntry from './general/PinEntry.vue'
+  import PasswordEntry from './general/PasswordEntry.vue'
   import HeaderLogo from './general/headerLogo.vue'
   const appLock = useAppLockStore()
+  const encryption = useEncryptionStore()
   const { t } = useI18n()
 
   const screen = ref<HTMLElement>()
-  const pinEntry = ref<InstanceType<typeof PinEntry>>()
+  const entry = ref<{ focus: () => void }>()
   const showForgot = ref(false)
+
+  // Encrypted wallets need their password once per start; after that a PIN is enough
+  const asksPassword = computed(() => encryption.enabled && (!encryption.opened || !appLock.enabled))
+  // A wallet another tab encrypted while encryption was turned off and on again opens with the
+  // password from before only
+  const asksEarlier = ref(false)
+  async function unlockWithPassword(password: string) {
+    const firstTime = !encryption.opened
+    if (!await encryption.unlock(password)) return false
+    if (firstTime && encryption.needEarlierPassword.length > 0) asksEarlier.value = true
+    else appLock.open()
+    return true
+  }
+  async function unlockEarlier(password: string) {
+    const opened = await encryption.unlockEarlier(password)
+    if (encryption.needEarlierPassword.length === 0) appLock.open()
+    return opened
+  }
 
   // the PIN field takes over when the prompt is left without passing it
   async function tryBiometrics() {
-    if (!await appLock.unlockWithBiometrics()) pinEntry.value?.focus()
+    if (!await appLock.unlockWithBiometrics()) entry.value?.focus()
   }
 
   // Everything else on the page is made inert while the screen shows, a dialog opened meanwhile
@@ -37,9 +58,9 @@
     makeOthersInert()
     observer.observe(document.body, { childList: true })
     // only now, as an open dialog's focus trap took the focus back until it was made inert
-    pinEntry.value?.focus()
+    entry.value?.focus()
     document.addEventListener('keydown', keepKeys, true)
-    if (appLock.biometrics) void tryBiometrics()
+    if (appLock.biometrics && !asksPassword.value) void tryBiometrics()
   })
   onUnmounted(() => {
     observer.disconnect()
@@ -50,19 +71,32 @@
 
 <template>
   <Teleport to="body">
-  <div ref="screen" class="lock-screen" @click.self="pinEntry?.focus()">
+  <div ref="screen" class="lock-screen" @click.self="entry?.focus()">
     <HeaderLogo />
     <div class="lock-card">
       <span class="lock-badge"><q-icon name="lock" size="28px" /></span>
-      <div class="lock-title">{{ t('appLock.lockedTitle') }}</div>
-      <PinEntry ref="pinEntry" :check="appLock.unlock" :submit-label="t('appLock.unlockButton')" />
-      <button v-if="appLock.biometrics" type="button" class="plain-button lock-link lock-biometrics" @click="tryBiometrics()">
+      <template v-if="asksEarlier">
+        <div class="lock-title">{{ t('encryption.earlierTitle', { wallets: encryption.needEarlierPassword.join(', ') }) }}</div>
+        <PasswordEntry
+          key="earlier" ref="entry" :check="unlockEarlier" :submit-label="t('appLock.unlockButton')"
+          :cancel-label="t('encryption.skip')" @cancel="appLock.open()"
+        />
+      </template>
+      <template v-else-if="asksPassword">
+        <div class="lock-title">{{ t('encryption.lockedTitle') }}</div>
+        <PasswordEntry key="password" ref="entry" :check="unlockWithPassword" :submit-label="t('appLock.unlockButton')" />
+      </template>
+      <template v-else>
+        <div class="lock-title">{{ t('appLock.lockedTitle') }}</div>
+        <PinEntry ref="entry" :check="appLock.unlock" :submit-label="t('appLock.unlockButton')" />
+      </template>
+      <button v-if="appLock.biometrics && !asksPassword" type="button" class="plain-button lock-link lock-biometrics" @click="tryBiometrics()">
         <q-icon name="fingerprint" size="20px" /> {{ t('appLock.useBiometrics') }}
       </button>
     </div>
     <div class="lock-forgot">
-      <button type="button" class="plain-button lock-link lock-forgot-link" :aria-expanded="showForgot" @click="showForgot = !showForgot">{{ t('appLock.forgotPin') }}</button>
-      <div v-if="showForgot" class="description">{{ t('appLock.forgotPinHint') }}</div>
+      <button type="button" class="plain-button lock-link lock-forgot-link" :aria-expanded="showForgot" @click="showForgot = !showForgot">{{ asksPassword ? t('encryption.forgotPassword') : t('appLock.forgotPin') }}</button>
+      <div v-if="showForgot" class="description">{{ asksPassword ? t('encryption.forgotPasswordHint') : t('appLock.forgotPinHint') }}</div>
     </div>
   </div>
   </Teleport>

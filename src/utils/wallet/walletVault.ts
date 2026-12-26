@@ -8,6 +8,12 @@ export const vaultDbName = 'cashonize-vault'
 const storeName = 'keys'
 const passwordIterations = 600_000
 
+// Whoever copies the storage can try passwords without limit, so a PIN is not enough
+export const passwordMinLength = 12
+export function isStrongPassword(password: string): boolean {
+  return password.length >= passwordMinLength && !/^\d+$/.test(password)
+}
+
 interface VaultRecord {
   keyId: string
   version: 1
@@ -33,6 +39,15 @@ export class VaultKeyMissingError extends Error {
 export class NewerFormatError extends Error {
   override name = 'NewerFormatError'
   constructor() { super('Encrypted by a newer version of the app') }
+}
+
+export interface FailedWallet { wallet: string, error: unknown, readable: boolean }
+
+export class WalletConversionError extends Error {
+  override name = 'WalletConversionError'
+  constructor(readonly failed: FailedWallet[]) {
+    super(`Not converted: ${failed.map(({ wallet }) => wallet).join(', ')}`)
+  }
 }
 
 export interface VaultKey { keyId: string, key: CryptoKey }
