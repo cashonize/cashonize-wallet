@@ -2269,10 +2269,11 @@
       "nft": "um NFT",
       "created": "criada em {date}",
       "heldBackCoin": "Seu UTXO de identidade fica fora dos envios normais deste app, então nada aqui o gasta por acidente, e qualquer reserva de tokens nele aparece como retida na lista de tokens. Outras carteiras com a mesma seed ainda podem gastá-lo. | Seus UTXOs de identidade ficam fora dos envios normais deste app, então nada aqui os gasta por acidente, e qualquer reserva de tokens neles aparece como retida na lista de tokens. Outras carteiras com a mesma seed ainda podem gastá-los.",
-      "heldBackKey": "Sua AuthKey fica fora dos envios normais deste app, então nada aqui a gasta por acidente. Outras carteiras com a mesma seed ainda podem gastá-la. | Suas AuthKeys ficam fora dos envios normais deste app, então nada aqui as gasta por acidente. Outras carteiras com a mesma seed ainda podem gastá-las.",
-      "heldBackMixed": "Seus UTXOs de identidade, ou as AuthKeys que os controlam, ficam fora dos envios normais deste app, então nada aqui os gasta por acidente, e qualquer reserva de tokens neles aparece como retida na lista de tokens. Outras carteiras com a mesma seed ainda podem gastá-los.",
-      "view": "Ver identidades de token",
-      "authKey": "uma AuthKey"
+      "view": "Ver identidade de token | Ver identidades de token",
+      "authKey": "NFT AuthKey",
+      "keyManages": "Esta carteira tem o NFT AuthKey deste token. Quem tiver este NFT gerencia a identidade do token: seu nome, ícone e outros metadados. | Esta carteira tem os NFTs AuthKey destes tokens. Quem tiver um desses NFTs gerencia a identidade do seu token: o nome, o ícone e outros metadados.",
+      "keyManagesWithSupply": "Esta carteira tem o NFT AuthKey deste token. Quem tiver este NFT gerencia a identidade do token: seu nome, ícone e outros metadados, e seu suprimento não emitido.",
+      "heldMixed": "Algumas são gerenciadas por quem tiver o seu NFT AuthKey, que está nesta carteira. Os UTXOs de identidade das outras ficam fora dos envios normais deste app, então nada aqui os gasta por acidente. Outras carteiras com a mesma seed ainda podem gastá-los."
     },
     "locationLabel": "No endereço:",
     "locationScriptLabel": "Bloqueado por script:",

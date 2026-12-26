@@ -8,10 +8,10 @@
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { formatBch, formatTimestamp, truncateHash } from 'src/utils/utils'
 
-  // Shown whenever the wallet held back identities the user never listed. It interrupts the
-  // wallet at open with good news, so it says the least that is true: which token, why it is
-  // this wallet's, and that nothing here will spend the coin by accident. The details live on the
-  // page the primary button opens.
+  // Shown whenever the wallet found identities the user never listed. It interrupts with good news,
+  // so it says the least that is true: which token, what the wallet holds of it and what that is
+  // for, and that an identity UTXO is kept out of sends. The details live on the card the primary
+  // button opens.
   const props = defineProps<{
     ids: string[], // categories
     sources: Record<string, FoundSource>, // how each came to be this wallet's
@@ -21,7 +21,7 @@
     ...useDialogPluginComponent.emits
   ])
 
-  const { dialogRef, onDialogHide, onDialogOK } = useDialogPluginComponent()
+  const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } = useDialogPluginComponent()
   const { t } = useI18n()
   const store = useStore()
   const identitiesStore = useIdentitiesStore()
@@ -54,6 +54,7 @@
       iconUrl: settingsStore.disableTokenIcons ? undefined : store.tokenIconUrl(id),
       fungibleSupply: identity?.fungibleSupply ?? false,
       viaAuthKey,
+      hasReserve: (identity?.identityOutput?.token?.amount ?? 0n) > 0n,
       carries,
       created,
       bch: heldUtxo && heldUtxo.satoshis >= notableBchSats ? formatBch(heldUtxo.satoshis, store.network) : undefined,
@@ -65,22 +66,25 @@
   const title = computed(() => allArrived.value
     ? t('identities.found.titleArrived', props.ids.length)
     : t('identities.found.title', props.ids.length))
-  // What holding the identity lets the wallet do, and only for the ones held outright: what an
-  // AuthKey can do is the card's to explain, next to the covenant it opens.
+  // What holding the identity lets the wallet do, for the ones held outright
   const capability = computed(() => {
     if (!heldHere.value.length) return undefined
-    if (heldHere.value.length === 1 && heldHere.value[0]!.fungibleSupply) return t('identities.found.capabilityWithSupply')
-    return t('identities.found.capability', heldHere.value.length)
+    if (props.ids.length === 1 && heldHere.value[0]!.fungibleSupply) return t('identities.found.capabilityWithSupply')
+    return t('identities.found.capability', props.ids.length)
   })
-  // the UTXOs are kept out of sends, or the AuthKeys; a mixed list says both
-  const heldBack = computed(() => {
-    if (!heldHere.value.length) return t('identities.found.heldBackKey', props.ids.length)
-    if (heldHere.value.length < props.ids.length) return t('identities.found.heldBackMixed')
+  // the identity UTXOs are kept out of sends; an AuthKey is not, and is said to be what manages the
+  // token instead, since it looks like any other NFT
+  const holding = computed(() => {
+    if (!heldHere.value.length) {
+      if (entries.value.length === 1 && entries.value[0]!.hasReserve) return t('identities.found.keyManagesWithSupply')
+      return t('identities.found.keyManages', props.ids.length)
+    }
+    if (heldHere.value.length < props.ids.length) return t('identities.found.heldMixed')
     return t('identities.found.heldBackCoin', props.ids.length)
   })
   // Joined here rather than in the template: a space beside an interpolation is the last child
   // of its element, which Vue's whitespace condensing drops, running the two sentences together.
-  const summary = computed(() => [capability.value, heldBack.value].filter(Boolean).join(' '))
+  const summary = computed(() => [capability.value, holding.value].filter(Boolean).join(' '))
 </script>
 
 <template>
@@ -107,8 +111,8 @@
         </div>
         <div>{{ summary }}</div>
         <div class="found-actions">
-          <input type="button" class="primaryButton" :value="t('identities.found.view')" @click="onDialogOK({ learn: false })">
-          <input type="button" :value="t('identities.learn.link')" @click="onDialogOK({ learn: true })">
+          <input type="button" class="primaryButton" :value="t('identities.found.view', ids.length)" @click="onDialogOK()">
+          <input type="button" :value="t('common.actions.dismiss')" @click="onDialogCancel">
         </div>
       </fieldset>
     </q-card>

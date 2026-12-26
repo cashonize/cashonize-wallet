@@ -2269,10 +2269,11 @@
       "nft": "an NFT",
       "created": "created {date}",
       "heldBackCoin": "Its identity UTXO is kept out of normal sends from this app, so nothing here spends it by accident, and any token reserve on it shows as held back in the token list. Other wallets on the same seed can still spend it. | Their identity UTXOs are kept out of normal sends from this app, so nothing here spends them by accident, and any token reserve on them shows as held back in the token list. Other wallets on the same seed can still spend them.",
-      "heldBackKey": "Its AuthKey is kept out of normal sends from this app, so nothing here spends it by accident. Other wallets on the same seed can still spend it. | Their AuthKeys are kept out of normal sends from this app, so nothing here spends them by accident. Other wallets on the same seed can still spend them.",
-      "heldBackMixed": "Their identity UTXOs, or the AuthKeys that control them, are kept out of normal sends from this app, so nothing here spends them by accident, and any token reserve on them shows as held back in the token list. Other wallets on the same seed can still spend them.",
-      "view": "View token identities",
-      "authKey": "an AuthKey"
+      "view": "View token identity | View token identities",
+      "authKey": "AuthKey NFT",
+      "keyManages": "This wallet holds the AuthKey NFT for this token. Whoever holds this NFT manages the token's identity: its name, icon and other metadata. | This wallet holds the AuthKey NFTs for these tokens. Whoever holds such an NFT manages the identity of its token: the name, icon and other metadata.",
+      "keyManagesWithSupply": "This wallet holds the AuthKey NFT for this token. Whoever holds this NFT manages the token's identity: its name, icon and other metadata, and its unissued supply.",
+      "heldMixed": "Some are managed by whoever holds their AuthKey NFT, which is in this wallet. The identity UTXOs of the others are kept out of normal sends from this app, so nothing here spends them by accident. Other wallets on the same seed can still spend them."
     },
     "locationLabel": "At address:",
     "locationScriptLabel": "Locked by script:",

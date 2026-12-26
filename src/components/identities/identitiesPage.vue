@@ -239,6 +239,13 @@
     if (requested) openRequestedCard(requested.category, requested.action);
     void reloadIdentities();
   });
+  // Asked for while the page is already open, by the dialog on an identity found meanwhile: nothing
+  // activates it then. Sync, so that a request made on the way here is still left to the activation.
+  watch(() => identitiesStore.cardRequested, (requested) => {
+    if (!requested || store.displayView !== 19) return;
+    identitiesStore.takeCardRequest();
+    openRequestedCard(requested.category, requested.action);
+  }, { flush: 'sync' });
   // The view is kept alive across navigation, so a different wallet's form input must not linger
   watch(() => store._wallet, () => {
     categoryInput.value = "";

@@ -922,6 +922,7 @@ export const useStore = defineStore('store', () => {
       // included; notifying only when coins were added or removed would stop confirmations reaching dApps
       notifyCashConnectOfCoins();
       if (added.length || removed.length) void refreshMaxAmountToSend();
+      void useIdentitiesStore().checkArrivedAuthKeys(added);
       // a change without coins added or removed is a confirmation or a reconnect, which the history shows
       const [history] = await Promise.all([
         updateWalletHistory(),

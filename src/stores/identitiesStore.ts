@@ -5,6 +5,7 @@
 // and deciding which coin that is, is this one's.
 
 import { defineStore } from "pinia"
+import type { Utxo } from "@cashonize/bch-wallet-lib"
 import { computed, ref, watch } from 'vue'
 import { useStore } from "./store"
 import { useSettingsStore } from "./settingsStore"
@@ -165,7 +166,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return listed;
   }
 
-  // What the wallet held back without being asked, for the dialog that names each and says how it
+  // What the wallet listed without being asked, for the dialog that names each and says how it
   // came to be this wallet's. Set after the resolve, so the dialog can say what each carries;
   // announcements close together accumulate into the one dialog the wallet page opens.
   const announcement = ref<{ ids: string[]; sources: Record<string, FoundSource> } | undefined>(undefined);
@@ -184,7 +185,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     announcement.value = undefined;
     return pending;
   }
-  // the dialog's Learn more opens the page on its learn text; the page takes the request on its visit
+  // a Learn more elsewhere opens the page on its learn text; the page takes the request on its visit
   let learnRequested = false;
   function requestLearn() { learnRequested = true; }
   function takeLearnRequest() {
@@ -194,11 +195,11 @@ export const useIdentitiesStore = defineStore('identities', () => {
   }
   // The token list points at one identity's card rather than at the page: an AuthKey row is a
   // pointer to what the identities page already does, so it lands where the work happens.
-  let cardRequested: { category: string; action?: CardAction } | undefined;
-  function requestIdentityCard(category: string, action?: CardAction) { cardRequested = { category, ...(action ? { action } : {}) }; }
+  const cardRequested = ref<{ category: string; action?: CardAction } | undefined>(undefined);
+  function requestIdentityCard(category: string, action?: CardAction) { cardRequested.value = { category, ...(action ? { action } : {}) }; }
   function takeCardRequest() {
-    const requested = cardRequested;
-    cardRequested = undefined;
+    const requested = cardRequested.value;
+    cardRequested.value = undefined;
     return requested;
   }
 
@@ -749,7 +750,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
       }
       if (mainStore.walletSwitchedSince(initializationAtStart)) return;
       followedTokenIdentities.value = next;
-      followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
+      // an arrived AuthKey is looked up beside what following holds, and says nothing about the rest
+      if (scope !== 'keys' || !settingsStore.followTokenIdentities) {
+        followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
+      }
       const answeredAt = Date.now();
       for (const category of answeredCategories) followedAnsweredAt.set(category, answeredAt);
       if (scope !== 'keys') trackIdentityUpdates(resolved.filter(identity => next.includes(identity)), true);
@@ -823,6 +827,33 @@ export const useIdentitiesStore = defineStore('identities', () => {
       console.error("Failed to look up the wallet's identities:", error);
       if (mainStore.walletSwitchedSince(initializationAtStart)) return;
       openCheckError.value = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  // An AuthKey reaching the wallet while it is open, one a creation in CashTokens Studio just minted
+  // say, or one coming back from an operation there on a new outpoint. Chaingraph can be behind the
+  // electrum server that reported the coin, so a key it does not place yet is asked about again; an
+  // NFT that only looks like a key never is placed, which the few tries bound.
+  const arrivedKeyRetriesMs = [3_000, 15_000, 60_000];
+  async function checkArrivedAuthKeys(added: Utxo[]) {
+    const initializationAtStart = mainStore.currentInitializationNumber();
+    const keyCategories = added.flatMap(utxo => {
+      const category = utxo.token?.category;
+      return category && isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT) ? [category] : [];
+    });
+    if (!keyCategories.length) return;
+    const placed = () => keyCategories.every(category => identitiesGuardedByKey(category).length > 0);
+    try {
+      for (const retryAfterMs of [...arrivedKeyRetriesMs, undefined]) {
+        await refreshIdentities();
+        if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+        if (!placed()) await followTokenIdentities('keys');
+        if (retryAfterMs === undefined || placed()) return;
+        await new Promise(resolve => setTimeout(resolve, retryAfterMs));
+        if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+      }
+    } catch (error) {
+      console.error("Failed to look up the identity of an arrived AuthKey:", error);
     }
   }
 
@@ -1008,6 +1039,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     takeAnnouncement,
     requestLearn,
     takeLearnRequest,
+    cardRequested,
     requestIdentityCard,
     takeCardRequest,
     identityCardFor,
@@ -1025,6 +1057,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     startFollowingTokenIdentities,
     openCheckError,
     runChecksOnOpen,
+    checkArrivedAuthKeys,
     fetchMetadataFor,
     fetchPublishedMetadataOfTokens,
     detectWalletIdentities, // only runChecksOnOpen calls it; exposed so the tests can hand it a walk

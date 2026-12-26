@@ -158,8 +158,11 @@ The page has two tabs, the identities this wallet follows and the ones it contro
 the followed, where a token holder's are, and only on the controlled when it has just found
 some; it never moves the user afterwards. Watched identities reserve nothing and are on the
 follow tab; the followed token identities are a collapsed group below them. Whenever the wallet
-holds something back the user did not ask it to, a coin found in its history, a key, a
-promotion, it says so in a dialog naming the token and why it is this wallet's. A watched
+lists something the user did not ask it to, a coin found in its history, a key, a
+promotion, it says so in a dialog naming the token and what the wallet holds of it. That happens at
+open and on the page's visit, and for a Studio key also as it arrives, so the dialog follows the
+creation it is about; a Chaingraph instance that has yet to see the genesis is asked again a few
+times over the next minute or so. A watched
 identity whose authhead arrives is told as an arrival, across restarts: the resolve keeps which
 listed identities were held elsewhere last time.
 

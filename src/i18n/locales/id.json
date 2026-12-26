@@ -2269,10 +2269,11 @@
       "nft": "NFT",
       "created": "dibuat {date}",
       "heldBackCoin": "UTXO identitasnya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini, dan cadangan token di dalamnya ditampilkan sebagai ditahan di daftar token. Dompet lain dengan seed yang sama masih dapat membelanjakannya. | UTXO identitasnya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini, dan cadangan token di dalamnya ditampilkan sebagai ditahan di daftar token. Dompet lain dengan seed yang sama masih dapat membelanjakannya.",
-      "heldBackKey": "AuthKey-nya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini. Dompet lain dengan seed yang sama masih dapat membelanjakannya. | AuthKey-nya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini. Dompet lain dengan seed yang sama masih dapat membelanjakannya.",
-      "heldBackMixed": "UTXO identitasnya, atau AuthKey yang mengendalikannya, dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini, dan cadangan token di dalamnya ditampilkan sebagai ditahan di daftar token. Dompet lain dengan seed yang sama masih dapat membelanjakannya.",
-      "view": "Lihat identitas token",
-      "authKey": "AuthKey"
+      "view": "Lihat identitas token | Lihat identitas token",
+      "authKey": "NFT AuthKey",
+      "keyManages": "Dompet ini memegang NFT AuthKey untuk token ini. Siapa pun yang memegang NFT ini mengelola identitas token: nama, ikon, dan metadata lainnya. | Dompet ini memegang NFT AuthKey untuk token-token ini. Siapa pun yang memegang NFT semacam itu mengelola identitas tokennya: nama, ikon, dan metadata lainnya.",
+      "keyManagesWithSupply": "Dompet ini memegang NFT AuthKey untuk token ini. Siapa pun yang memegang NFT ini mengelola identitas token: nama, ikon, dan metadata lainnya, serta pasokan yang belum diterbitkan.",
+      "heldMixed": "Sebagian dikelola oleh siapa pun yang memegang NFT AuthKey-nya, yang ada di dompet ini. UTXO identitas yang lainnya dijauhkan dari pengiriman normal dari aplikasi ini, sehingga tidak ada yang membelanjakannya secara tidak sengaja di sini. Dompet lain dengan seed yang sama masih dapat membelanjakannya."
     },
     "locationLabel": "Di alamat:",
     "locationScriptLabel": "Dikunci oleh script:",

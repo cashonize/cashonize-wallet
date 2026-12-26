@@ -963,6 +963,53 @@ describe('auth reservations follow the authchain', () => {
     expect(store.spendableUtxos).toEqual([nft])
   })
 
+  // Minted in CashTokens Studio while the wallet is open, with Chaingraph yet to see the genesis: the
+  // key's category still resolves to the coin the genesis spent
+  it('announces an AuthKey that arrives once Chaingraph has caught up, and asks no more after that', async () => {
+    vi.useFakeTimers()
+    try {
+      const keyCategory = '1122334455667788'.repeat(4)
+      stubAuthheadQueries({ [keyCategory]: keyCategory }, { [keyCategory]: ownOutput })
+      const key = authKeyUtxo(keyCategory)
+      const { store, identitiesStore } = await startStore([key])
+      store.tokenList = [{ category: keyCategory, amount: 0n }]
+
+      const checking = identitiesStore.checkArrivedAuthKeys([key])
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(identitiesStore.announcement).toBeUndefined()
+
+      const guarded = guardedOutput(keyCategory, categoryA, '50')
+      stubAuthheadQueries(
+        { [keyCategory]: authheadA, [categoryA]: authheadA },
+        { [keyCategory]: guarded, [categoryA]: guarded },
+        { [keyCategory]: guardGenesis(keyCategory, '00') },
+      )
+      await vi.advanceTimersByTimeAsync(5_000)
+      await checking
+
+      expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
+      expect(vi.getTimerCount()).toBe(0)
+
+      // back from an operation on a new outpoint: known, and not announced again
+      identitiesStore.takeAnnouncement()
+      const returnedKey = { ...key, txid: 'dd'.repeat(32) }
+      store.walletUtxos = [returnedKey]
+      await identitiesStore.checkArrivedAuthKeys([returnedKey])
+      expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(returnedKey)])
+      expect(identitiesStore.announcement).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('looks nothing up for an arriving coin that is no AuthKey', async () => {
+    const collectible = { ...authKeyUtxo(categoryA), token: { category: categoryA, amount: 0n, nft: { commitment: 'ab', capability: 'none' as const } } }
+    const { identitiesStore } = await startStore([collectible])
+    vi.stubGlobal('fetch', vi.fn())
+    await identitiesStore.checkArrivedAuthKeys([collectible, utxo(authheadA, 0)])
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+  })
+
   // The indexer can be a day behind a token made minutes ago, whose file is already published
   const publishedToken = { '2024-01-01T00:00:00.000Z': { name: 'Super Trophy', token: { category: categoryA, symbol: 'TROPHY', decimals: 2 } } }
   it('names a controlled identity from its own publication when the indexer has no answer', async () => {

@@ -2269,10 +2269,11 @@
       "nft": "un NFT",
       "created": "créée le {date}",
       "heldBackCoin": "Son UTXO d'identité est tenu à l'écart des envois normaux depuis cette application, donc rien ici ne le dépense par accident, et toute réserve de jetons qu'il porte apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours le dépenser. | Leurs UTXO d'identité sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident, et toute réserve de jetons qu'ils portent apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "heldBackKey": "Son AuthKey est tenue à l'écart des envois normaux depuis cette application, donc rien ici ne la dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours la dépenser. | Leurs AuthKeys sont tenues à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "heldBackMixed": "Leurs UTXO d'identité, ou les AuthKeys qui les contrôlent, sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident, et toute réserve de jetons qu'ils portent apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "view": "Voir les identités de jeton",
-      "authKey": "une AuthKey"
+      "view": "Voir l'identité de jeton | Voir les identités de jeton",
+      "authKey": "NFT AuthKey",
+      "keyManages": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées. | Ce portefeuille détient les NFT AuthKey de ces jetons. Qui détient un tel NFT gère l'identité de son jeton : le nom, l'icône et les autres métadonnées.",
+      "keyManagesWithSupply": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées, ainsi que son offre non émise.",
+      "heldMixed": "Certaines sont gérées par qui détient leur NFT AuthKey, qui se trouve dans ce portefeuille. Les UTXO d'identité des autres sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser."
     },
     "locationLabel": "À l'adresse :",
     "locationScriptLabel": "Verrouillé par script :",

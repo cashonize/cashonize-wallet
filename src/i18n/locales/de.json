@@ -2269,10 +2269,11 @@
       "nft": "ein NFT",
       "created": "erstellt am {date}",
       "heldBackCoin": "Ihr Identitäts-UTXO wird in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier ihn versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können ihn weiterhin ausgeben. | Ihre Identitäts-UTXOs werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "heldBackKey": "Ihr AuthKey wird in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier ihn versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können ihn weiterhin ausgeben. | Ihre AuthKeys werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "heldBackMixed": "Ihre Identitäts-UTXOs oder die AuthKeys, die sie kontrollieren, werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "view": "Token-Identitäten anzeigen",
-      "authKey": "ein AuthKey"
+      "view": "Token-Identität anzeigen | Token-Identitäten anzeigen",
+      "authKey": "AuthKey-NFT",
+      "keyManages": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten. | Dieses Wallet hält die AuthKey-NFTs dieser Tokens. Wer einen solchen NFT hält, verwaltet die Identität des zugehörigen Tokens: Name, Icon und weitere Metadaten.",
+      "keyManagesWithSupply": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten sowie die nicht ausgegebene Menge.",
+      "heldMixed": "Einige werden von dem verwaltet, der ihren AuthKey-NFT hält, und dieser ist in diesem Wallet. Die Identitäts-UTXOs der anderen werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben."
     },
     "locationLabel": "An Adresse:",
     "locationScriptLabel": "Durch Skript gesperrt:",

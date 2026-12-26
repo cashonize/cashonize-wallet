@@ -247,8 +247,9 @@
       const taken = identitiesStore.takeAnnouncement();
       if (!taken?.ids.length) return;
       Dialog.create({ component: IdentitiesFoundDialog, componentProps: { ids: taken.ids, sources: taken.sources } })
-        .onOk((payload: { learn: boolean }) => {
-          if (payload.learn) identitiesStore.requestLearn();
+        .onOk(() => {
+          const [category] = taken.ids;
+          if (category && taken.ids.length === 1) identitiesStore.requestIdentityCard(category);
           store.changeView(19);
         });
     }, 500);

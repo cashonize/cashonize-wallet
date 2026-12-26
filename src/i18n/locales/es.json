@@ -2269,10 +2269,11 @@
       "nft": "un NFT",
       "created": "creada el {date}",
       "heldBackCoin": "Su UTXO de identidad se mantiene fuera de los envíos normales desde esta app, así que nada aquí lo gasta por accidente, y cualquier reserva de tokens que lleve aparece como retenida en la lista de tokens. Otras billeteras con la misma semilla aún pueden gastarlo. | Sus UTXO de identidad se mantienen fuera de los envíos normales desde esta app, así que nada aquí los gasta por accidente, y cualquier reserva de tokens que lleven aparece como retenida en la lista de tokens. Otras billeteras con la misma semilla aún pueden gastarlos.",
-      "heldBackKey": "Su AuthKey se mantiene fuera de los envíos normales desde esta app, así que nada aquí la gasta por accidente. Otras billeteras con la misma semilla aún pueden gastarla. | Sus AuthKeys se mantienen fuera de los envíos normales desde esta app, así que nada aquí las gasta por accidente. Otras billeteras con la misma semilla aún pueden gastarlas.",
-      "heldBackMixed": "Sus UTXO de identidad, o las AuthKeys que los controlan, se mantienen fuera de los envíos normales desde esta app, así que nada aquí los gasta por accidente, y cualquier reserva de tokens que lleven aparece como retenida en la lista de tokens. Otras billeteras con la misma semilla aún pueden gastarlos.",
-      "view": "Ver identidades de token",
-      "authKey": "una AuthKey"
+      "view": "Ver identidad de token | Ver identidades de token",
+      "authKey": "NFT AuthKey",
+      "keyManages": "Esta billetera tiene el NFT AuthKey de este token. Quien tenga este NFT gestiona la identidad del token: su nombre, icono y demás metadatos. | Esta billetera tiene los NFT AuthKey de estos tokens. Quien tenga uno de estos NFT gestiona la identidad de su token: el nombre, el icono y demás metadatos.",
+      "keyManagesWithSupply": "Esta billetera tiene el NFT AuthKey de este token. Quien tenga este NFT gestiona la identidad del token: su nombre, icono y demás metadatos, y su suministro no emitido.",
+      "heldMixed": "Algunas las gestiona quien tenga su NFT AuthKey, que está en esta billetera. Los UTXO de identidad de las demás se mantienen fuera de los envíos normales desde esta app, así que nada aquí los gasta por accidente. Otras billeteras con la misma semilla aún pueden gastarlos."
     },
     "locationLabel": "En la dirección:",
     "locationScriptLabel": "Bloqueado por script:",
