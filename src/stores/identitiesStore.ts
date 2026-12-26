@@ -435,6 +435,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
     trackIdentityUpdates(followedTokenIdentities.value ?? [], true);
   }
 
+  function atOwnAddress(identity: IdentityState) {
+    return !!identity.identityOutput && mainStore.ownsLockingBytecode(identity.identityOutput.lockingBytecode);
+  }
+
   // Re-resolved rather than restored: an authhead moves to a new outpoint whenever the metadata is
   // updated elsewhere. One owner for both the list and the 'auth' reservations rewritten from it.
   // Returns the identities that were watched at the last complete resolve and are now held here,
@@ -465,7 +469,13 @@ export const useIdentitiesStore = defineStore('identities', () => {
       for (const identity of resolved) {
         if (heldStatuses.includes(identity.status) && watchedIdentities.value.includes(identity.category)) newlyHeldIdentities.push(identity.category);
       }
-      const watched = resolved.filter(identity => identity.status === 'notHeld').map(identity => identity.category);
+      // Chaingraph or the wallet's own coins can be behind right after an operation made here, which
+      // reads as held elsewhere while the output sits at this wallet's address: such an identity
+      // stays as it was, or its next resolve would tell it as an arrival
+      const watched = resolved
+        .filter(identity => identity.status === 'notHeld')
+        .filter(identity => !atOwnAddress(identity) || watchedIdentities.value.includes(identity.category))
+        .map(identity => identity.category);
       watchedIdentities.value = saveIdentityList('watched', ...walletKey(), watched);
     }
     // the checks answer for one publication, by position in its locations: once the publication

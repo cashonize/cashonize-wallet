@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { Utxo } from '@cashonize/bch-wallet-lib'
-import { binToHex, cashAddressToLockingBytecode, encodeCashAddress, hexToBin, sha256, utf8ToBin } from '@bitauth/libauth'
+import { binToHex, cashAddressToLockingBytecode, encodeCashAddress, hexToBin, lockingBytecodeToCashAddress, sha256, utf8ToBin } from '@bitauth/libauth'
 
 import {
   localStorageMock,
@@ -22,6 +22,14 @@ const authheadA = '00112233445566778899aabbccddeeff'.repeat(2)
 const authheadB = 'ffeeddccbbaa99887766554433221100'.repeat(2)
 const movedAuthheadA = 'aabb'.repeat(16)
 
+// an address of the wallet, and the identity output as the chain reports it there
+const ownLockingBytecode = '76a914' + '99'.repeat(20) + '88ac'
+const ownAddress = (lockingBytecodeToCashAddress({ bytecode: hexToBin(ownLockingBytecode), prefix: 'bitcoincash' }) as { address: string }).address
+const ownOutput = {
+  locking_bytecode: `\\x${ownLockingBytecode}`, value_satoshis: '1000', token_category: null,
+  fungible_token_amount: null, nonfungible_token_capability: null, nonfungible_token_commitment: null,
+}
+
 function createMockWallet() {
   return {
     ...mockMainnetWallet,
@@ -29,6 +37,7 @@ function createMockWallet() {
     getUtxos: vi.fn().mockResolvedValue([]),
     getMaxAmountToSend: vi.fn().mockResolvedValue(0n),
     getRawHistory: vi.fn().mockResolvedValue([]),
+    hasAddress: (address: string) => address === ownAddress,
   }
 }
 
@@ -1005,6 +1014,47 @@ describe('auth reservations follow the authchain', () => {
     identitiesStore.announcement = undefined
     await identitiesStore.refreshIdentities()
     expect(identitiesStore.announcement).toBeUndefined()
+  })
+
+  // Chaingraph can still name the output the wallet's own transaction just spent: held elsewhere by
+  // the look of it, but at this wallet's address, so the next resolve has no arrival to tell
+  it('tells no arrival when Chaingraph was behind a creation or an update made here', async () => {
+    stubAuthheadQueries({ [categoryA]: categoryA }, { [categoryA]: ownOutput })
+    const created = utxo(authheadA, 0)
+    const { store, identitiesStore } = await startStore([created])
+    store.wallet.getUtxos = () => Promise.resolve([created])
+    await identitiesStore.listCreatedIdentity(categoryA, authheadA)
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    expect(identitiesStore.announcement).toBeUndefined()
+
+    // an update moves it to a coin Chaingraph has yet to see
+    store.walletUtxos = [utxo(movedAuthheadA, 0)]
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    expect(identitiesStore.announcement).toBeUndefined()
+  })
+
+  // the other way around: a watched identity sent here, whose coin the wallet has yet to see
+  it('still tells an arrival the wallet saw later than Chaingraph', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    listIdentities([categoryA])
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.announcement).toBeUndefined()
+    store.walletUtxos = [utxo(movedAuthheadA, 0)]
+    await identitiesStore.refreshIdentities()
+
+    expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'arrived' } })
   })
 
   // an incomplete resolve says nothing about where anything is, so it must not turn a watched
