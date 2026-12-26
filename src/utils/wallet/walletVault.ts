@@ -8,6 +8,12 @@ export const vaultDbName = 'cashonize-vault'
 const storeName = 'keys'
 const passwordIterations = 600_000
 
+// Whoever copies the storage can try passwords without limit, so a PIN is not enough
+export const passwordMinLength = 12
+export function isStrongPassword(password: string): boolean {
+  return password.length >= passwordMinLength && !/^\d+$/.test(password)
+}
+
 interface VaultRecord {
   keyId: string
   version: 1
@@ -33,6 +39,25 @@ export class VaultKeyMissingError extends Error {
 export class NewerFormatError extends Error {
   override name = 'NewerFormatError'
   constructor() { super('Encrypted by a newer version of the app') }
+}
+
+export interface FailedWallet {
+  wallet: string
+  dbName: string
+  // the name to show, with the network unless it is mainnet: an older wallet has a row on two
+  label: string
+  error: unknown
+}
+
+export function walletNames(failed: FailedWallet[]): string[] {
+  return failed.map(({ label }) => label)
+}
+
+export class WalletConversionError extends Error {
+  override name = 'WalletConversionError'
+  constructor(readonly failed: FailedWallet[]) {
+    super(`Not converted: ${walletNames(failed).join(', ')}`)
+  }
 }
 
 export interface VaultKey { keyId: string, key: CryptoKey }
@@ -165,6 +190,7 @@ export async function createVault(password: string): Promise<void> {
 // current password returns true: an old one must not pass the app's lock
 export async function unlockVault(password: string): Promise<boolean> {
   const records = await readRecords()
+  if (records.length === 0) throw new VaultKeyMissingError()
   const encryptionOn = records.some(({ active }) => active)
   let opened = false
   for (const record of records) {

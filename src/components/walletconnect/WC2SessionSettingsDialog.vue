@@ -119,7 +119,7 @@
               {{ t('walletConnect.sessionSettings.autoApprovalsHint') }}
               <InfoPopup>
                 <div>{{ t('walletConnect.sessionSettings.autoApprovalsTrustHint') }}</div>
-                <div v-if="appLockStore.enabled" class="info-popup-note">{{ t('walletConnect.sessionSettings.autoApprovalsLockedHint') }}</div>
+                <div v-if="appLockStore.asksToConfirm" class="info-popup-note">{{ t('walletConnect.sessionSettings.autoApprovalsLockedHint') }}</div>
               </InfoPopup>
             </div>
           </div>

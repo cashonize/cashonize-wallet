@@ -4,6 +4,7 @@
   import { useStore } from 'src/stores/store'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { confirmDialog } from 'src/utils/txHelpers'
+  import { caughtErrorToString } from 'src/utils/errorHandling'
   import { switchWalletWithNotice, maxWallets } from 'src/utils/wallet/walletUtils'
   import { confirmAndConvertToHd } from 'src/utils/wallet/convertToHd'
   import InfoPopup from 'src/components/general/InfoPopup.vue'
@@ -101,7 +102,7 @@
         });
       } catch (error) {
         $q.notify({
-          message: error instanceof Error ? error.message : t('walletsOverview.deleteWallet.failed'),
+          message: caughtErrorToString(error),
           icon: 'warning',
           color: "red"
         });

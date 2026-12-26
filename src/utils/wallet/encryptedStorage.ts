@@ -6,7 +6,7 @@ import { IndexedDBProvider } from '@cashonize/bch-wallet-lib/indexeddb'
 import { appNetworks, walletDbName } from 'src/utils/wallet/networks'
 import {
   activeVaultKey, createVault, decryptBytes, encryptBytes, encryptionEnabled, NewerFormatError, retireVault, unlockVault,
-  vaultKey, type VaultKey,
+  vaultKey, WalletConversionError, type FailedWallet, type VaultKey,
 } from 'src/utils/wallet/walletVault'
 
 // `enc1:<key id>:<iv and ciphertext in hex>`; no wallet id of the library starts this way
@@ -105,11 +105,9 @@ export class EncryptedStorageProvider {
   }
 }
 
-export class WalletConversionError extends Error {
-  override name = 'WalletConversionError'
-  constructor(readonly failed: { wallet: string, error: unknown }[]) {
-    super(`Not converted: ${failed.map(({ wallet }) => wallet).join(', ')}`)
-  }
+function rowLabel(dbName: string, name: string): string {
+  const network = appNetworks.find(appNetwork => walletDbName(appNetwork) === dbName)
+  return network === 'mainnet' ? name : `${name} (${network})`
 }
 
 // Converts every row it can, and names the ones it could not at the end
@@ -117,7 +115,7 @@ async function convertRows(
   needsConverting: (storedId: string) => boolean,
   convert: (dbName: string, name: string, storedId: string) => Promise<string>,
 ): Promise<void> {
-  const failed: { wallet: string, error: unknown }[] = []
+  const failed: FailedWallet[] = []
   for (const dbName of appNetworks.map(walletDbName)) {
     const rows = new IndexedDBProvider(dbName)
     await rows.init()
@@ -135,7 +133,7 @@ async function convertRows(
           const written = await rows.getWallet(name)
           if (written?.wallet === wallet) throw new Error('The wallet was not saved')
         } catch (error) {
-          failed.push({ wallet: name, error })
+          failed.push({ wallet: name, dbName, label: rowLabel(dbName, name), error })
         }
       }
     } finally {
@@ -143,6 +141,56 @@ async function convertRows(
     }
   }
   if (failed.length) throw new WalletConversionError(failed)
+}
+
+async function storedRows(): Promise<{ dbName: string, name: string, wallet: string }[]> {
+  const stored = []
+  for (const dbName of appNetworks.map(walletDbName)) {
+    const rows = new IndexedDBProvider(dbName)
+    await rows.init()
+    try {
+      const wallets = await rows.getWallets()
+      stored.push(...wallets.map(({ name, wallet }) => ({ dbName, name, wallet })))
+    } finally {
+      await rows.close()
+    }
+  }
+  return stored
+}
+
+export async function hasEncryptedWallets(): Promise<boolean> {
+  const rows = await storedRows()
+  return rows.some(({ wallet }) => isEncryptedRow(wallet))
+}
+
+// The wallets that do not open with the keys unlocked now
+export async function unreadableWallets(): Promise<FailedWallet[]> {
+  const failed: FailedWallet[] = []
+  for (const { dbName, name, wallet } of await storedRows()) {
+    try {
+      await decryptRow(dbName, name, wallet)
+    } catch (error) {
+      failed.push({ wallet: name, dbName, label: rowLabel(dbName, name), error })
+    }
+  }
+  return failed
+}
+
+// For a wallet the library cannot delete, as it reads the row first. False when the row is not
+// encrypted, or opens: then deleting it failed for another reason.
+export async function deleteUnreadableWallet(name: string, dbName: string): Promise<boolean> {
+  const rows = new IndexedDBProvider(dbName)
+  await rows.init()
+  try {
+    const row = await rows.getWallet(name)
+    if (!row || !isEncryptedRow(row.wallet)) return false
+    const readable = await decryptRow(dbName, name, row.wallet).then(() => true, () => false)
+    if (readable) return false
+    await rows.deleteWallet(name)
+    return true
+  } finally {
+    await rows.close()
+  }
 }
 
 // Encrypts what is not encrypted with the active key, and removes the private keys older versions

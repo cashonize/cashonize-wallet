@@ -20,7 +20,7 @@ The portfolio view values your BCH, tokens and DeFi positions together, so you a
 
 Because of its minimalist design and modern look, Cashonize is a user-friendly wallet, even for inexperienced users. It also grows with you: as your use of Bitcoin Cash gets more advanced, the power-user features are there, without cluttering the basics.
 
-Cashonize can be locked with a PIN: an app lock asked when the wallet opens and before sending. It does not yet encrypt seed phrases.
+Cashonize can be locked with a PIN: an app lock asked when the wallet opens and before sending. Seed phrases can be encrypted with a password, a separate setting.
 
 ### Features
 

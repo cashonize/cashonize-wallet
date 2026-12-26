@@ -16,7 +16,7 @@ import { Notify } from "quasar"
 import { useStore } from 'src/stores/store'
 import { useSettingsStore } from 'src/stores/settingsStore'
 import { getAllWalletsWithNetworkInfo } from 'src/utils/wallet/dbUtils'
-import { isQuotaExceededError } from 'src/utils/errorHandling'
+import { caughtErrorToString, encryptionErrorMessage, isQuotaExceededError } from 'src/utils/errorHandling'
 import { isValidBip39Mnemonic, normalizeSeedPhrase } from 'src/utils/utils'
 import { appNetworks, libraryNetwork, walletDbName, type AppNetwork } from 'src/utils/wallet/networks'
 import type { WalletType } from 'src/interfaces/interfaces'
@@ -220,7 +220,7 @@ async function openNewWallet(name: string, network: AppNetwork, wallet: WalletTy
 
 function walletFailure(error: unknown, message: string): WalletError {
   if (isQuotaExceededError(error)) return makeError(t('walletUtils.errors.storageFull'), false);
-  return makeError(message, false);
+  return makeError(encryptionErrorMessage(error) ?? message, false);
 }
 
 /**
@@ -383,7 +383,7 @@ export async function switchWalletWithNotice(walletName: string) {
     }
   } catch (error) {
     Notify.create({
-      message: t('walletsOverview.switchFailed', { error: error instanceof Error ? error.message : 'Unknown error' }),
+      message: t('walletsOverview.switchFailed', { error: caughtErrorToString(error) }),
       icon: 'warning',
       color: "red"
     });
