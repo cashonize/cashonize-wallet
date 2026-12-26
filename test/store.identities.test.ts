@@ -10,6 +10,7 @@ import {
 } from './mocks/store.mocks'
 
 import { useStore } from '../src/stores/store'
+import { fetchTokenMetadata } from '../src/stores/storeUtils'
 import { useIdentitiesStore } from '../src/stores/identitiesStore'
 import { useSettingsStore } from '../src/stores/settingsStore'
 import { authGuardLockingBytecodes } from '../src/utils/tools/authGuard'
@@ -52,17 +53,19 @@ function stubAuthheadQueries(
   authheads: Record<string, string>,
   identityOutputs: Record<string, object> = {},
   genesisOutputs: Record<string, object[]> = {},
+  publicationOutputs: Record<string, string> = {}, // the BCMR output each authhead carries
 ) {
   const answer = (category: string) => {
     const output = identityOutputs[category]
     const genesis = genesisOutputs[category]
+    const publication = publicationOutputs[category]
     return {
       hash: `\\x${category}`,
       // chaingraph returns bytea as \x-prefixed hex
       authchains: [{
         authhead: { hash: `\\x${authheads[category]}`, outputs: output ? [output] : [] },
         genesis: genesis ? [{ transaction: [{ outputs: genesis }] }] : [],
-        lastPublication: [],
+        lastPublication: publication ? [{ transaction: [{ outputs: [{ locking_bytecode: `\\x${publication}` }], block_inclusions: [] }] }] : [],
         recent: [],
       }],
     }
@@ -958,6 +961,72 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
     expect(store.reservedUtxos).toEqual({})
     expect(store.spendableUtxos).toEqual([nft])
+  })
+
+  // The indexer can be a day behind a token made minutes ago, whose file is already published
+  const publishedToken = { '2024-01-01T00:00:00.000Z': { name: 'Super Trophy', token: { category: categoryA, symbol: 'TROPHY', decimals: 2 } } }
+  it('names a controlled identity from its own publication when the indexer has no answer', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '50') }, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    const { store, identitiesStore } = await startStore([authKeyUtxo(categoryA)])
+    store.tokenList = [{ category: categoryA, amount: 0n }]
+
+    await identitiesStore.followTokenIdentities('keys')
+
+    expect(identitiesStore.announcement?.ids).toEqual([categoryA])
+    // there by the time the dialog is asked for
+    expect(store.bcmrRegistries[categoryA]?.name).toBe('Super Trophy')
+    expect(store.getTokenDecimals(categoryA)).toBe(2)
+  })
+
+  it('leaves the id standing in when the published file is not the one the chain commits to', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry(JSON.stringify({ identities: { [categoryA]: publishedToken }, edited: true }))
+    listIdentities([categoryA])
+    const { store, identitiesStore } = await startStore([utxo(authheadA, 0)])
+
+    await identitiesStore.refreshIdentities()
+    await identitiesStore.fetchMetadataFor([categoryA])
+
+    expect(store.bcmrRegistries[categoryA]).toBeUndefined()
+  })
+
+  // the indexer answered here, so only what this wallet controls is read past it
+  it('does not reach the host of an identity held elsewhere', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    listIdentities([categoryA])
+    const { identitiesStore } = await startStore([])
+
+    await identitiesStore.refreshIdentities()
+    await identitiesStore.fetchMetadataFor([categoryA])
+
+    expect(identitiesStore.identities?.[0]?.publication).toBeDefined()
+    const reached = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.map(([url]) => String(url))
+    expect(reached.filter(url => url.includes('registry.example'))).toEqual([])
+  })
+
+  // an indexer that is down leaves every held token to its own publication, one that answers that it
+  // has none does not: most such tokens have no metadata, and each would be looked up at every open
+  it('reads the publications of all held tokens when the indexer fails, not when it has none', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    const { store } = await startStore([utxo(authheadB, 1, { category: categoryA, amount: 500n })])
+    const lookUp = async (outcome: 'none' | 'failed') => {
+      vi.mocked(fetchTokenMetadata).mockResolvedValueOnce(new Map([[categoryA, outcome]]))
+      await store.fetchTokenMetadata([{ category: categoryA, amount: 500n }], false)
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+
+    await lookUp('none')
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+    await lookUp('failed')
+    expect(store.bcmrRegistries[categoryA]?.name).toBe('Super Trophy')
+    expect(store.getTokenDecimals(categoryA)).toBe(2)
   })
 
   // The wallet lists this one itself: these keys made it, and its authhead is sitting here as an

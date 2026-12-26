@@ -1493,6 +1493,11 @@ export const useStore = defineStore('store', () => {
       if (lookup === 'found') learned[category] = registries[category]?.token.decimals ?? 0;
     }
     rememberTokenDecimals(learned);
+    // no indexer, or none that answered: the tokens' own publications stand in for it
+    const unanswered = [...lookups].filter(([, lookup]) => lookup === 'failed' || !tokenMetadataIndexer.value).map(([category]) => category);
+    if (!unanswered.length) return;
+    useIdentitiesStore().fetchPublishedMetadataOfTokens(unanswered)
+      .catch(error => console.error("Failed to read the tokens' published metadata:", error));
   }
 
   function rememberTokenDecimals(entries: Record<string, number>) {

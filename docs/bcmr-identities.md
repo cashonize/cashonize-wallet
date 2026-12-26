@@ -294,6 +294,16 @@ file itself would be all of it downloaded and parsed. A publication's hash verif
 whole file, so verifying cannot be done in parts either. A fungible token's registry is a few
 KB, and fetching and verifying it is cheap.
 
+The file does stand in where the indexer gives nothing, in two cases. An identity this wallet
+controls is read from its publication whenever the indexer has no metadata for it, `none` as much
+as a failure: the indexer can be hours of blocks behind a token its creator is looking at, and the
+publication is already at hand from the resolve. Every other held token is only when the lookup
+failed or no indexer is configured, at most a hundred per pass and a few files at a time: a token
+the indexer answers it has nothing for most often has no metadata at all, and each would cost a
+chain lookup at every open. The file is hashed against the chain and read for the name, symbol,
+icon and decimals, never for the NFT types. An indexer that answers with an older publication is
+not second-guessed.
+
 So anything the wallet reads from a registry file of its own, rather than the indexer's
 answer, is bounded by this: the page's publication check, which downloads what every
 location serves to hash it, the metadata read from the chain rather than the indexer, and

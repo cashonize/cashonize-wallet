@@ -18,6 +18,7 @@ import {
   identityBehindAuthKey,
   type IdentityState,
   type IdentityStatus,
+  type MetadataPublication,
   type DescribedLink,
 } from "src/utils/tools/authchainIdentity"
 import {
@@ -30,13 +31,14 @@ import {
   updateIdentityMap,
 } from "src/utils/tools/identityLists"
 import { baselineOf, chosenUpdates, updatesBetween, type IdentityBaseline, type IdentityUpdate } from "src/utils/tools/identityUpdates"
-import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, type PublicationUriStatus } from "src/utils/tools/registryFile"
+import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, tokenMetadataOf, type PublicationUriStatus } from "src/utils/tools/registryFile"
 import { contractStateIdentities, detectIdentities, type DetectedIdentity } from "src/utils/tools/identityDetection"
 import { checkReservedInputs, frozenAddressInputs, type SignedInput, type SignedOutput, type SignedSourceOutput } from "src/utils/dapp/reservedInputs"
 import type { ScannedTransaction } from "src/utils/history/transactionIndex"
 import { outpointOf, type Outpoint } from "src/utils/wallet/reservedUtxos"
 import { isAuthKey, STUDIO_KEY_COMMITMENT } from "src/utils/tools/authGuard"
 import { truncateHash } from "src/utils/utils"
+import { mapConcurrent } from "src/utils/concurrency"
 import { i18n } from 'src/boot/i18n'
 import type { AppNetwork } from 'src/utils/wallet/networks'
 import type { CardAction } from 'src/components/identities/identityActions'
@@ -132,6 +134,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
     openCheckError.value = undefined;
     publicationChecks.value = {};
     publicationsTried = [];
+    publishedMetadataFetches.clear();
+    publishedLookedUp = [];
     identityHistories.value = {};
     // a pass still running belongs to the last wallet and writes nothing more; it must not hold
     // this wallet's first resolve back
@@ -201,6 +205,11 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // The registries of what is about to be shown, fetched so a dialog or the page can name it. A
   // fetch that fails leaves the id standing in for the name, which is honest, so it never throws.
   async function fetchMetadataFor(categories: string[]) {
+    await fetchIndexedMetadata(categories);
+    await fetchPublishedMetadata(categories);
+  }
+
+  async function fetchIndexedMetadata(categories: string[]) {
     const missing = categories
       .filter(category => identityCategories.value.includes(category) && !mainStore.bcmrRegistries?.[category])
       .map(category => ({ category, amount: 0n }));
@@ -210,6 +219,59 @@ export const useIdentitiesStore = defineStore('identities', () => {
     } catch (error) {
       console.error("Failed to fetch metadata for identities:", error);
     }
+  }
+
+  // The metadata of a token read from the file its identity publishes, once that hashes to what the
+  // chain commits to, for when the indexer has no answer
+  const publishedMetadataFetches = new Map<string, Promise<void>>();
+  function readPublishedMetadata(category: string, publication: MetadataPublication): Promise<void> {
+    const running = publishedMetadataFetches.get(category);
+    if (running) return running;
+    const registries = mainStore.bcmrRegistries;
+    const fetching = (async () => {
+      const verifiedRegistry = await fetchVerifiedRegistry(publication.uris, publication.hash, settingsStore.ipfsGateway);
+      const metadata = verifiedRegistry === undefined ? undefined : tokenMetadataOf(verifiedRegistry, category);
+      // the registries were replaced meanwhile, by a wallet or an indexer switch, or answered
+      if (!metadata || registries !== mainStore.bcmrRegistries || registries[category]) return;
+      registries[category] = metadata;
+      mainStore.rememberTokenDecimals({ [category]: metadata.token.decimals ?? 0 });
+    })().finally(() => publishedMetadataFetches.delete(category));
+    publishedMetadataFetches.set(category, fetching);
+    return fetching;
+  }
+
+  // The identities this wallet controls, whatever the indexer said: it can be hours of blocks behind
+  // a token its creator is looking at, and then answers that there is none
+  async function fetchPublishedMetadata(categories: string[]) {
+    await Promise.all((identities.value ?? []).map(async ({ category, status, publication }) => {
+      if (!publication || !categories.includes(category) || !heldStatuses.includes(status)) return;
+      if (!mainStore.bcmrRegistries[category]) await readPublishedMetadata(category, publication);
+    }));
+  }
+
+  // The other held tokens, when there is no indexer to ask or it gave no usable answer. Not when it
+  // answered that it has none: most such tokens have no metadata, and each would be looked up on
+  // chain at every open. Bounded, as an indexer being down leaves every token of the wallet to this.
+  const publishedPerPassCap = 100;
+  const publishedConcurrency = 6;
+  // once per wallet load, unless the lookup itself failed
+  let publishedLookedUp: string[] = [];
+  async function fetchPublishedMetadataOfTokens(categories: string[]) {
+    const registries = mainStore.bcmrRegistries;
+    const heldCategories = new Set((mainStore.walletUtxos ?? []).map(utxo => utxo.token?.category));
+    const toLookUp = [...new Set(categories)]
+      .filter(category => heldCategories.has(category) && !registries[category] && !publishedLookedUp.includes(category))
+      .slice(0, publishedPerPassCap);
+    if (!toLookUp.length) return;
+    publishedLookedUp.push(...toLookUp);
+    // the electrum walk only where no Chaingraph instance is configured, as for the followed tokens
+    const resolved = await resolveIdentities(toLookUp, authchainBackends(!mainStore.chaingraph), [], undefined, false);
+    if (registries !== mainStore.bcmrRegistries) return;
+    const unresolved = resolved.filter(identity => identity.status === 'unresolved').map(identity => identity.category);
+    publishedLookedUp = publishedLookedUp.filter(category => !unresolved.includes(category));
+    await mapConcurrent(resolved, publishedConcurrency, async ({ category, publication }) => {
+      if (publication && registries === mainStore.bcmrRegistries) await readPublishedMetadata(category, publication);
+    });
   }
 
   // A publication whose identity output carries no token, an identity received by transfer say,
@@ -503,8 +565,11 @@ export const useIdentitiesStore = defineStore('identities', () => {
     const newlyHeldIdentities = await withResolveLock(resolveListedIdentities);
     // every listed identity, not only the newly held: a watched identity's token is not in the
     // wallet, so nothing else fetches the name its card is known by
-    await fetchMetadataFor(identityCategories.value);
+    await fetchIndexedMetadata(identityCategories.value);
+    // a spend waits for this refresh, so only an announcement waits for a publisher's host
+    const published = fetchPublishedMetadata(identityCategories.value);
     if (!newlyHeldIdentities.length) return;
+    await published;
     const foundIdentitiesMap = Object.fromEntries(newlyHeldIdentities.map(id => [id, 'arrived' as const]));
     announceFound(foundIdentitiesMap);
   }
@@ -961,6 +1026,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     openCheckError,
     runChecksOnOpen,
     fetchMetadataFor,
+    fetchPublishedMetadataOfTokens,
     detectWalletIdentities, // only runChecksOnOpen calls it; exposed so the tests can hand it a walk
 
     identitiesGuardedByKey,

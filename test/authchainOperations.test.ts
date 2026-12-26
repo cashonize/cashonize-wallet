@@ -13,7 +13,7 @@ import {
   publicationOutputSize,
   transferOutputs,
 } from '../src/utils/tools/authchainIdentity'
-import { diffRegistries, summarizeRegistry } from '../src/utils/tools/registryFile'
+import { diffRegistries, summarizeRegistry, tokenMetadataOf } from '../src/utils/tools/registryFile'
 
 const category = '0123456789abcdef'.repeat(4)
 const hash = 'ab'.repeat(32)
@@ -226,6 +226,28 @@ describe('summarizeRegistry', () => {
     })
 
     expect(summarizeRegistry(malformed, category)).toBeUndefined()
+  })
+})
+
+describe('tokenMetadataOf', () => {
+  it('reads the latest snapshot not after now', () => {
+    const metadata = tokenMetadataOf(registryWith({
+      '2024-01-01T00:00:00.000Z': snapshot('Old name'),
+      '2025-01-01T00:00:00.000Z': snapshot('Current name', { uris: { icon: 'ipfs://icon' } }),
+      '2999-01-01T00:00:00.000Z': snapshot('Announced name'),
+    }), category)
+
+    expect(metadata).toEqual({
+      name: 'Current name', token: { category, symbol: 'TEST', decimals: 2 }, uris: { icon: 'ipfs://icon' },
+    })
+  })
+
+  // read as 0 they would misread every amount of the token by orders of magnitude
+  it('refuses a snapshot whose decimals are unusable or whose token is another', () => {
+    const withToken = (token: object) => registryWith({ '2024-01-01T00:00:00.000Z': { name: 'Token', token } })
+    expect(tokenMetadataOf(withToken({ category, symbol: 'TEST', decimals: 2.5 }), category)).toBeUndefined()
+    expect(tokenMetadataOf(withToken({ category, symbol: 'TEST', decimals: 99 }), category)).toBeUndefined()
+    expect(tokenMetadataOf(withToken({ category: 'ff'.repeat(32), symbol: 'TEST', decimals: 2 }), category)).toBeUndefined()
   })
 })
 

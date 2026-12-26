@@ -249,6 +249,7 @@ vi.mock('src/utils/cacheUtils', async (importOriginal) => ({
 vi.mock('src/utils/zodValidation', async (importOriginal) => ({
   BcmrIndexerResponseSchema: { safeParse: vi.fn() },
   MetadataRegistrySchema: (await importOriginal<typeof ZodValidation>()).MetadataRegistrySchema,
+  PublishedTokenMetadataSchema: (await importOriginal<typeof ZodValidation>()).PublishedTokenMetadataSchema,
 }))
 
 // Mock storeUtils
