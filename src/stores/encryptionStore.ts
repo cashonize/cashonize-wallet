@@ -21,6 +21,10 @@ export const useEncryptionStore = defineStore('encryption', () => {
   const opened = ref(false)
   // the wallets the password does not open, and those among them that an earlier one does
   const unreadable = ref<FailedWallet[]>([])
+  // not lost, so never with the advice to delete them
+  function earlierPasswordMessage(wallets: string[]) {
+    return t('encryption.errors.earlierPassword', { wallets: wallets.join(', ') })
+  }
   const needEarlierPassword = computed(() => walletNames(
     unreadable.value.filter(({ error }) => error instanceof VaultLockedError)
   ))
@@ -35,22 +39,35 @@ export const useEncryptionStore = defineStore('encryption', () => {
 
   // Finishes a conversion that was cut short, then looks which wallets open: one that does not must
   // not keep the others closed
+  let conversionError: unknown
   async function encryptRemaining() {
+    conversionError = undefined
     try {
       await encryptStoredWallets()
     } catch (error) {
-      // the ones that need an earlier password are asked about instead
-      if (!(error instanceof WalletConversionError)) displayAndLogError(error)
-      else console.error(error)
+      conversionError = error
     }
     unreadable.value = await unreadableWallets()
   }
-  function warnUnreadable() {
-    if (unreadable.value.length === 0) return
-    const wallets = walletNames(unreadable.value).join(', ')
-    displayAndLogError(new Error(t('encryption.errors.unreadable', { wallets })))
-  }
 
+  // For once the lock screen is gone, as it lies over the notifications
+  function reportProblems() {
+    const earlier = needEarlierPassword.value
+    if (earlier.length > 0) displayAndLogError(new Error(earlierPasswordMessage(earlier)))
+    const damaged = walletNames(unreadable.value).filter(name => !earlier.includes(name))
+    if (damaged.length > 0) {
+      displayAndLogError(new Error(t('encryption.errors.unreadable', { wallets: damaged.join(', ') })))
+    }
+    // the rest of what was not converted opens, but is still stored in plaintext
+    if (conversionError instanceof WalletConversionError) {
+      const inPlaintext = conversionError.failed.filter(({ wallet, dbName }) => (
+        !unreadable.value.some(other => other.wallet === wallet && other.dbName === dbName)
+      ))
+      if (inPlaintext.length > 0) displayAndLogError(new WalletConversionError(inPlaintext))
+    } else if (conversionError) {
+      displayAndLogError(conversionError)
+    }
+  }
   async function unlock(password: string) {
     if (!await unlockVault(password)) return false
     if (!opened.value) await encryptRemaining()
@@ -83,8 +100,11 @@ export const useEncryptionStore = defineStore('encryption', () => {
       await turnOffEncryption()
     } catch (error) {
       if (!(error instanceof WalletConversionError)) throw error
-      const wallets = walletNames(error.failed).join(', ')
-      throw new Error(t('encryption.errors.stillOn', { wallets }), { cause: error })
+      const locked = error.failed.filter(({ error: cause }) => cause instanceof VaultLockedError)
+      const message = locked.length > 0
+        ? earlierPasswordMessage(walletNames(locked))
+        : t('encryption.errors.stillOn', { wallets: walletNames(error.failed).join(', ') })
+      throw new Error(message, { cause: error })
     } finally {
       await load()
     }
@@ -92,6 +112,6 @@ export const useEncryptionStore = defineStore('encryption', () => {
 
   return {
     enabled, opened, unreadable, needEarlierPassword,
-    canOpen, warnUnreadable, load, unlock, unlockEarlier, turnOn, turnOff, changePassword: changeVaultPassword,
+    canOpen, reportProblems, load, unlock, unlockEarlier, turnOn, turnOff, changePassword: changeVaultPassword,
   }
 })

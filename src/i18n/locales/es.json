@@ -1453,7 +1453,8 @@
       "notConverted": "Aún sin convertir: {wallets}. Cashonize lo intentará de nuevo la próxima vez que se inicie.",
       "unreadable": "No se pudo abrir: {wallets}. Restaura estas billeteras con sus frases semilla o elimínalas.",
       "stillOn": "El cifrado sigue activado porque no se pudieron descifrar estas billeteras: {wallets}. Elimínalas o inténtalo de nuevo.",
-      "alreadyOn": "El cifrado ya se activó en otra pestaña. Recarga la app e introduce esa contraseña."
+      "alreadyOn": "El cifrado ya se activó en otra pestaña. Recarga la app e introduce esa contraseña.",
+      "earlierPassword": "Aún cifradas con una contraseña anterior: {wallets}. Recarga la app e introduce también esa contraseña para abrirlas."
     }
   },
   "addressConverter": {

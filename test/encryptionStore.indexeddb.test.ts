@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
+import { Notify } from "quasar";
 import { createPinia, setActivePinia } from "pinia";
 import { deleteNamedWallet, getNamedWalletId, saveNamedWallet } from "@cashonize/bch-wallet-lib";
 import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb";
@@ -7,6 +8,8 @@ import { useEncryptionStore } from "../src/stores/encryptionStore";
 import { useAppLockStore } from "../src/stores/appLockStore";
 import { deleteUnreadableWallet } from "../src/utils/wallet/encryptedStorage";
 import { lockVaults, VaultKeyMissingError } from "../src/utils/wallet/walletVault";
+
+vi.mock("quasar", () => ({ Notify: { create: vi.fn() }, Dialog: { create: vi.fn() } }));
 
 const mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const walletId = `hd:mainnet:${mnemonic}:m/44'/145'/0':0:0`;
@@ -33,10 +36,14 @@ async function readRow(name: string) {
   return row?.wallet;
 }
 
+const shownErrors = () => vi.mocked(Notify.create).mock.calls.map(([options]) => (options as { message: string }).message);
+
 describe("the encryption store", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
   beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();
     localStorage.clear();
+    vi.mocked(Notify.create).mockClear();
     restart();
   });
 
@@ -73,6 +80,10 @@ describe("the encryption store", () => {
     expect(await reopened.unlock(password)).toBe(true);
     expect(reopened.needEarlierPassword).toEqual(["mine"]);
     expect(await reopened.unlockEarlier("not that one")).toBe(false);
+    // skipped: it can still be recovered, so nothing may suggest deleting it
+    reopened.reportProblems();
+    expect(shownErrors()).toEqual([expect.stringContaining("earlier password: mine")]);
+    await expect(reopened.turnOff()).rejects.toThrow("earlier password: mine");
     expect(await reopened.unlockEarlier("the earlier password")).toBe(true);
     expect(reopened.unreadable).toEqual([]);
 
@@ -118,6 +129,18 @@ describe("the encryption store", () => {
     await reopened.turnOff();
     expect(reopened.enabled).toBe(false);
     expect(await readRow("mine")).toBe(walletId);
+  });
+
+  it("reports a wallet that opens but could not be encrypted", async () => {
+    await useEncryptionStore().turnOn(password);
+    await writeRow("mine", walletId);
+    restart();
+    const encryption = useEncryptionStore();
+    vi.spyOn(IndexedDBProvider.prototype, "updateWallet").mockRejectedValue(new Error("disk full"));
+    expect(await encryption.unlock(password)).toBe(true);
+    encryption.reportProblems();
+    expect(encryption.canOpen("mine", "mainnet")).toBe(true);
+    expect(shownErrors()).toEqual([expect.stringContaining("Not converted yet: mine")]);
   });
 
   it("says that the keys are gone, rather than that every password is wrong", async () => {

@@ -20,20 +20,21 @@
   // A wallet another tab encrypted while encryption was turned off and on again opens with the
   // password from before only
   const asksEarlier = ref(false)
-  function open() {
+  function openFirstTime() {
     appLock.open()
-    encryption.warnUnreadable()
+    encryption.reportProblems()
   }
   async function unlockWithPassword(password: string) {
     const firstTime = !encryption.opened
     if (!await encryption.unlock(password)) return false
-    if (firstTime && encryption.needEarlierPassword.length > 0) asksEarlier.value = true
-    else open()
+    if (!firstTime) appLock.open()
+    else if (encryption.needEarlierPassword.length > 0) asksEarlier.value = true
+    else openFirstTime()
     return true
   }
   async function unlockEarlier(password: string) {
     const opened = await encryption.unlockEarlier(password)
-    if (encryption.needEarlierPassword.length === 0) open()
+    if (encryption.needEarlierPassword.length === 0) openFirstTime()
     return opened
   }
 
@@ -83,7 +84,7 @@
         <div class="lock-title">{{ t('encryption.earlierTitle', { wallets: encryption.needEarlierPassword.join(', ') }) }}</div>
         <PasswordEntry
           key="earlier" ref="entry" :check="unlockEarlier" :submit-label="t('appLock.unlockButton')"
-          :cancel-label="t('encryption.skip')" @cancel="open()"
+          :cancel-label="t('encryption.skip')" @cancel="openFirstTime()"
         />
       </template>
       <template v-else-if="asksPassword">

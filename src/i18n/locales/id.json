@@ -1453,7 +1453,8 @@
       "notConverted": "Belum dikonversi: {wallets}. Cashonize akan mencoba lagi saat dimulai berikutnya.",
       "unreadable": "Tidak dapat dibuka: {wallets}. Pulihkan dompet ini dari frasa seed-nya, atau hapus.",
       "stillOn": "Enkripsi masih aktif karena dompet ini tidak dapat didekripsi: {wallets}. Hapus dompet tersebut, atau coba lagi.",
-      "alreadyOn": "Enkripsi sudah diaktifkan di tab lain. Muat ulang aplikasi dan masukkan kata sandi tersebut."
+      "alreadyOn": "Enkripsi sudah diaktifkan di tab lain. Muat ulang aplikasi dan masukkan kata sandi tersebut.",
+      "earlierPassword": "Masih terenkripsi dengan kata sandi sebelumnya: {wallets}. Muat ulang aplikasi dan masukkan juga kata sandi tersebut untuk membukanya."
     }
   },
   "addressConverter": {

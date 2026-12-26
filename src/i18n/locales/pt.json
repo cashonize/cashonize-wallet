@@ -1453,7 +1453,8 @@
       "notConverted": "Ainda não convertidas: {wallets}. O Cashonize tenta novamente na próxima vez que iniciar.",
       "unreadable": "Não foi possível abrir: {wallets}. Restaure estas carteiras a partir das frases-semente ou apague-as.",
       "stillOn": "A criptografia continua ativada, porque não foi possível descriptografar estas carteiras: {wallets}. Apague-as ou tente novamente.",
-      "alreadyOn": "A criptografia já foi ativada em outra aba. Recarregue o app e digite essa senha."
+      "alreadyOn": "A criptografia já foi ativada em outra aba. Recarregue o app e digite essa senha.",
+      "earlierPassword": "Ainda criptografadas com uma senha anterior: {wallets}. Recarregue o app e digite também essa senha para abri-las."
     }
   },
   "addressConverter": {

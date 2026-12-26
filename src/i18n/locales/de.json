@@ -1453,7 +1453,8 @@
       "notConverted": "Noch nicht umgewandelt: {wallets}. Cashonize versucht es beim nächsten Start erneut.",
       "unreadable": "Nicht zu öffnen: {wallets}. Stelle diese Wallets aus ihren Seed-Phrasen wieder her oder lösche sie.",
       "stillOn": "Die Verschlüsselung ist noch an, weil diese Wallets nicht entschlüsselt werden konnten: {wallets}. Lösche sie oder versuche es erneut.",
-      "alreadyOn": "Die Verschlüsselung wurde bereits in einem anderen Tab eingeschaltet. Lade die App neu und gib jenes Passwort ein."
+      "alreadyOn": "Die Verschlüsselung wurde bereits in einem anderen Tab eingeschaltet. Lade die App neu und gib jenes Passwort ein.",
+      "earlierPassword": "Noch mit einem früheren Passwort verschlüsselt: {wallets}. Lade die App neu und gib auch jenes Passwort ein, um sie zu öffnen."
     }
   },
   "addressConverter": {
