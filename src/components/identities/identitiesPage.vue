@@ -182,9 +182,10 @@
   ]);
 
   // From the listed categories rather than the resolved states: a watched identity's token is not
-  // in the wallet, so nothing else fetches the name its card is known by
+  // in the wallet, so nothing else fetches the name its card is known by. The indexer only: the page
+  // waits for this, and a name from a publisher's host fills in behind the refresh.
   async function fetchMissingMetadata() {
-    await identitiesStore.fetchMetadataFor(identitiesStore.identityCategories);
+    await identitiesStore.fetchIndexedMetadata(identitiesStore.identityCategories);
   }
 
   // Re-resolving on every visit is the point of the page: the authhead moves whenever the identity's
@@ -239,6 +240,13 @@
     if (requested) openRequestedCard(requested.category, requested.action);
     void reloadIdentities();
   });
+  // Asked for while the page is already open, by the dialog on an identity found meanwhile: nothing
+  // activates it then. Sync, so that a request made on the way here is still left to the activation.
+  watch(() => identitiesStore.cardRequested, (requested) => {
+    if (!requested || store.displayView !== 19) return;
+    identitiesStore.takeCardRequest();
+    openRequestedCard(requested.category, requested.action);
+  }, { flush: 'sync' });
   // The view is kept alive across navigation, so a different wallet's form input must not linger
   watch(() => store._wallet, () => {
     categoryInput.value = "";

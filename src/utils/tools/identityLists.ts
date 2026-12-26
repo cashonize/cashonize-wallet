@@ -6,7 +6,7 @@ import { appNetworks, type AppNetwork } from "src/utils/wallet/networks";
 type Network = AppNetwork;
 
 const identityListKeys = {
-  // identities the wallet follows, which is what gets resolved and reserved
+  // identities the wallet follows, which is what gets resolved
   categories: 'identities',
   // what the user took off the list: a decision, so it is stored rather than re-derived, or the
   // automatic detection would put back on every open what the user just removed
@@ -17,6 +17,9 @@ const identityListKeys = {
   // the listed identities held elsewhere at the last complete resolve, so that one whose authhead
   // arrives while the app is closed is told as the arrival it is on the next open
   watched: 'watchedIdentities',
+  // The outpoints of the AuthKeys this wallet holds, for the dapp signing check: it has to know them
+  // before the open's resolve has answered, and through one that fails
+  authKeys: 'identityAuthKeys',
   // one-off cleanups already run, by name, so a later re-add by hand is not undone at the next open
   cleanups: 'identityCleanups',
 } as const;

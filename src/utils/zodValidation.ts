@@ -336,6 +336,9 @@ const BcmrTokenResponseSchema = z.object({
   extensions: BcmrExtensionsSchema.optional(),
 });
 
+// What a token's display reads out of a registry file, held to what the indexer's answers are
+export const PublishedTokenMetadataSchema = BcmrTokenResponseSchema.pick({ name: true, description: true, token: true, uris: true });
+
 const ErrorSchema = z.object({
   category: Hex64Schema,
   error: z.string(),

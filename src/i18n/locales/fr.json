@@ -337,7 +337,6 @@
       "infoAction": "Infos sur l'AuthKey",
       "info": "Cette AuthKey contrôle {count} identité. La détenir est ce qui la contrôle : son UTXO est dans un contrat qui ne le libère qu'à qui présente ce NFT. | Cette AuthKey contrôle {count} identités. La détenir est ce qui les contrôle : leurs UTXO sont dans un contrat qui ne les libère qu'à qui présente ce NFT.",
       "guardAddress": "Adresse du contrat :",
-      "heldBack": "Tenue à l'écart des envois ordinaires depuis cette application. D'autres portefeuilles sur la même phrase de récupération peuvent toujours la dépenser.",
       "andMore": "et {count} de plus"
     },
     "visibility": {
@@ -442,7 +441,8 @@
         "message": "Vous êtes sur le point de brûler {nftType}, cette action est irréversible.\nÊtes-vous sûr de vouloir brûler le NFT ?",
         "nftTypeMinting": "un NFT de création",
         "nftTypeRegular": "un NFT",
-        "burnButton": "Brûler"
+        "burnButton": "Brûler",
+        "messageAuthKey": "Ce NFT est une AuthKey. Sans elle, plus personne ne pourra mettre à jour les métadonnées du jeton qu'elle contrôle ni émettre depuis sa réserve. Cette action est irréversible.\nÊtes-vous sûr de vouloir brûler l'AuthKey ?"
       },
       "confirmButton": "Confirmer"
     },
@@ -1744,7 +1744,7 @@
       "addressesInNav": "Afficher l'onglet Adresses dans la navigation supérieure",
       "addressesInNavHint": "Pour les portefeuilles HD, sur les écrans assez larges. Sans l'onglet, la page Adresses s'ouvre depuis le menu ⋯.",
       "followTokenIdentities": "Suivre les identités de tous les tokens de ce portefeuille",
-      "followTokenIdentitiesHint": "La liste des tokens de ce portefeuille est envoyée au serveur Chaingraph comme un ensemble, pour que l'identité d'un token qui atteint ce portefeuille soit remarquée et retenue. Désactivé par défaut : seule l'identité d'un token dont ce portefeuille détient l'AuthKey est alors recherchée. L'activer recherche tous les tokens du portefeuille à chaque ouverture du portefeuille.",
+      "followTokenIdentitiesHint": "La liste des tokens de ce portefeuille est envoyée au serveur Chaingraph comme un ensemble, pour que l'identité d'un token qui atteint ce portefeuille soit remarquée et retenue. Désactivé par défaut : seule l'identité d'un token dont ce portefeuille détient l'AuthKey est alors recherchée. L'activer recherche tous les tokens du portefeuille à chaque ouverture du portefeuille. Quel que soit ce réglage, les tokens y sont aussi recherchés pour trouver leurs noms lorsque l'indexeur de métadonnées de tokens est en panne ou n'est pas configuré.",
       "allowDappIdentitySpends": "Laisser les applications connectées dépenser les UTXO d'identité",
       "allowDappIdentitySpendsHint": "Désactivé : une requête WalletConnect ou WizardConnect qui dépense l'UTXO d'une identité de ce portefeuille est refusée, comme un UTXO engagé. Activé : la requête atteint le dialogue d'approbation, qui nomme l'identité et dit ce que son UTXO porte avant et après. Une requête qui ferait sortir une identité de ce portefeuille est refusée dans les deux cas. Les AuthKeys ne sont pas concernées : une requête qui en utilise une est signée quand l'AuthKey revient, ce qui est le fonctionnement de CashTokens Studio.",
       "disableTokenIcons": "Désactiver le chargement des images de tokens",
@@ -1972,9 +1972,9 @@
     "detected": {
       "foundAutomatically": "trouvée automatiquement",
       "foundAutomaticallyHelp": "Les clés de ce portefeuille ont créé cette identité ou publié ses métadonnées, elle a donc été trouvée dans son propre historique et son UTXO est maintenant écarté de la sélection des pièces. Retirez-la de la liste si vous préférez qu'il n'en soit pas ainsi.",
-      "foundViaKeyHelp": "Trouvée parce que ce portefeuille détient l'AuthKey de cette identité. L'AuthKey est tenue à l'écart de la sélection de pièces, donc aucun envoi ordinaire depuis cette application ne peut la dépenser.",
+      "foundViaKeyHelp": "Trouvée parce que ce portefeuille détient l'AuthKey de cette identité, le NFT qui la contrôle.",
       "allFoundAutomatically": "toutes trouvées automatiquement",
-      "allFoundAutomaticallyHelp": "Les clés de ce portefeuille ont créé ces identités ou publié leurs métadonnées, ou ce portefeuille détient l'AuthKey qui les contrôle. Leurs UTXO d'identité, ou les AuthKeys qui les contrôlent, sont tenus à l'écart des envois ordinaires ; retirez-en une de la liste si vous préférez qu'il en soit autrement."
+      "allFoundAutomaticallyHelp": "Les clés de ce portefeuille ont créé ces identités ou publié leurs métadonnées, ou ce portefeuille détient l'AuthKey qui les contrôle. Les UTXO d'identité dans ce portefeuille sont tenus à l'écart des envois ordinaires ; retirez-en une de la liste si vous préférez qu'il en soit autrement."
     },
     "ownedCount": "{count} identité contrôlée par ce portefeuille | {count} identités contrôlées par ce portefeuille",
     "watchPending": "Recherche de l'endroit où {name} est détenue",
@@ -2003,7 +2003,7 @@
       "held": "Ce portefeuille détient l'UTXO de cette identité, il peut donc en mettre à jour les métadonnées. L'UTXO est écarté de la sélection des pièces, aucun envoi ordinaire depuis cette application ne peut le dépenser, ni une application connectée sauf autorisation dans les options utilisateur. Un autre logiciel sur la même graine le peut toujours.",
       "notHeld": "Ce portefeuille ne contrôle pas cette identité, il la suit : sa publication et ses mises à jour sont affichées, mais les modifier revient à qui la contrôle.",
       "unresolved": "Impossible de consulter où se trouve cette identité, c'est donc inconnu pour le moment. Ce qui est retenu pour elle le reste jusqu'à ce qu'une réponse arrive.",
-      "heldViaKey": "L'UTXO de cette identité est verrouillé dans un contrat, et ce portefeuille détient l'AuthKey qui l'ouvre. C'est le contrôle de l'identité sans l'UTXO, donc c'est l'AuthKey qui est tenue à l'écart de la sélection de pièces.",
+      "heldViaKey": "L'UTXO de cette identité est verrouillé dans un contrat, et ce portefeuille détient l'AuthKey qui l'ouvre. C'est le contrôle de l'identité sans l'UTXO.",
       "burned": "La sortie 0 de cette identité est un OP_RETURN, que rien ne peut dépenser : qui la détenait y a mis fin. Sa dernière publication reste, et aucune mise à jour ne peut suivre."
     },
     "reserve": {
@@ -2183,7 +2183,7 @@
         "guarded": "{name} : conservée dans un covenant AuthGuard.",
         "held": "{name} : détenue par ce portefeuille. Son UTXO sera écarté des envois.",
         "watched": "{name} : contrôlée ailleurs. Elle sera suivie ; rien n'est mis de côté.",
-        "keyHeld": "L'AuthKey est dans ce portefeuille et sera retenue ; qui la détient contrôle ce qu'elle garde.",
+        "keyHeld": "L'AuthKey est dans ce portefeuille ; qui la détient contrôle ce qu'elle garde.",
         "keyWatched": "L'AuthKey n'est pas dans ce portefeuille : seulement suivie.",
         "button": "Ajouter"
       },
@@ -2269,10 +2269,12 @@
       "nft": "un NFT",
       "created": "créée le {date}",
       "heldBackCoin": "Son UTXO d'identité est tenu à l'écart des envois normaux depuis cette application, donc rien ici ne le dépense par accident, et toute réserve de jetons qu'il porte apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours le dépenser. | Leurs UTXO d'identité sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident, et toute réserve de jetons qu'ils portent apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "heldBackKey": "Son AuthKey est tenue à l'écart des envois normaux depuis cette application, donc rien ici ne la dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours la dépenser. | Leurs AuthKeys sont tenues à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "heldBackMixed": "Leurs UTXO d'identité, ou les AuthKeys qui les contrôlent, sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident, et toute réserve de jetons qu'ils portent apparaît comme retenue dans la liste des jetons. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
-      "view": "Voir les identités de jeton",
-      "authKey": "une AuthKey"
+      "view": "Voir l'identité de jeton | Voir les identités de jeton",
+      "authKey": "NFT AuthKey",
+      "keyManages": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées. | Ce portefeuille détient les NFT AuthKey de ces jetons. Qui détient un tel NFT gère l'identité de son jeton : le nom, l'icône et les autres métadonnées.",
+      "keyManagesWithSupply": "Ce portefeuille détient le NFT AuthKey de ce jeton. Qui détient ce NFT gère l'identité du jeton : son nom, son icône et ses autres métadonnées, ainsi que son offre non émise.",
+      "heldMixed": "Certaines sont gérées par qui détient leur NFT AuthKey, qui se trouve dans ce portefeuille. Les UTXO d'identité des autres sont tenus à l'écart des envois normaux depuis cette application, donc rien ici ne les dépense par accident. D'autres portefeuilles sur la même phrase de récupération peuvent toujours les dépenser.",
+      "keepKey": "Conservez le NFT AuthKey : sans lui, personne ne peut gérer son jeton. | Conservez les NFT AuthKey : sans eux, personne ne peut gérer leurs jetons."
     },
     "locationLabel": "À l'adresse :",
     "locationScriptLabel": "Verrouillé par script :",

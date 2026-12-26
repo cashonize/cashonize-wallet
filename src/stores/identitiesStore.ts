@@ -5,6 +5,7 @@
 // and deciding which coin that is, is this one's.
 
 import { defineStore } from "pinia"
+import type { Utxo } from "@cashonize/bch-wallet-lib"
 import { computed, ref, watch } from 'vue'
 import { useStore } from "./store"
 import { useSettingsStore } from "./settingsStore"
@@ -18,6 +19,7 @@ import {
   identityBehindAuthKey,
   type IdentityState,
   type IdentityStatus,
+  type MetadataPublication,
   type DescribedLink,
 } from "src/utils/tools/authchainIdentity"
 import {
@@ -30,13 +32,14 @@ import {
   updateIdentityMap,
 } from "src/utils/tools/identityLists"
 import { baselineOf, chosenUpdates, updatesBetween, type IdentityBaseline, type IdentityUpdate } from "src/utils/tools/identityUpdates"
-import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, type PublicationUriStatus } from "src/utils/tools/registryFile"
+import { checkPublicationUri, fetchVerifiedRegistry, registryAuthbases, tokenMetadataOf, type PublicationUriStatus } from "src/utils/tools/registryFile"
 import { contractStateIdentities, detectIdentities, type DetectedIdentity } from "src/utils/tools/identityDetection"
 import { checkReservedInputs, frozenAddressInputs, type SignedInput, type SignedOutput, type SignedSourceOutput } from "src/utils/dapp/reservedInputs"
 import type { ScannedTransaction } from "src/utils/history/transactionIndex"
 import { outpointOf, type Outpoint } from "src/utils/wallet/reservedUtxos"
 import { isAuthKey, STUDIO_KEY_COMMITMENT } from "src/utils/tools/authGuard"
 import { truncateHash } from "src/utils/utils"
+import { mapConcurrent } from "src/utils/concurrency"
 import { i18n } from 'src/boot/i18n'
 import type { AppNetwork } from 'src/utils/wallet/networks'
 import type { CardAction } from 'src/components/identities/identityActions'
@@ -65,6 +68,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // identity whose authhead, or whose AuthKey, arrives while the app is closed is told as the arrival
   // it is; the resolve is the only writer and the only reader.
   const watchedIdentities = ref([] as string[]);
+  // The AuthKeys this wallet holds, by outpoint. Not held back, as no ordinary send picks an NFT it
+  // was not told to; kept for what a dapp asks for, which signs one away only when it comes back.
+  const authKeyOutpoints = ref([] as Outpoint[]);
   // The wallet's own transactions that carried a metadata publication, read off the same walk, so
   // the history can tell a metadata update from the wallet's other identity operations
   const identityPublicationTxids = ref([] as string[]);
@@ -117,6 +123,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     dismissedIdentities.value = loadIdentityList('dismissed', network, walletName);
     unseenIdentities.value = loadIdentityList('unseen', network, walletName);
     watchedIdentities.value = loadIdentityList('watched', network, walletName);
+    authKeyOutpoints.value = loadIdentityList('authKeys', network, walletName);
     identityUpdates.value = loadIdentityMap<IdentityUpdate[]>('updates', network, walletName);
     identities.value = undefined;
     followedTokenIdentities.value = undefined;
@@ -128,6 +135,8 @@ export const useIdentitiesStore = defineStore('identities', () => {
     openCheckError.value = undefined;
     publicationChecks.value = {};
     publicationsTried = [];
+    publishedMetadataFetches.clear();
+    publishedLookedUp = [];
     identityHistories.value = {};
     // a pass still running belongs to the last wallet and writes nothing more; it must not hold
     // this wallet's first resolve back
@@ -157,7 +166,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return listed;
   }
 
-  // What the wallet held back without being asked, for the dialog that names each and says how it
+  // What the wallet listed without being asked, for the dialog that names each and says how it
   // came to be this wallet's. Set after the resolve, so the dialog can say what each carries;
   // announcements close together accumulate into the one dialog the wallet page opens.
   const announcement = ref<{ ids: string[]; sources: Record<string, FoundSource> } | undefined>(undefined);
@@ -176,7 +185,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     announcement.value = undefined;
     return pending;
   }
-  // the dialog's Learn more opens the page on its learn text; the page takes the request on its visit
+  // a Learn more elsewhere opens the page on its learn text; the page takes the request on its visit
   let learnRequested = false;
   function requestLearn() { learnRequested = true; }
   function takeLearnRequest() {
@@ -186,17 +195,22 @@ export const useIdentitiesStore = defineStore('identities', () => {
   }
   // The token list points at one identity's card rather than at the page: an AuthKey row is a
   // pointer to what the identities page already does, so it lands where the work happens.
-  let cardRequested: { category: string; action?: CardAction } | undefined;
-  function requestIdentityCard(category: string, action?: CardAction) { cardRequested = { category, ...(action ? { action } : {}) }; }
+  const cardRequested = ref<{ category: string; action?: CardAction } | undefined>(undefined);
+  function requestIdentityCard(category: string, action?: CardAction) { cardRequested.value = { category, ...(action ? { action } : {}) }; }
   function takeCardRequest() {
-    const requested = cardRequested;
-    cardRequested = undefined;
+    const requested = cardRequested.value;
+    cardRequested.value = undefined;
     return requested;
   }
 
   // The registries of what is about to be shown, fetched so a dialog or the page can name it. A
   // fetch that fails leaves the id standing in for the name, which is honest, so it never throws.
   async function fetchMetadataFor(categories: string[]) {
+    await fetchIndexedMetadata(categories);
+    await fetchPublishedMetadata(categories);
+  }
+
+  async function fetchIndexedMetadata(categories: string[]) {
     const missing = categories
       .filter(category => identityCategories.value.includes(category) && !mainStore.bcmrRegistries?.[category])
       .map(category => ({ category, amount: 0n }));
@@ -206,6 +220,59 @@ export const useIdentitiesStore = defineStore('identities', () => {
     } catch (error) {
       console.error("Failed to fetch metadata for identities:", error);
     }
+  }
+
+  // The metadata of a token read from the file its identity publishes, once that hashes to what the
+  // chain commits to, for when the indexer has no answer
+  const publishedMetadataFetches = new Map<string, Promise<void>>();
+  function readPublishedMetadata(category: string, publication: MetadataPublication): Promise<void> {
+    const running = publishedMetadataFetches.get(category);
+    if (running) return running;
+    const registries = mainStore.bcmrRegistries;
+    const fetching = (async () => {
+      const verifiedRegistry = await fetchVerifiedRegistry(publication.uris, publication.hash, settingsStore.ipfsGateway);
+      const metadata = verifiedRegistry === undefined ? undefined : tokenMetadataOf(verifiedRegistry, category);
+      // the registries were replaced meanwhile, by a wallet or an indexer switch, or answered
+      if (!metadata || registries !== mainStore.bcmrRegistries || registries[category]) return;
+      registries[category] = metadata;
+      mainStore.rememberTokenDecimals({ [category]: metadata.token.decimals ?? 0 });
+    })().finally(() => publishedMetadataFetches.delete(category));
+    publishedMetadataFetches.set(category, fetching);
+    return fetching;
+  }
+
+  // The identities this wallet controls, whatever the indexer said: it can be hours of blocks behind
+  // a token its creator is looking at, and then answers that there is none
+  async function fetchPublishedMetadata(categories: string[]) {
+    await Promise.all((identities.value ?? []).map(async ({ category, status, publication }) => {
+      if (!publication || !categories.includes(category) || !heldStatuses.includes(status)) return;
+      if (!mainStore.bcmrRegistries[category]) await readPublishedMetadata(category, publication);
+    }));
+  }
+
+  // The other held tokens, when there is no indexer to ask or it gave no usable answer. Not when it
+  // answered that it has none: most such tokens have no metadata, and each would be looked up on
+  // chain at every open. Bounded, as an indexer being down leaves every token of the wallet to this.
+  const publishedPerPassCap = 100;
+  const publishedConcurrency = 6;
+  // once per wallet load, unless the lookup itself failed
+  let publishedLookedUp: string[] = [];
+  async function fetchPublishedMetadataOfTokens(categories: string[]) {
+    const registries = mainStore.bcmrRegistries;
+    const heldCategories = new Set((mainStore.walletUtxos ?? []).map(utxo => utxo.token?.category));
+    const toLookUp = [...new Set(categories)]
+      .filter(category => heldCategories.has(category) && !registries[category] && !publishedLookedUp.includes(category))
+      .slice(0, publishedPerPassCap);
+    if (!toLookUp.length) return;
+    publishedLookedUp.push(...toLookUp);
+    // the electrum walk only where no Chaingraph instance is configured, as for the followed tokens
+    const resolved = await resolveIdentities(toLookUp, authchainBackends(!mainStore.chaingraph), [], undefined, false);
+    if (registries !== mainStore.bcmrRegistries) return;
+    const unresolved = resolved.filter(identity => identity.status === 'unresolved').map(identity => identity.category);
+    publishedLookedUp = publishedLookedUp.filter(category => !unresolved.includes(category));
+    await mapConcurrent(resolved, publishedConcurrency, async ({ category, publication }) => {
+      if (publication && registries === mainStore.bcmrRegistries) await readPublishedMetadata(category, publication);
+    });
   }
 
   // A publication whose identity output carries no token, an identity received by transfer say,
@@ -431,6 +498,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
     trackIdentityUpdates(followedTokenIdentities.value ?? [], true);
   }
 
+  function atOwnAddress(identity: IdentityState) {
+    return !!identity.identityOutput && mainStore.ownsLockingBytecode(identity.identityOutput.lockingBytecode);
+  }
+
   // Re-resolved rather than restored: an authhead moves to a new outpoint whenever the metadata is
   // updated elsewhere. One owner for both the list and the 'auth' reservations rewritten from it.
   // Returns the identities that were watched at the last complete resolve and are now held here,
@@ -445,6 +516,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       // a complete resolve of nothing: nothing is watched, and the sync still runs, clearing an
       // 'auth' reservation left behind by an identity no longer listed
       watchedIdentities.value = saveIdentityList('watched', ...walletKey(), []);
+      recordAuthKeys([]);
       await syncAuthReservations([]);
       return newlyHeldIdentities;
     }
@@ -460,7 +532,13 @@ export const useIdentitiesStore = defineStore('identities', () => {
       for (const identity of resolved) {
         if (heldStatuses.includes(identity.status) && watchedIdentities.value.includes(identity.category)) newlyHeldIdentities.push(identity.category);
       }
-      const watched = resolved.filter(identity => identity.status === 'notHeld').map(identity => identity.category);
+      // Chaingraph or the wallet's own coins can be behind right after an operation made here, which
+      // reads as held elsewhere while the output sits at this wallet's address: such an identity
+      // stays as it was, or its next resolve would tell it as an arrival
+      const watched = resolved
+        .filter(identity => identity.status === 'notHeld')
+        .filter(identity => !atOwnAddress(identity) || watchedIdentities.value.includes(identity.category))
+        .map(identity => identity.category);
       watchedIdentities.value = saveIdentityList('watched', ...walletKey(), watched);
     }
     // the checks answer for one publication, by position in its locations: once the publication
@@ -477,6 +555,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       listed => identityCategories.value.includes(listed.category) && !resolvedCategories.includes(listed.category)
     );
     identities.value = [...resolved, ...addedMeanwhile];
+    recordAuthKeys(identities.value);
     await syncAuthReservations(resolved);
     return newlyHeldIdentities;
   }
@@ -487,10 +566,25 @@ export const useIdentitiesStore = defineStore('identities', () => {
     const newlyHeldIdentities = await withResolveLock(resolveListedIdentities);
     // every listed identity, not only the newly held: a watched identity's token is not in the
     // wallet, so nothing else fetches the name its card is known by
-    await fetchMetadataFor(identityCategories.value);
+    await fetchIndexedMetadata(identityCategories.value);
+    // a spend waits for this refresh, so only an announcement waits for a publisher's host
+    const published = fetchPublishedMetadata(identityCategories.value);
     if (!newlyHeldIdentities.length) return;
+    await published;
     const foundIdentitiesMap = Object.fromEntries(newlyHeldIdentities.map(id => [id, 'arrived' as const]));
     announceFound(foundIdentitiesMap);
+  }
+
+  // A resolve adds keys and never forgets one the wallet still holds, as with the reservations: an
+  // answer from behind the chain names no key, and the dApp check would stop knowing it. Only
+  // removing the identity does.
+  function recordAuthKeys(listed: IdentityState[]) {
+    const outpoints = listed.flatMap(identity => identity.authKeyUtxo ? [outpointOf(identity.authKeyUtxo)] : []);
+    if (listed.length) {
+      const heldOutpoints = (mainStore.walletUtxos ?? []).map(outpointOf);
+      outpoints.push(...authKeyOutpoints.value.filter(outpoint => heldOutpoints.includes(outpoint)));
+    }
+    authKeyOutpoints.value = saveIdentityList('authKeys', ...walletKey(), [...new Set(outpoints)]);
   }
 
   // Holds back every authhead this wallet has. A resolve adds protection and never releases a
@@ -499,19 +593,21 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // unresolved either. Every write checks for a wallet switch first.
   async function syncAuthReservations(resolved: IdentityState[]) {
     const initializationAtStart = mainStore.currentInitializationNumber();
-    const authOutpoints: Outpoint[] = [];
-    for (const identity of resolved) {
-      // the identity output when this wallet holds it, the AuthKey when a covenant does: either
-      // way the coin is held back, and one AuthKey can open the covenants of several identities
-      const identityOrAuthKeyUtxo = identity.authUtxo ?? identity.authKeyUtxo;
-      if (identityOrAuthKeyUtxo) authOutpoints.push(outpointOf(identityOrAuthKeyUtxo));
-    }
+    const authOutpoints = resolved.flatMap(identity => identity.authUtxo ? [outpointOf(identity.authUtxo)] : []);
     // A reservation already made for another reason is left alone: the coin is held back either
     // way, and rewriting the reason would take it away from whatever made it. A frozen address is
     // no such reason, its hold ends when it is unfrozen, so only the stored reservations count.
     const toReserve = authOutpoints.filter(outpoint => !mainStore.storedReservations[outpoint]);
     if (mainStore.walletSwitchedSince(initializationAtStart)) return;
     if (toReserve.length) await mainStore.reserveOutpoints(toReserve, 'auth');
+    // earlier versions held the AuthKeys back too
+    const heldBackKeys = authKeyOutpoints.value.filter(
+      outpoint => mainStore.storedReservations[outpoint] === 'auth' && !authOutpoints.includes(outpoint)
+    );
+    for (const outpoint of heldBackKeys) {
+      if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+      await mainStore.dropReservation(outpoint);
+    }
     if (resolved.some(identity => identity.status === 'unresolved')) return;
     // Never dropped: the coins above, the coins the wallet holds, and every resolved identity's
     // output, whether the wallet's coins show it yet or not: its own view can trail the
@@ -565,16 +661,17 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // out to be in this wallet, which is listed and announced.
   // A visit passes when it started, and what has answered since is not asked again.
   async function followTokenIdentities(scope: 'open' | 'all' | 'keys', answeredSince?: number) {
-    await withResolveLock(async () => {
+    const initializationAtStart = mainStore.currentInitializationNumber();
+    const found = await withResolveLock(async (): Promise<Record<string, FoundSource> | undefined> => {
       const currentUtxos = mainStore.walletUtxos;
-      if (!currentUtxos) return;
+      if (!currentUtxos || mainStore.walletSwitchedSince(initializationAtStart)) return;
       // a category holding fungibles and NFTs has an entry for each in the token list
       const tokenCategories = [...new Set((mainStore.tokenList ?? []).map(token => token.category))];
       const heldTokenCategories = tokenCategories
         .filter(category => !identityCategories.value.includes(category) && !dismissedIdentities.value.includes(category));
       // Which of them to ask: every held category on a visit, up to the cap at open, and with
       // following off only the categories a held NFT of a Studio AuthKey's shape belongs to, so an
-      // AuthKey handed to this wallet is recognised and held back whatever the setting says: with
+      // AuthKey handed to this wallet is recognised whatever the setting says: with
       // following on, the keys go first, ahead of the cap.
       const keyCategories = heldTokenCategories.filter(category => currentUtxos.some(utxo => isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT)));
       let categoriesToResolve = [...keyCategories, ...heldTokenCategories.filter(category => !keyCategories.includes(category))];
@@ -595,7 +692,6 @@ export const useIdentitiesStore = defineStore('identities', () => {
         categoriesToResolve = keyCategories;
         total = categoriesToResolve.length;
       }
-      const initializationAtStart = mainStore.currentInitializationNumber();
       const withElectrum = scope === 'keys' || !mainStore.chaingraph;
       let resolved: IdentityState[] = [];
       let answeredCategories: string[] = [];
@@ -629,7 +725,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
         // about was the AuthKey and what comes back names the identity: it is that identity, with
         // its own metadata, that belongs on the list. In every scope, since a held AuthKey is a
         // held token category like any other and reaches the ordinary batch when following is on,
-        // and with electrum as the fallback: those identities are few, and each a coin to hold back.
+        // and with electrum as the fallback: those identities are few, and each this wallet's.
         resolved = await resolveBehindAuthKeys(resolved, true);
       }
       if (mainStore.walletSwitchedSince(initializationAtStart)) return;
@@ -655,7 +751,10 @@ export const useIdentitiesStore = defineStore('identities', () => {
       }
       if (mainStore.walletSwitchedSince(initializationAtStart)) return;
       followedTokenIdentities.value = next;
-      followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
+      // an arrived AuthKey is looked up beside what following holds, and says nothing about the rest
+      if (scope !== 'keys' || !settingsStore.followTokenIdentities) {
+        followedPartial.value = scope === 'open' && categoriesToResolve.length < heldTokenCategories.length;
+      }
       const answeredAt = Date.now();
       for (const category of answeredCategories) followedAnsweredAt.set(category, answeredAt);
       if (scope !== 'keys') trackIdentityUpdates(resolved.filter(identity => next.includes(identity)), true);
@@ -664,11 +763,14 @@ export const useIdentitiesStore = defineStore('identities', () => {
       unseenIdentities.value = addToIdentityList('unseen', ...walletKey(), foundTokenIdentities);
       // the same resolve can find a watched identity arrived, which is told with the found tokens
       const newlyHeldIdentities = await resolveListedIdentities();
-      await fetchMetadataFor([...foundTokenIdentities, ...newlyHeldIdentities]);
-      if (mainStore.walletSwitchedSince(initializationAtStart)) return;
       const foundWatchedIdentitiesMap = Object.fromEntries(newlyHeldIdentities.map(id => [id, 'arrived' as const]));
-      announceFound({ ...foundTokenIdentitiesMap, ...foundWatchedIdentitiesMap });
+      return { ...foundTokenIdentitiesMap, ...foundWatchedIdentitiesMap };
     });
+    if (!found) return;
+    // outside the lock: a name can come from a publisher's host, which no spend should wait for
+    await fetchMetadataFor(Object.keys(found));
+    if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+    announceFound(found);
   }
 
   // The setting turned on: the lookups start now rather than on the page's next visit, and the
@@ -732,9 +834,36 @@ export const useIdentitiesStore = defineStore('identities', () => {
     }
   }
 
+  // An AuthKey reaching the wallet while it is open, one a creation in CashTokens Studio just minted
+  // say, or one coming back from an operation there on a new outpoint. Chaingraph can be behind the
+  // electrum server that reported the coin, so a key it does not place yet is asked about again; an
+  // NFT that only looks like a key never is placed, which the few tries bound.
+  const arrivedKeyRetriesMs = [3_000, 15_000, 60_000];
+  async function checkArrivedAuthKeys(added: Utxo[]) {
+    const initializationAtStart = mainStore.currentInitializationNumber();
+    const keyCategories = added.flatMap(utxo => {
+      const category = utxo.token?.category;
+      return category && isAuthKey(utxo, category, STUDIO_KEY_COMMITMENT) ? [category] : [];
+    });
+    if (!keyCategories.length) return;
+    const placed = () => keyCategories.every(category => identitiesGuardedByKey(category).length > 0);
+    try {
+      for (const retryAfterMs of [...arrivedKeyRetriesMs, undefined]) {
+        await refreshIdentities();
+        if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+        if (!placed()) await followTokenIdentities('keys');
+        if (retryAfterMs === undefined || placed()) return;
+        await new Promise(resolve => setTimeout(resolve, retryAfterMs));
+        if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+      }
+    } catch (error) {
+      console.error("Failed to look up the identity of an arrived AuthKey:", error);
+    }
+  }
+
   // Fetches every listed identity's published locations and compares what they serve against the
-  // hash on chain. Only ever on the user opening the page: this reaches out to the identity's
-  // hosting, which is not something to do quietly in the background on every wallet start.
+  // hash on chain. Only ever on the user opening the page: it asks every location of every listed
+  // identity, which is not something to do quietly in the background on every wallet start.
   // Narrowed to the given categories for an identity listed during the visit.
   async function checkPublications(categories?: string[]) {
     const identitiesWithPublication = identities.value?.filter(identity =>
@@ -801,7 +930,6 @@ export const useIdentitiesStore = defineStore('identities', () => {
     sourceOutputs: readonly SignedSourceOutput[] = [],
   ) {
     const listed = identities.value ?? [];
-    const identityKeys = listed.flatMap(identity => identity.authKeyUtxo ? [outpointOf(identity.authKeyUtxo)] : []);
     const authheads = listed.flatMap(identity => identity.authUtxo ? [outpointOf(identity.authUtxo)] : []);
     const reservedUtxos = { ...mainStore.reservedUtxos };
     for (const outpoint of frozenAddressInputs(inputs, sourceOutputs, mainStore.frozenLockingBytecodes)) {
@@ -810,7 +938,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return checkReservedInputs(inputs, outputs, {
       reservedUtxos,
       walletUtxos: mainStore.walletUtxos ?? [],
-      identityKeys,
+      identityKeys: authKeyOutpoints.value,
       authheads,
       allowIdentitySpends: settingsStore.allowDappIdentitySpends,
       ownsOutput: output => mainStore.ownsLockingBytecode(output.lockingBytecode),
@@ -851,9 +979,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
     dismissedIdentities.value = removeFromIdentityList('dismissed', ...walletKey(), category);
     listCategory(category);
     identities.value = [...(identities.value ?? []).filter(listed => listed.category !== category), found];
-    const identityOrAuthKeyUtxo = found.authUtxo ?? found.authKeyUtxo;
-    if (identityOrAuthKeyUtxo && !mainStore.storedReservations[outpointOf(identityOrAuthKeyUtxo)]) {
-      await mainStore.reserveOutpoints([outpointOf(identityOrAuthKeyUtxo)], 'auth');
+    recordAuthKeys(identities.value);
+    if (found.authUtxo && !mainStore.storedReservations[outpointOf(found.authUtxo)]) {
+      await mainStore.reserveOutpoints([outpointOf(found.authUtxo)], 'auth');
     }
     refreshIdentities().catch(error => console.error("Failed to resolve the added identity:", error));
   }
@@ -896,18 +1024,17 @@ export const useIdentitiesStore = defineStore('identities', () => {
     identities.value = identities.value?.filter(identity => identity.category !== category);
     identityUpdates.value = updateIdentityMap<IdentityUpdate[]>('updates', ...walletKey(), { [category]: undefined });
     updateIdentityMap<IdentityBaseline>('baselines', ...walletKey(), { [category]: undefined });
-    // the coin the authority rode on is released with the identity: the output, or an AuthKey that no
-    // other listed identity is still opened by
-    const identityOrAuthKeyUtxo = removed?.authUtxo ?? removed?.authKeyUtxo;
-    if (!identityOrAuthKeyUtxo) return;
-    const outpoint = outpointOf(identityOrAuthKeyUtxo);
-    const stillOpens = (identities.value ?? []).some(listed => listed.authKeyUtxo && outpointOf(listed.authKeyUtxo) === outpoint);
-    if (stillOpens) return;
+    const removedKey = removed?.authKeyUtxo && outpointOf(removed.authKeyUtxo);
+    authKeyOutpoints.value = authKeyOutpoints.value.filter(outpoint => outpoint !== removedKey);
+    recordAuthKeys(identities.value ?? []);
+    if (!removed?.authUtxo) return;
+    const outpoint = outpointOf(removed.authUtxo);
     if (mainStore.reservedUtxos[outpoint] === 'auth') await mainStore.dropReservation(outpoint);
   }
 
   return {
     identityCategories,
+    authKeyOutpoints,
     unseenUpdates,
     unseenUpdateCount,
     isWatched,
@@ -918,6 +1045,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     takeAnnouncement,
     requestLearn,
     takeLearnRequest,
+    cardRequested,
     requestIdentityCard,
     takeCardRequest,
     identityCardFor,
@@ -935,7 +1063,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
     startFollowingTokenIdentities,
     openCheckError,
     runChecksOnOpen,
-    fetchMetadataFor,
+    checkArrivedAuthKeys,
+    fetchIndexedMetadata,
+    fetchPublishedMetadataOfTokens,
     detectWalletIdentities, // only runChecksOnOpen calls it; exposed so the tests can hand it a walk
 
     identitiesGuardedByKey,

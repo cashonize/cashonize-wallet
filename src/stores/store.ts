@@ -922,6 +922,7 @@ export const useStore = defineStore('store', () => {
       // included; notifying only when coins were added or removed would stop confirmations reaching dApps
       notifyCashConnectOfCoins();
       if (added.length || removed.length) void refreshMaxAmountToSend();
+      void useIdentitiesStore().checkArrivedAuthKeys(added);
       // a change without coins added or removed is a confirmation or a reconnect, which the history shows
       const [history] = await Promise.all([
         updateWalletHistory(),
@@ -1493,6 +1494,11 @@ export const useStore = defineStore('store', () => {
       if (lookup === 'found') learned[category] = registries[category]?.token.decimals ?? 0;
     }
     rememberTokenDecimals(learned);
+    // no indexer, or none that answered: the tokens' own publications stand in for it
+    const unanswered = [...lookups].filter(([, lookup]) => lookup === 'failed' || !tokenMetadataIndexer.value).map(([category]) => category);
+    if (!unanswered.length) return;
+    useIdentitiesStore().fetchPublishedMetadataOfTokens(unanswered)
+      .catch(error => console.error("Failed to read the tokens' published metadata:", error));
   }
 
   function rememberTokenDecimals(entries: Record<string, number>) {

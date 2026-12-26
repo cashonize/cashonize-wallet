@@ -36,7 +36,7 @@
   import { routeScannedCode } from 'src/utils/scanRouting'
   import { useStore } from 'src/stores/store'
   import { menuSectionViewBase } from 'src/stores/constants'
-  import { useIdentitiesStore } from 'src/stores/identitiesStore'
+  import { useIdentitiesStore, type FoundSource } from 'src/stores/identitiesStore'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { Dialog } from 'quasar'
   import IdentitiesFoundDialog from 'src/components/general/identitiesFoundDialog.vue'
@@ -238,19 +238,33 @@
   }
 
   // The store says what to announce; the dialog is opened here and the request cleared. The
-  // passes at open announce one after another, so the dialog waits a moment and says them all.
+  // passes at open announce one after another, so the dialog waits a moment and says them all, and
+  // what is found while it is up joins it: several tokens created in a row are one dialog.
   let announcementTimer: ReturnType<typeof setTimeout> | undefined;
+  let identitiesDialog: ReturnType<typeof Dialog.create> | undefined;
+  let announced: { ids: string[]; sources: Record<string, FoundSource> } = { ids: [], sources: {} };
   watch(() => identitiesStore.announcement, (pending) => {
     if (!pending || announcementTimer) return;
     announcementTimer = setTimeout(() => {
       announcementTimer = undefined;
       const taken = identitiesStore.takeAnnouncement();
       if (!taken?.ids.length) return;
-      Dialog.create({ component: IdentitiesFoundDialog, componentProps: { ids: taken.ids, sources: taken.sources } })
-        .onOk((payload: { learn: boolean }) => {
-          if (payload.learn) identitiesStore.requestLearn();
+      if (identitiesDialog) {
+        announced = {
+          ids: [...new Set([...announced.ids, ...taken.ids])],
+          sources: { ...announced.sources, ...taken.sources },
+        };
+        identitiesDialog.update(announced);
+        return;
+      }
+      announced = taken;
+      identitiesDialog = Dialog.create({ component: IdentitiesFoundDialog, componentProps: { ...announced } })
+        .onOk(() => {
+          const [category] = announced.ids;
+          if (category && announced.ids.length === 1) identitiesStore.requestIdentityCard(category);
           store.changeView(19);
-        });
+        })
+        .onDismiss(() => { identitiesDialog = undefined; });
     }, 500);
   });
 </script>

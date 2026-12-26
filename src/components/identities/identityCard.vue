@@ -499,7 +499,6 @@
   }
 
   // The AuthKey is an ordinary NFT and moves as one; what makes this different is what goes with it.
-  // It is spent through the deliberate path because it is reserved, exactly as an authhead is.
   async function transferKey() {
     const authKeyUtxo = props.identity.authKeyUtxo;
     const key = authKeyUtxo?.token;
@@ -507,6 +506,7 @@
     if (!authKeyUtxo || !key || !nft) return;
     await runAction('transferKey', async () => {
       const address = validateTokenRecipientAddress(keyDestination.value, store.wallet.networkPrefix);
+      store.checkTokenUtxosSpendable([authKeyUtxo]);
       const guardedByKey = (identitiesStore.identities ?? []).filter(
         listed => listed.authKeyUtxo && outpointOf(listed.authKeyUtxo) === outpointOf(authKeyUtxo)
       );
@@ -518,14 +518,17 @@
       );
       if (!confirmed) return;
       notifySending();
-      const { txId } = await store.spend.spendAuthUtxo(authKeyUtxo, [
+      const { txId } = await store.spend.send([
         new TokenSendRequest({
           cashaddr: address,
           category: key.category,
           amount: 0n,
           nft: { commitment: nft.commitment, capability: nft.capability },
         }),
-      ]);
+      ], [authKeyUtxo], async () => {
+        await store.updateWalletUtxos();
+        await identitiesStore.refreshIdentities();
+      });
       return { txId, message: t('identities.key.done', { address }), title: t('identities.key.doneTitle') };
     });
   }

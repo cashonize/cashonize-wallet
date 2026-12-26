@@ -337,7 +337,6 @@
       "infoAction": "AuthKey-Infos",
       "info": "Dieser AuthKey kontrolliert {count} Identität. Ihn zu halten ist, was sie kontrolliert: ihr UTXO liegt in einem Contract, der ihn nur an den herausgibt, der dieses NFT vorlegt. | Dieser AuthKey kontrolliert {count} Identitäten. Ihn zu halten ist, was sie kontrolliert: ihre UTXOs liegen in einem Contract, der sie nur an den herausgibt, der dieses NFT vorlegt.",
       "guardAddress": "Contract-Adresse:",
-      "heldBack": "Von gewöhnlichen Sendungen aus dieser App ausgenommen. Andere Wallets mit derselben Seed-Phrase können ihn weiterhin ausgeben.",
       "andMore": "und {count} weitere"
     },
     "visibility": {
@@ -442,7 +441,8 @@
         "message": "Du bist dabei, {nftType} zu verbrennen. Das kann nicht rückgängig gemacht werden.\nBist du sicher, dass du den NFT verbrennen willst?",
         "nftTypeMinting": "einen minting NFT",
         "nftTypeRegular": "einen NFT",
-        "burnButton": "Verbrennen"
+        "burnButton": "Verbrennen",
+        "messageAuthKey": "Dieser NFT ist ein AuthKey. Ohne ihn kann niemand mehr die Metadaten des Tokens ändern, den er kontrolliert, oder aus dessen Reserve ausgeben. Das kann nicht rückgängig gemacht werden.\nBist du sicher, dass du den AuthKey verbrennen willst?"
       },
       "confirmButton": "Bestätigen"
     },
@@ -1744,7 +1744,7 @@
       "addressesInNav": "Den Tab „Adressen“ in der oberen Navigation anzeigen",
       "addressesInNavHint": "Für HD-Wallets, auf ausreichend breiten Bildschirmen. Ohne den Tab öffnet sich die Adressen-Seite über das ⋯-Menü.",
       "followTokenIdentities": "Die Identitäten aller Tokens in diesem Wallet verfolgen",
-      "followTokenIdentitiesHint": "Die Liste der Tokens in diesem Wallet geht als Ganzes an den Chaingraph-Server, damit die Identität eines Tokens, die dieses Wallet erreicht, bemerkt und zurückgehalten wird. Standardmäßig aus: dann wird nur die Identität eines Tokens nachgeschlagen, dessen AuthKey dieses Wallet hält. Einschalten schlägt bei jedem Öffnen des Wallets jeden Token im Wallet nach.",
+      "followTokenIdentitiesHint": "Die Liste der Tokens in diesem Wallet geht als Ganzes an den Chaingraph-Server, damit die Identität eines Tokens, die dieses Wallet erreicht, bemerkt und zurückgehalten wird. Standardmäßig aus: dann wird nur die Identität eines Tokens nachgeschlagen, dessen AuthKey dieses Wallet hält. Einschalten schlägt bei jedem Öffnen des Wallets jeden Token im Wallet nach. Unabhängig von dieser Einstellung werden Tokens dort auch nachgeschlagen, um ihre Namen zu finden, wenn der Token-Metadaten-Indexer ausfällt oder nicht konfiguriert ist.",
       "allowDappIdentitySpends": "Verbundene Apps dürfen Identitäts-UTXOs ausgeben",
       "allowDappIdentitySpendsHint": "Aus: Eine WalletConnect- oder WizardConnect-Anfrage, die den UTXO einer Identität dieses Wallets ausgibt, wird abgelehnt, so wie ein zugesagter UTXO. An: Die Anfrage erreicht den Bestätigungsdialog, der die Identität nennt und sagt, was ihr UTXO vorher und nachher trägt. Eine Anfrage, die eine Identität aus diesem Wallet bewegen würde, wird in beiden Fällen abgelehnt. AuthKeys sind nicht betroffen: Eine Anfrage, die einen verwendet, wird signiert, wenn der AuthKey zurückkommt, so arbeitet CashTokens Studio.",
       "disableTokenIcons": "Token-Bilder deaktivieren",
@@ -1972,9 +1972,9 @@
     "detected": {
       "foundAutomatically": "automatisch gefunden",
       "foundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identität erstellt oder ihre Metadaten veröffentlicht, sie wurde also in der eigenen Historie gefunden und ihr UTXO ist jetzt von der Münzauswahl ausgenommen. Nimm sie von der Liste, wenn dir das lieber ist.",
-      "foundViaKeyHelp": "Gefunden, weil dieses Wallet den AuthKey dieser Identität hält. Der AuthKey ist von der Münzauswahl ausgenommen, sodass keine gewöhnliche Sendung aus dieser App ihn ausgeben kann.",
+      "foundViaKeyHelp": "Gefunden, weil dieses Wallet den AuthKey dieser Identität hält, den NFT, der sie kontrolliert.",
       "allFoundAutomatically": "alle automatisch gefunden",
-      "allFoundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identitäten erstellt oder ihre Metadaten veröffentlicht, oder dieses Wallet hält den AuthKey, der sie kontrolliert. Ihre Identitäts-UTXOs, oder die AuthKeys, die sie kontrollieren, sind von gewöhnlichen Sendungen ausgenommen; nimm eine von der Liste, wenn dir das lieber ist."
+      "allFoundAutomaticallyHelp": "Die Schlüssel dieses Wallets haben diese Identitäten erstellt oder ihre Metadaten veröffentlicht, oder dieses Wallet hält den AuthKey, der sie kontrolliert. Die Identitäts-UTXOs in diesem Wallet sind von gewöhnlichen Sendungen ausgenommen; nimm eine von der Liste, wenn dir das lieber ist."
     },
     "ownedCount": "{count} Identität, die dieses Wallet kontrolliert | {count} Identitäten, die dieses Wallet kontrolliert",
     "watchPending": "Es wird gesucht, wo {name} gehalten wird",
@@ -2003,7 +2003,7 @@
       "held": "Dieses Wallet hält den UTXO dieser Identität und kann die Metadaten also aktualisieren. Der UTXO ist von der Münzauswahl ausgenommen, kein gewöhnlicher Versand aus dieser App kann ihn ausgeben, und eine verbundene App auch nicht, sofern es nicht in den Benutzeroptionen erlaubt ist. Andere Software mit demselben Seed kann es weiterhin.",
       "notHeld": "Dieses Wallet kontrolliert diese Identität nicht, es verfolgt sie nur: Ihre Veröffentlichung und Änderungen werden angezeigt, aber ändern kann sie nur, wer sie kontrolliert.",
       "unresolved": "Wo diese Identität liegt, konnte nicht abgefragt werden, es ist gerade unbekannt. Was für sie zurückgehalten wird, bleibt es, bis eine Antwort kommt.",
-      "heldViaKey": "Der UTXO dieser Identität liegt in einem Contract, und dieses Wallet hält den AuthKey dazu. Das ist Kontrolle über die Identität ohne den UTXO, also ist der AuthKey das, was von der Münzauswahl ausgenommen wird.",
+      "heldViaKey": "Der UTXO dieser Identität liegt in einem Contract, und dieses Wallet hält den AuthKey dazu. Das ist Kontrolle über die Identität ohne den UTXO.",
       "burned": "Der Ausgang 0 dieser Identität ist ein OP_RETURN, den nichts ausgeben kann: wer die Identität hielt, hat sie beendet. Ihre letzte Veröffentlichung bleibt, eine Aktualisierung kann nicht mehr folgen."
     },
     "reserve": {
@@ -2183,7 +2183,7 @@
         "guarded": "{name}: in einem AuthGuard-Covenant gehalten.",
         "held": "{name}: von diesem Wallet gehalten. Sein UTXO wird von Sendungen zurückgehalten.",
         "watched": "{name}: woanders kontrolliert. Sie wird verfolgt; nichts wird zurückgehalten.",
-        "keyHeld": "Der AuthKey ist in diesem Wallet und wird zurückgehalten; wer ihn hält, kontrolliert, was er bewacht.",
+        "keyHeld": "Der AuthKey ist in diesem Wallet; wer ihn hält, kontrolliert, was er bewacht.",
         "keyWatched": "Der AuthKey ist nicht in diesem Wallet: nur verfolgt.",
         "button": "Hinzufügen"
       },
@@ -2269,10 +2269,12 @@
       "nft": "ein NFT",
       "created": "erstellt am {date}",
       "heldBackCoin": "Ihr Identitäts-UTXO wird in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier ihn versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können ihn weiterhin ausgeben. | Ihre Identitäts-UTXOs werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "heldBackKey": "Ihr AuthKey wird in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier ihn versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können ihn weiterhin ausgeben. | Ihre AuthKeys werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "heldBackMixed": "Ihre Identitäts-UTXOs oder die AuthKeys, die sie kontrollieren, werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt, und jede Token-Reserve darauf wird in der Token-Liste als zurückgehalten angezeigt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
-      "view": "Token-Identitäten anzeigen",
-      "authKey": "ein AuthKey"
+      "view": "Token-Identität anzeigen | Token-Identitäten anzeigen",
+      "authKey": "AuthKey-NFT",
+      "keyManages": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten. | Dieses Wallet hält die AuthKey-NFTs dieser Tokens. Wer einen solchen NFT hält, verwaltet die Identität des zugehörigen Tokens: Name, Icon und weitere Metadaten.",
+      "keyManagesWithSupply": "Dieses Wallet hält den AuthKey-NFT dieses Tokens. Wer diesen NFT hält, verwaltet die Identität des Tokens: Name, Icon und weitere Metadaten sowie die nicht ausgegebene Menge.",
+      "heldMixed": "Einige werden von dem verwaltet, der ihren AuthKey-NFT hält, und dieser ist in diesem Wallet. Die Identitäts-UTXOs der anderen werden in dieser App aus normalen Sendungen herausgehalten, sodass nichts hier sie versehentlich ausgibt. Andere Wallets mit derselben Seed-Phrase können sie weiterhin ausgeben.",
+      "keepKey": "Bewahre den AuthKey-NFT auf: ohne ihn kann niemand seinen Token verwalten. | Bewahre die AuthKey-NFTs auf: ohne sie kann niemand ihre Tokens verwalten."
     },
     "locationLabel": "An Adresse:",
     "locationScriptLabel": "Durch Skript gesperrt:",

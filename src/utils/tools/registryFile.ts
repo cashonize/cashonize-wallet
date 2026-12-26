@@ -3,7 +3,8 @@
 // touches the chain; the publication output that carries the hash is authchainIdentity's.
 
 import { binToHex, binToUtf8, sha256 } from "@bitauth/libauth";
-import { MetadataRegistrySchema } from "src/utils/zodValidation";
+import { MetadataRegistrySchema, PublishedTokenMetadataSchema } from "src/utils/zodValidation";
+import type { BcmrTokenMetadata } from "src/interfaces/interfaces";
 import { gatewayUrl } from "src/utils/utils";
 import { i18n } from 'src/boot/i18n';
 const { t } = i18n.global;
@@ -208,6 +209,28 @@ export function summarizeRegistry(content: string, authbase: string): RegistrySu
     ...(latest.uris?.icon !== undefined ? { iconUri: latest.uris.icon } : {}),
     snapshots,
   };
+}
+
+// The registry's current word on a token, in the form the indexer answers with: the latest snapshot
+// not after now. Undefined when it says nothing usable of this category, decimals the wallet cannot
+// read included, since those would misread every amount. The NFT types are left out: they are the
+// indexer's to serve, per commitment.
+export function tokenMetadataOf(content: string, category: string): BcmrTokenMetadata | undefined {
+  const history = parseRegistry(content)?.identities?.[category];
+  if (!history) return undefined;
+  const currentTimestamp = Object.keys(history)
+    .filter(timestamp => Date.parse(timestamp) <= Date.now())
+    .sort()
+    .pop();
+  const snapshot = currentTimestamp ? history[currentTimestamp] : undefined;
+  if (snapshot?.token?.category !== category) return undefined;
+  const metadata = PublishedTokenMetadataSchema.safeParse({
+    name: snapshot.name,
+    description: snapshot.description,
+    token: { category, symbol: snapshot.token.symbol, decimals: snapshot.token.decimals },
+    uris: snapshot.uris,
+  });
+  return metadata.success ? metadata.data : undefined;
 }
 
 // The differences an update makes that holders will see, and the ones the wallet warns about.

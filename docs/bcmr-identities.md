@@ -60,28 +60,32 @@ not here, and the key an adopted guard is named with comes from the indexer's co
 registry; both can only make the wallet compare against a covenant the chain then has to
 match, so the worst either can do is hold a coin back.
 
-**Reserve first, tell every time.** An identity output or an AuthKey the wallet holds is
+**Reserve first, tell every time.** An identity output the wallet holds is
 held back from coin selection the moment the wallet knows, without asking: a question can be
-answered wrong or too late, and the spend it prevents is final. The reservation is local and
+answered wrong or too late, and the spend it prevents is final. An AuthKey is told but not held
+back: it is an NFT, which a BCH send never picks and a token send only when it is the one being
+sent, so a hold would protect it from nothing but its owner's own choice, and would leave it
+behind when a wallet is emptied. The reservation is local and
 advisory: another app on the same seed spends the coin regardless, which the copy says
 wherever the fact matters. Its effects are visible: the coin leaves the spendable pool,
 its BCH leaves the balance, a reserve on it shows in the token list as held back, and a dapp transaction
 spending it is refused at signing: outright for an identity UTXO, unless the user option
 lets connected apps spend them, and then only when output 0 provably returns to this
 wallet, with the approval dialog naming the identity and what its output carries before
-and after; a key is signed when the same NFT comes back, since the covenant needs it as an
-input. The only releases are the identity's own transfer and Remove on the identities page,
+and after; a key is signed only when the same NFT comes back, since the covenant needs it as an
+input. That check reads the wallet's own stored list of its AuthKeys, so it holds before the open's
+resolve has answered and through an outage. CashConnect has no such check, so the keys are left
+out of the coins it is given. The only releases are the identity's own transfer and Remove on the identities page,
 and the one the wallet makes itself for a contract's chain, under Spec versus convention.
 Remove waits for the identity to resolve, since only a resolved state names the coin to
 release, unless it was watched at the last complete resolve and so holds no coin here; one that
-never resolves stays listed. An AuthKey whose identity moved to a covenant another key opens stays
-held, also once that identity is removed, and nothing in the app releases it: it opens nothing any
-more, and holding back its dust is the safe side.
+never resolves stays listed. The AuthKeys earlier versions held back are released by the first
+resolve that finds what they open.
 
 ## What the wallet does and does not do
 
 Does: create (a token genesis, or any UTXO at output 0 for an identity that is not a
-token), hold identity outputs and keys back, resolve where each listed identity is held,
+token), hold identity outputs back, resolve where each listed identity is held,
 fetch and hash what the published locations serve, build the publication, reserve and
 transfer transactions (all one shape: the old identity output in, the new one at output 0,
 the publication output beside it when there is one), mint from an identity UTXO as the
@@ -116,10 +120,9 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   forward, and the one whose chain ends at a coin this wallet holds is the identity, which
   need not be the publication's own output, since the identity may have moved to another own
   address since. The file is trusted for nothing, since the hash proves the bytes and the
-  resolve proves the match. This is the one hosting fetch the open pass makes, every other
-  waits for a page visit, and it is allowed because only a publication this wallet made is
-  fetched for, so the host reached is one the user chose when publishing, or the configured
-  IPFS gateway; each publication is tried once per wallet load, twenty authbases at most. A chain
+  resolve proves the match. Only a publication this wallet made is fetched for, so the host
+  reached is one the user chose when publishing, or the configured IPFS gateway; the open pass
+  otherwise reaches hosting only for metadata the indexer does not give. Each publication is tried once per wallet load, twenty authbases at most. A chain
   that never published, or whose file no location serves, is listed by the user adding its
   authbase.
 - **Followed as a held token's identity.** The identity of every token the wallet holds is
@@ -134,7 +137,7 @@ covenant spends (Studio does), or let a dapp move an identity out of the wallet.
   The confirm says where the identity is held before listing it: here, and held back, or
   in a covenant this wallet has the key to, or elsewhere, and only watched.
 - **Held through a key.** A guarded identity is recognised in the resolve that finds its
-  output, by the covenant's bytecode, and the key the wallet holds for it is reserved. The
+  output, by the covenant's bytecode, through the key the wallet holds for it. The
   following is what brings one onto the list, and with the setting off it still asks about
   the categories of held NFTs shaped like a Studio key, so a key handed to this wallet is
   recognised whatever the setting says. Asking about a key's category resolves the key's
@@ -154,8 +157,11 @@ The page has two tabs, the identities this wallet follows and the ones it contro
 the followed, where a token holder's are, and only on the controlled when it has just found
 some; it never moves the user afterwards. Watched identities reserve nothing and are on the
 follow tab; the followed token identities are a collapsed group below them. Whenever the wallet
-holds something back the user did not ask it to, a coin found in its history, a key, a
-promotion, it says so in a dialog naming the token and why it is this wallet's. A watched
+lists something the user did not ask it to, a coin found in its history, a key, a
+promotion, it says so in a dialog naming the token and what the wallet holds of it. That happens at
+open and on the page's visit, and for a Studio key also as it arrives, so the dialog follows the
+creation it is about; a Chaingraph instance that has yet to see the genesis is asked again a few
+times over the next minute or so. A watched
 identity whose authhead arrives is told as an arrival, across restarts: the resolve keeps which
 listed identities were held elsewhere last time.
 
@@ -242,15 +248,13 @@ only record (`utils/tools/identityUpdates.ts`).
   does not do is make a collectible into a key. A griefer can still send a commitment-`00` NFT
   of a category the wallet follows and have it read as key-shaped, which costs a resolve and
   nothing else: the NFT stays an ordinary transferable NFT unless a real covenant matches, and
-  where one does the wallet holding the NFT back is the right answer, which is the worst either
-  source can do.
+  where one does the NFT really is that identity's key.
   A key is any NFT of that category with no amount and no capability; that much
   is the standard's. Studio mints its keys with commitment `00`, which the covenant never
   reads, so that is a convention, and the one thing that tells a Studio key from a
   collectible before its identity is resolved: the wallet uses it to decide which held
   categories to look up at open when following is off. The wallet
-  protects a key the way it protects an identity output; the covenant's own spends belong
-  to the tools that build them.
+  does not hold a key back; the covenant's own spends belong to the tools that build them.
 - **A restricted gateway is not a failed publication.** Studio writes two locations into every
   publication it makes, the `ipfs://` URI and the same CID on `ipfs.paytaca.com`, and that
   gateway answers everyone but Paytaca's own apps with an authorization error. The check names
@@ -290,6 +294,16 @@ so a wallet holding one NFT of a collection fetches a few KB for its name and ic
 file itself would be all of it downloaded and parsed. A publication's hash verifies only the
 whole file, so verifying cannot be done in parts either. A fungible token's registry is a few
 KB, and fetching and verifying it is cheap.
+
+The file does stand in where the indexer gives nothing, in two cases. An identity this wallet
+controls is read from its publication whenever the indexer has no metadata for it, `none` as much
+as a failure: the indexer can be hours of blocks behind a token its creator is looking at, and the
+publication is already at hand from the resolve. Every other held token is only when the lookup
+failed or no indexer is configured, at most a hundred per pass and a few files at a time: a token
+the indexer answers it has nothing for most often has no metadata at all, and each would cost a
+chain lookup at every open. The file is hashed against the chain and read for the name, symbol,
+icon and decimals, never for the NFT types. An indexer that answers with an older publication is
+not second-guessed.
 
 So anything the wallet reads from a registry file of its own, rather than the indexer's
 answer, is bounded by this: the page's publication check, which downloads what every

@@ -3,9 +3,11 @@
 
 import { TokenSendRequest, type TokenI, type Utxo } from '@cashonize/bch-wallet-lib'
 import { useStore } from 'src/stores/store'
+import { useIdentitiesStore } from 'src/stores/identitiesStore'
 import { useSettingsStore } from 'src/stores/settingsStore'
 import { validateTokenRecipientAddress } from 'src/utils/payments/recipientAddress'
 import { confirmDialog, confirmSend, notifySending, handleTransactionBroadcastSuccess } from 'src/utils/txHelpers'
+import { outpointOf } from 'src/utils/wallet/reservedUtxos'
 import { i18n } from 'src/boot/i18n'
 const { t } = i18n.global
 
@@ -60,9 +62,14 @@ export async function burnNft(nftUtxo: Utxo) {
   const nftInfo = nftUtxo.token as TokenI;
   const category = nftInfo.category;
   const nftTypeString = nftInfo.nft?.capability == 'minting' ? t('tokenItem.dialogs.burnNft.nftTypeMinting') : t('tokenItem.dialogs.burnNft.nftTypeRegular')
+  // a covenant opens for its AuthKey only, so burning that locks what it guards for good
+  const isAuthKey = useIdentitiesStore().authKeyOutpoints.includes(outpointOf(nftUtxo));
+  const message = isAuthKey
+    ? t('tokenItem.dialogs.burnNft.messageAuthKey')
+    : t('tokenItem.dialogs.burnNft.message', { nftType: nftTypeString });
   const confirmed = await confirmDialog(
     t('tokenItem.dialogs.burnNft.title'),
-    t('tokenItem.dialogs.burnNft.message', { nftType: nftTypeString }),
+    message,
     t('tokenItem.dialogs.burnNft.burnButton'),
     'red'
   )

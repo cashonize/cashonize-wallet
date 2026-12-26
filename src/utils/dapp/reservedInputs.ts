@@ -1,8 +1,8 @@
 // A dapp builds its own transaction and picks its own coins, so refusing to sign is the only way
 // this wallet keeps a held back coin unspent. A pledged or frozen coin is refused outright. An
-// identity's AuthKey is the exception the AuthGuard covenant forces: it requires the key at input
-// 1, so every publish, mint or issue a dapp builds for a guarded identity spends the very coin the
-// identities page holds back; an AuthKey is let through when the same NFT provably comes back. An
+// identity's AuthKey is not held back, no ordinary send can pick it, but a dapp could take it: the
+// AuthGuard covenant requires the key at input 1, so every publish, mint or issue a dapp builds for
+// a guarded identity spends it, and it is let through only when the same NFT provably comes back. An
 // identity UTXO the wallet holds directly is refused unless the user option allows it, and even
 // then only when the authchain continues at an output of this wallet: moving an identity out is
 // the identities page's job. Every other held coin in the same transaction still refuses.
@@ -12,7 +12,7 @@ import type { Utxo } from "@cashonize/bch-wallet-lib";
 import { i18n } from 'src/boot/i18n';
 import {
   outpointOf,
-  reservedTransactionInputs,
+  transactionInputOutpoints,
   type Outpoint,
   type ReservedUtxos,
 } from "src/utils/wallet/reservedUtxos";
@@ -150,7 +150,7 @@ function carriedByOutput(output: SignedOutput, category: string | undefined): Id
   return { reserve: BigInt(token.amount), mintingNft: token.nft?.capability === 'minting' };
 }
 
-// Held coins a signing request would spend, and which of them are identity operations this wallet
+// Held coins and AuthKeys a signing request would spend, and which of them are identity operations this wallet
 // can sign because the authority comes back to it.
 export function checkReservedInputs(
   inputs: readonly SignedInput[],
@@ -159,10 +159,11 @@ export function checkReservedInputs(
 ): ReservedInputsCheck {
   const refusals: ReservedInputRefusal[] = [];
   const returning: ReturningIdentity[] = [];
-  for (const outpoint of reservedTransactionInputs(inputs, context.reservedUtxos)) {
+  for (const outpoint of transactionInputOutpoints(inputs)) {
     const reason = context.reservedUtxos[outpoint];
+    if (!reason && !context.identityKeys.includes(outpoint)) continue;
     // a pledge or a coin the user froze is held for its own reason, which an identity cannot lift
-    if (reason !== 'auth') {
+    if (reason && reason !== 'auth') {
       refusals.push({ outpoint, reason: 'held' });
       continue;
     }

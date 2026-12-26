@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { Utxo } from '@cashonize/bch-wallet-lib'
-import { binToHex, cashAddressToLockingBytecode, encodeCashAddress, hexToBin, sha256, utf8ToBin } from '@bitauth/libauth'
+import { binToHex, cashAddressToLockingBytecode, encodeCashAddress, hexToBin, lockingBytecodeToCashAddress, sha256, utf8ToBin } from '@bitauth/libauth'
 
 import {
   localStorageMock,
@@ -10,6 +10,7 @@ import {
 } from './mocks/store.mocks'
 
 import { useStore } from '../src/stores/store'
+import { fetchTokenMetadata } from '../src/stores/storeUtils'
 import { useIdentitiesStore } from '../src/stores/identitiesStore'
 import { useSettingsStore } from '../src/stores/settingsStore'
 import { authGuardLockingBytecodes } from '../src/utils/tools/authGuard'
@@ -22,6 +23,14 @@ const authheadA = '00112233445566778899aabbccddeeff'.repeat(2)
 const authheadB = 'ffeeddccbbaa99887766554433221100'.repeat(2)
 const movedAuthheadA = 'aabb'.repeat(16)
 
+// an address of the wallet, and the identity output as the chain reports it there
+const ownLockingBytecode = '76a914' + '99'.repeat(20) + '88ac'
+const ownAddress = (lockingBytecodeToCashAddress({ bytecode: hexToBin(ownLockingBytecode), prefix: 'bitcoincash' }) as { address: string }).address
+const ownOutput = {
+  locking_bytecode: `\\x${ownLockingBytecode}`, value_satoshis: '1000', token_category: null,
+  fungible_token_amount: null, nonfungible_token_capability: null, nonfungible_token_commitment: null,
+}
+
 function createMockWallet() {
   return {
     ...mockMainnetWallet,
@@ -29,6 +38,7 @@ function createMockWallet() {
     getUtxos: vi.fn().mockResolvedValue([]),
     getMaxAmountToSend: vi.fn().mockResolvedValue(0n),
     getRawHistory: vi.fn().mockResolvedValue([]),
+    hasAddress: (address: string) => address === ownAddress,
   }
 }
 
@@ -43,17 +53,19 @@ function stubAuthheadQueries(
   authheads: Record<string, string>,
   identityOutputs: Record<string, object> = {},
   genesisOutputs: Record<string, object[]> = {},
+  publicationOutputs: Record<string, string> = {}, // the BCMR output each authhead carries
 ) {
   const answer = (category: string) => {
     const output = identityOutputs[category]
     const genesis = genesisOutputs[category]
+    const publication = publicationOutputs[category]
     return {
       hash: `\\x${category}`,
       // chaingraph returns bytea as \x-prefixed hex
       authchains: [{
         authhead: { hash: `\\x${authheads[category]}`, outputs: output ? [output] : [] },
         genesis: genesis ? [{ transaction: [{ outputs: genesis }] }] : [],
-        lastPublication: [],
+        lastPublication: publication ? [{ transaction: [{ outputs: [{ locking_bytecode: `\\x${publication}` }], block_inclusions: [] }] }] : [],
         recent: [],
       }],
     }
@@ -289,7 +301,7 @@ describe('auth reservations follow the authchain', () => {
   })
 
   // With following off, a held NFT of a Studio AuthKey's shape still has its category resolved,
-  // so an AuthKey handed to this wallet is recognised and held back whatever the setting says.
+  // so an AuthKey handed to this wallet is recognised whatever the setting says.
   // This chain is guarded by its own category, so that category is the identity and stays listed.
   it('resolves the categories of held key-shaped NFTs when following is off', async () => {
     stubAuthheadQueries(
@@ -316,12 +328,13 @@ describe('auth reservations follow the authchain', () => {
     expect(asked.join()).not.toContain(categoryB)
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
   })
 
   // with following on the open asks at most a hundred held categories, and a key past them would
-  // otherwise wait for a page visit to be held back
+  // otherwise wait for a page visit to be recognised
   it('asks about a held key ahead of the open cap when following', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '0') })
     const key = authKeyUtxo(categoryA)
@@ -332,7 +345,8 @@ describe('auth reservations follow the authchain', () => {
     await identitiesStore.followTokenIdentities('open')
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // a followed identity held elsewhere is neither listed nor news, and a category the server
@@ -679,7 +693,7 @@ describe('auth reservations follow the authchain', () => {
 
   // the AuthGuard standard: the identity output lives in a covenant, and the wallet holds the key
   // that opens it. Authority over the identity without the coin.
-  it('finds an identity its AuthKey guards, and reserves the key', async () => {
+  it('finds an identity its AuthKey guards, and knows the key without holding it back', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
     listIdentities([categoryA])
     const key = authKeyUtxo(categoryA)
@@ -691,9 +705,10 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(categoryA)
     // what the guard holds is read off the chain, since the coin is not here
     expect(identitiesStore.identities?.[0]?.identityOutput?.token?.amount).toBe(500n)
-    // the key carries the authority, so the key is what gets held back
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
-    expect(store.spendableUtxos).toEqual([])
+    // known for the dapp check, and not held back: no ordinary send picks an NFT
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
+    expect(store.spendableUtxos).toEqual([key])
   })
 
   // an identity that adopted a guard after its genesis has a key of another category, which the
@@ -712,7 +727,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(keyCategory)
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // the guard is somebody else's to open: the identity is watched, and the NFT of the identity's
@@ -755,7 +771,8 @@ describe('auth reservations follow the authchain', () => {
     await identitiesStore.refreshIdentities()
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.authKeyUtxo).toEqual(key)
-    expect(store.reservedUtxos).toEqual({ [outpointOf(key)]: 'auth' })
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // The bug a Studio AuthKey holder met: the key's own category was listed as the identity, so the
@@ -780,7 +797,8 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.map(identity => [identity.category, identity.status, identity.guardedBy]))
       .toEqual([[categoryA, 'heldViaKey', keyCategory]])
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
   })
 
@@ -804,7 +822,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // A key this wallet holds derives the covenant its identity sits in, so a guarded identity is
@@ -820,7 +839,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(keyCategory)
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // What an earlier version wrote to the list: the key's category. The resolve corrects it in
@@ -844,7 +864,8 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.map(identity => identity.category)).toEqual([categoryA])
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // an NFT with a capability is not what the covenant takes at input 1, whatever its category
@@ -889,19 +910,43 @@ describe('auth reservations follow the authchain', () => {
     expect(store.reservedUtxos[`${authheadA}:0`]).toBe('auth')
   })
 
-  // the card that could transfer the key goes with the identity, so the key cannot stay frozen
-  it('releases the key when the identity it opens is removed', async () => {
+  // earlier versions held the AuthKeys back; the hold goes also while another identity is unresolved
+  it('releases an AuthKey an earlier version held back', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
+    listIdentities([categoryA, categoryB])
+    const key = authKeyUtxo(categoryA)
+    const { store, identitiesStore } = await startStore([key])
+    await store.reserveOutpoints([outpointOf(key)], 'auth')
+
+    await identitiesStore.refreshIdentities()
+
+    expect(identitiesStore.identities?.map(identity => identity.status)).toEqual(['heldViaKey', 'unresolved'])
+    expect(store.reservedUtxos).toEqual({})
+    expect(store.spendableUtxos).toEqual([key])
+  })
+
+  // a dapp request can come in before the open's resolve has answered, or while no server does
+  it('keeps an AuthKey from a dapp before the identities resolve and through an outage', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
     listIdentities([categoryA])
     const key = authKeyUtxo(categoryA)
-    const { store, identitiesStore } = await startStore([key])
+    const { identitiesStore } = await startStore([key])
     await identitiesStore.refreshIdentities()
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    const takesKey = [{ outpointTransactionHash: key.txid, outpointIndex: key.vout }]
+    const refused = [{ outpoint: outpointOf(key), reason: 'identityLeaves' }]
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
 
-    await identitiesStore.removeIdentity(categoryA)
+    identitiesStore.loadForWallet('mainnet', 'testWallet')
+    expect(identitiesStore.identities).toBeUndefined()
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
 
-    expect(store.reservedUtxos).toEqual({})
-    expect(store.spendableUtxos).toEqual([key])
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('unresolved')
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
+
+    await identitiesStore.addIdentity(categoryB, { category: categoryB, status: 'notHeld' })
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
   })
 
   // an identity output at an ordinary address is not guarded, whatever NFTs of its category sit here
@@ -916,6 +961,173 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
     expect(store.reservedUtxos).toEqual({})
     expect(store.spendableUtxos).toEqual([nft])
+  })
+
+  // Minted in CashTokens Studio while the wallet is open, with Chaingraph yet to see the genesis: the
+  // key's category still resolves to the coin the genesis spent
+  it('announces an AuthKey that arrives once Chaingraph has caught up, and asks no more after that', async () => {
+    vi.useFakeTimers()
+    try {
+      const keyCategory = '1122334455667788'.repeat(4)
+      stubAuthheadQueries({ [keyCategory]: keyCategory }, { [keyCategory]: ownOutput })
+      const key = authKeyUtxo(keyCategory)
+      const { store, identitiesStore } = await startStore([key])
+      store.tokenList = [{ category: keyCategory, amount: 0n }]
+
+      const checking = identitiesStore.checkArrivedAuthKeys([key])
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(identitiesStore.announcement).toBeUndefined()
+
+      const guarded = guardedOutput(keyCategory, categoryA, '50')
+      stubAuthheadQueries(
+        { [keyCategory]: authheadA, [categoryA]: authheadA },
+        { [keyCategory]: guarded, [categoryA]: guarded },
+        { [keyCategory]: guardGenesis(keyCategory, '00') },
+      )
+      await vi.advanceTimersByTimeAsync(5_000)
+      await checking
+
+      expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
+      expect(vi.getTimerCount()).toBe(0)
+
+      // back from an operation on a new outpoint: known, and not announced again
+      identitiesStore.takeAnnouncement()
+      const returnedKey = { ...key, txid: 'dd'.repeat(32) }
+      store.walletUtxos = [returnedKey]
+      await identitiesStore.checkArrivedAuthKeys([returnedKey])
+      expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(returnedKey)])
+      expect(identitiesStore.announcement).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('looks nothing up for an arriving coin that is no AuthKey', async () => {
+    const collectible = { ...authKeyUtxo(categoryA), token: { category: categoryA, amount: 0n, nft: { commitment: 'ab', capability: 'none' as const } } }
+    const { identitiesStore } = await startStore([collectible])
+    vi.stubGlobal('fetch', vi.fn())
+    await identitiesStore.checkArrivedAuthKeys([collectible, utxo(authheadA, 0)])
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+  })
+
+  // a lagging Chaingraph replica answers with the chain from before the guard, which names no key
+  it('keeps an AuthKey known while the wallet holds it, until its identity is removed', async () => {
+    const keyCategory = '1122334455667788'.repeat(4)
+    const guarded = guardedOutput(keyCategory, categoryA, '50')
+    const guardedAnswer = () => stubAuthheadQueries(
+      { [keyCategory]: authheadA, [categoryA]: authheadA },
+      { [keyCategory]: guarded, [categoryA]: guarded },
+      { [keyCategory]: guardGenesis(keyCategory, '00') },
+    )
+    guardedAnswer()
+    const key = authKeyUtxo(keyCategory)
+    const { store, identitiesStore } = await startStore([key])
+    store.tokenList = [{ category: keyCategory, amount: 0n }]
+    await identitiesStore.followTokenIdentities('keys')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+
+    stubAuthheadQueries({ [categoryA]: authheadB })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+
+    guardedAnswer()
+    await identitiesStore.refreshIdentities()
+    await identitiesStore.removeIdentity(categoryA)
+    expect(identitiesStore.authKeyOutpoints).toEqual([])
+  })
+
+  it('does not hold up a refresh while the file of a found identity is loading', async () => {
+    const keyCategory = '1122334455667788'.repeat(4)
+    const { registryHex } = publishedRegistry({ [categoryA]: publishedToken })
+    const guarded = guardedOutput(keyCategory, categoryA, '50')
+    stubAuthheadQueries(
+      { [keyCategory]: authheadA, [categoryA]: authheadA },
+      { [keyCategory]: guarded, [categoryA]: guarded },
+      { [keyCategory]: guardGenesis(keyCategory, '00') },
+      { [categoryA]: registryHex },
+    )
+    const answer = globalThis.fetch
+    const askedHost = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string, options: RequestInit) => {
+      if (!url.includes('registry.example')) return answer(url, options)
+      askedHost()
+      return new Promise(() => {}) // a host that never answers
+    }))
+    const { store, identitiesStore } = await startStore([authKeyUtxo(keyCategory)])
+    store.tokenList = [{ category: keyCategory, amount: 0n }]
+
+    void identitiesStore.followTokenIdentities('keys')
+    await vi.waitFor(() => expect(askedHost).toHaveBeenCalled())
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
+  })
+
+  // The indexer can be a day behind a token made minutes ago, whose file is already published
+  const publishedToken = { '2024-01-01T00:00:00.000Z': { name: 'Super Trophy', token: { category: categoryA, symbol: 'TROPHY', decimals: 2 } } }
+  it('names a controlled identity from its own publication when the indexer has no answer', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '50') }, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    const { store, identitiesStore } = await startStore([authKeyUtxo(categoryA)])
+    store.tokenList = [{ category: categoryA, amount: 0n }]
+
+    await identitiesStore.followTokenIdentities('keys')
+
+    expect(identitiesStore.announcement?.ids).toEqual([categoryA])
+    // there by the time the dialog is asked for
+    expect(store.bcmrRegistries[categoryA]?.name).toBe('Super Trophy')
+    expect(store.getTokenDecimals(categoryA)).toBe(2)
+  })
+
+  it('leaves the id standing in when the published file is not the one the chain commits to', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry(JSON.stringify({ identities: { [categoryA]: publishedToken }, edited: true }))
+    listIdentities([categoryA])
+    const { store, identitiesStore } = await startStore([utxo(authheadA, 0)])
+
+    await identitiesStore.refreshIdentities()
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('registry.example'), expect.anything()))
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(store.bcmrRegistries[categoryA]).toBeUndefined()
+  })
+
+  // the indexer answered here, so only what this wallet controls is read past it
+  it('does not reach the host of an identity held elsewhere', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    listIdentities([categoryA])
+    const { identitiesStore } = await startStore([])
+
+    await identitiesStore.refreshIdentities()
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(identitiesStore.identities?.[0]?.publication).toBeDefined()
+    const reached = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.map(([url]) => String(url))
+    expect(reached.filter(url => url.includes('registry.example'))).toEqual([])
+  })
+
+  // an indexer that is down leaves every held token to its own publication, one that answers that it
+  // has none does not: most such tokens have no metadata, and each would be looked up at every open
+  it('reads the publications of all held tokens when the indexer fails, not when it has none', async () => {
+    const { registryHex, serveRegistry } = publishedRegistry({ [categoryA]: publishedToken })
+    stubAuthheadQueries({ [categoryA]: authheadA }, {}, {}, { [categoryA]: registryHex })
+    serveRegistry()
+    const { store } = await startStore([utxo(authheadB, 1, { category: categoryA, amount: 500n })])
+    const lookUp = async (outcome: 'none' | 'failed') => {
+      vi.mocked(fetchTokenMetadata).mockResolvedValueOnce(new Map([[categoryA, outcome]]))
+      await store.fetchTokenMetadata([{ category: categoryA, amount: 500n }], false)
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+
+    await lookUp('none')
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+    await lookUp('failed')
+    expect(store.bcmrRegistries[categoryA]?.name).toBe('Super Trophy')
+    expect(store.getTokenDecimals(categoryA)).toBe(2)
   })
 
   // The wallet lists this one itself: these keys made it, and its authhead is sitting here as an
@@ -972,6 +1184,47 @@ describe('auth reservations follow the authchain', () => {
     identitiesStore.announcement = undefined
     await identitiesStore.refreshIdentities()
     expect(identitiesStore.announcement).toBeUndefined()
+  })
+
+  // Chaingraph can still name the output the wallet's own transaction just spent: held elsewhere by
+  // the look of it, but at this wallet's address, so the next resolve has no arrival to tell
+  it('tells no arrival when Chaingraph was behind a creation or an update made here', async () => {
+    stubAuthheadQueries({ [categoryA]: categoryA }, { [categoryA]: ownOutput })
+    const created = utxo(authheadA, 0)
+    const { store, identitiesStore } = await startStore([created])
+    store.wallet.getUtxos = () => Promise.resolve([created])
+    await identitiesStore.listCreatedIdentity(categoryA, authheadA)
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    expect(identitiesStore.announcement).toBeUndefined()
+
+    // an update moves it to a coin Chaingraph has yet to see
+    store.walletUtxos = [utxo(movedAuthheadA, 0)]
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('notHeld')
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('held')
+    expect(identitiesStore.announcement).toBeUndefined()
+  })
+
+  // the other way around: a watched identity sent here, whose coin the wallet has yet to see
+  it('still tells an arrival the wallet saw later than Chaingraph', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA })
+    listIdentities([categoryA])
+    const { store, identitiesStore } = await startStore([])
+    await identitiesStore.refreshIdentities()
+
+    stubAuthheadQueries({ [categoryA]: movedAuthheadA }, { [categoryA]: ownOutput })
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.announcement).toBeUndefined()
+    store.walletUtxos = [utxo(movedAuthheadA, 0)]
+    await identitiesStore.refreshIdentities()
+
+    expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'arrived' } })
   })
 
   // an incomplete resolve says nothing about where anything is, so it must not turn a watched

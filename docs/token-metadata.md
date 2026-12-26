@@ -11,9 +11,11 @@ indexer (Paytaca's BCMR indexer by default, user-selectable in the advanced sett
 category it shows, and does not resolve or verify the on-chain registries itself, much as it trusts
 its electrum server for the chain (see the Electrum Trust Model in `AGENTS.md`). Every reply is
 schema-checked and kept only for the category it was asked for: a reply about another token counts
-as a failed lookup (`stores/storeUtils.ts`, and `fetchTokenInfo` in `store.ts`). The identities page
-is the exception, as it verifies an identity's own registry from its publication:
-`docs/bcmr-identities.md`. Metadata arrives after the coins it describes, and can fail on its own.
+as a failed lookup (`stores/storeUtils.ts`, and `fetchTokenInfo` in `store.ts`). A token's own
+published file, checked against the hash on chain, stands in when the lookup failed or no indexer is
+configured, and for an identity this wallet controls also when the indexer has none; its decimals
+count like the indexer's. The identities page verifies registries as well: `docs/bcmr-identities.md`.
+Metadata arrives after the coins it describes, and can fail on its own.
 
 ## Why the decimals are different
 

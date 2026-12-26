@@ -123,15 +123,12 @@ export function reservedFromUtxos(utxos: Utxo[], reservedUtxos: ReservedUtxos): 
 // same txid form reservations are keyed by.
 // The hash arrives as a Uint8Array from libauth and from the wizardconnect schema, which converts
 // the hex form on parse; a string is accepted because the request types still allow one.
-export function reservedTransactionInputs(
+export function transactionInputOutpoints(
   inputs: readonly { outpointTransactionHash: Uint8Array | string; outpointIndex: number }[],
-  reservedUtxos: ReservedUtxos,
 ): Outpoint[] {
-  if (!Object.keys(reservedUtxos).length) return [];
-  const inputOutpoints = inputs.map(input => {
+  return inputs.map(input => {
     const { outpointTransactionHash } = input;
     const txid = typeof outpointTransactionHash === "string" ? outpointTransactionHash : binToHex(outpointTransactionHash);
     return `${txid}:${input.outpointIndex}`;
   });
-  return inputOutpoints.filter(outpoint => outpoint in reservedUtxos);
 }
