@@ -13,17 +13,32 @@ IndexedDB belongs to the libraries; the app keeps its own data in localStorage (
 - **`bchtest`**: the chipnet wallets, the same way.
 - **`bchtest4`**: the testnet4 wallets, the same way. Testnet4 is not built into the library: the
   app registers it as `utils/wallet/networks.ts` loads, which has to come before any testnet4
-  wallet loads and before `pruneWalletCaches`, which drops the cached keys of a network it does
+  wallet loads and before `pruneWalletCaches`, which drops the wallet cache of a network it does
   not know. A version from before testnet4 knows nothing of this database: its "delete all
   wallets" leaves the testnet4 wallets here, and it can give a mainnet wallet a testnet4 wallet's
   name.
 - **`ElectrumNetworkProviderCache`**: raw transactions and block headers read from electrum.
-- **`WalletCache`**: each HD wallet's derived addresses with their private keys, status and history.
+- **`WalletCache`**: each HD wallet's derived addresses with their status, coins and history. Versions
+  before bch-wallet-lib 0.4.0 stored the private keys along; opening a wallet removes them.
 - WalletConnect's session state, and `cashconnect-*` databases.
 
 The wallet databases' names come from the library (`networkConfig(network).dbName`, through
 `utils/wallet/networks.ts`), not from string literals in the app. The settings menu's cache-size
 and delete-all flows still open these databases directly.
+
+## Encrypted wallets
+
+Not used by the app yet. `utils/wallet/encryptedStorage.ts` wraps the library's wallet storage and
+encrypts the wallet ids; names stay readable. A random data key encrypts the rows, and the password
+encrypts that key in a database of its own, `cashonize-vault` (`utils/wallet/walletVault.ts`).
+
+- An encrypted row is `enc1:<key id>:<iv and ciphertext>` and opens only under its own name in its
+  own database, so renaming a wallet has to encrypt it again.
+- Turning encryption off retires a key and never deletes it: another tab may still write a row with
+  it. The key opens with the password it had.
+- A row or key in a format this version does not know is refused, never read as plaintext.
+- The data key survives a password change, so an old copy of the vault still opens with the old
+  password. Seeds stored before encryption can stay in the browser's files until it compacts them.
 
 ## Chipnet is "testnet" in storage
 

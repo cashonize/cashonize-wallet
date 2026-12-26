@@ -1158,7 +1158,7 @@ export const useStore = defineStore('store', () => {
     if (walletName === activeWalletName.value) {
       throw new Error(t('store.errors.cannotDeleteActiveWallet'));
     }
-    // Delete from every network's database, each with its HD wallet's cached keys
+    // Delete from every network's database, each with its HD wallet's cache
     for (const network of appNetworks) {
       await deleteNamedWallet(walletName, walletDbName(network));
     }
