@@ -9,12 +9,14 @@
   import { useStore } from 'src/stores/store'
   import { menuSectionViewBase } from 'src/stores/constants'
   import { useAppLockStore } from 'src/stores/appLockStore'
+  import { useEncryptionStore } from 'src/stores/encryptionStore'
   import { useSettingsStore } from 'src/stores/settingsStore'
   import { isValidPin, pinMaxLength, pinMinLength } from 'src/utils/appLock'
   import { displayAndLogError } from 'src/utils/errorHandling'
   import { biometricsAvailable, verifyBiometrics } from 'src/utils/biometrics'
   const store = useStore()
   const appLock = useAppLockStore()
+  const encryption = useEncryptionStore()
   const settingsStore = useSettingsStore()
   const { t } = useI18n()
 
@@ -54,6 +56,8 @@
     saving.value = true
     try {
       const wasEnabled = appLock.enabled
+      // a first PIN takes the place of the encrypted wallets' password, so that is asked before
+      if (!wasEnabled && !await appLock.confirmPin(false)) return
       await appLock.setPin(newPin.value)
       resetForm()
       Notify.create({ type: 'positive', message: wasEnabled ? t('appLock.pinChanged') : t('appLock.turnedOn') })
@@ -108,7 +112,7 @@
 
       <div style="margin-bottom: 8px;">{{ t('appLock.askedWhen') }}:</div>
       <ul class="lock-asks">
-        <li v-for="ask in ['askOpen', 'askSpend', 'askSeed']" :key="ask">
+        <li v-for="ask in [encryption.enabled ? 'askReopen' : 'askOpen', 'askSpend', 'askSeed']" :key="ask">
           <q-icon name="check" size="18px" class="lock-check" />
           <span>{{ t(`appLock.${ask}`) }}</span>
         </li>

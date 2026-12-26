@@ -741,7 +741,6 @@
       "message": "Are you sure you want to delete the wallet \"{name}\"?\nThis action cannot be undone.",
       "cannotDeleteActive": "Cannot delete the currently active wallet",
       "deleted": "Wallet \"{name}\" deleted",
-      "failed": "Failed to delete wallet",
       "buttonTitle": "Delete wallet"
     },
     "switchedNetwork": "Switched to {network} for wallet \"{name}\"",
@@ -1377,6 +1376,7 @@
     "description": "Protect Cashonize with a PIN.",
     "askedWhen": "The PIN is asked",
     "askOpen": "when the app opens, or comes back after a few minutes away",
+    "askReopen": "when the app comes back after a few minutes away (at the start, your encryption password is asked)",
     "askSpend": "before sending and before signing a dApp transaction",
     "askSeed": "before showing the seed phrase",
     "notEncryption": "The app lock keeps someone holding your unlocked device out of the wallet. It locks the app; it does not encrypt the wallet data stored on this device.",
@@ -1450,7 +1450,10 @@
       "locked": "The wallets are encrypted and locked. Reload the app and enter your password.",
       "keyMissing": "The key this wallet is encrypted with is missing. Restore the wallet from its seed phrase.",
       "newerFormat": "This wallet data was encrypted by a newer version of Cashonize. Update the app to open it.",
-      "notConverted": "Could not convert: {wallets}. The other wallets are done."
+      "notConverted": "Not converted yet: {wallets}. Cashonize tries again the next time it starts.",
+      "unreadable": "Could not open: {wallets}. Restore these wallets from their seed phrases, or delete them.",
+      "stillOn": "Encryption is still on, as these wallets could not be decrypted: {wallets}. Delete them, or try again.",
+      "alreadyOn": "Encryption was already turned on in another tab. Reload the app and enter that password."
     }
   },
   "addressConverter": {

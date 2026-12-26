@@ -4,7 +4,7 @@
   import MenuRow from 'src/components/general/MenuRow.vue'
   import InfoPopup from 'src/components/general/InfoPopup.vue'
   import PasswordField from 'src/components/general/PasswordField.vue'
-  import { computed, onDeactivated, ref, watch } from 'vue'
+  import { computed, nextTick, onDeactivated, ref, watch } from 'vue'
   import { Notify } from 'quasar'
   import { useI18n } from 'vue-i18n'
   import { useStore } from 'src/stores/store'
@@ -55,7 +55,7 @@
   }
   // the page is kept alive: no typed password stays behind when it is left or the app locks
   onDeactivated(resetForm)
-  watch(() => appLock.locked, resetForm)
+  watch([() => appLock.locked, () => encryption.enabled], resetForm)
 
   // One at a time, as each rewrites the stored wallets or their key
   async function run(action: () => Promise<string | undefined>) {
@@ -88,6 +88,12 @@
     await encryption.turnOff()
     return t('encryption.turnedOff')
   })
+  const currentField = ref<{ focus: () => void }>()
+  async function startChange() {
+    changing.value = true
+    await nextTick()
+    currentField.value?.focus()
+  }
   function save() {
     if (!canSave.value) return
     void (changing.value ? changePassword() : turnOn())
@@ -107,7 +113,7 @@
       <p>{{ t('encryption.whenAsked') }}</p>
 
       <div v-if="encryption.enabled && !changing" class="encryption-box encryption-rows">
-        <MenuRow icon="edit" :label="t('encryption.changePassword')" @click="changing = true" />
+        <MenuRow icon="edit" :label="t('encryption.changePassword')" @click="startChange()" />
         <MenuRow icon="lock_open" :label="t('encryption.turnOff')" @click="turnOff()" />
       </div>
 
@@ -123,7 +129,7 @@
         </template>
 
         <form class="encryption-box encryption-form" @submit.prevent="save">
-          <PasswordField v-if="changing" v-model="currentPassword" :label="t('encryption.currentPassword')" autocomplete="current-password" />
+          <PasswordField v-if="changing" ref="currentField" v-model="currentPassword" :label="t('encryption.currentPassword')" autocomplete="current-password" />
           <PasswordField v-model="newPassword" :label="changing ? t('encryption.newPassword') : t('encryption.choosePassword')" autocomplete="new-password" />
           <PasswordField v-model="repeatPassword" :label="t('encryption.repeatPassword')" autocomplete="new-password" />
           <div class="encryption-hint" :class="{ error: passwordError }">{{ passwordError ?? t('encryption.passwordRule', { min: passwordMinLength }) }}</div>

@@ -127,17 +127,19 @@
   // we use a dbUtil and avoid 'WalletClass.namedExists' which instantiates a wallet + provider
   let walletToLoad = store.activeWalletName;
   let walletNetworks: AppNetwork[] = [];
-  for (const network of appNetworks) {
-    if (await namedWalletExists(walletToLoad, walletDbName(network))) walletNetworks.push(network);
-  }
   // one that cannot be decrypted would keep the app from opening
-  const { unreadable } = useEncryptionStore();
-  let walletExists = walletNetworks.length > 0 && !unreadable.includes(walletToLoad);
+  const { canOpen } = useEncryptionStore();
+  for (const network of appNetworks) {
+    if (await namedWalletExists(walletToLoad, walletDbName(network)) && canOpen(walletToLoad, network)) walletNetworks.push(network);
+  }
+  let walletExists = walletNetworks.length > 0;
 
   // If active wallet doesn't exist somehow, try to fall back to any existing wallet
   if (!walletExists) {
     const allWallets = await getAllWalletsWithNetworkInfo();
-    const fallbackWallet = allWallets.find(({ name }) => !unreadable.includes(name));
+    const fallbackWallet = allWallets
+      .map(({ name, networks }) => ({ name, networks: networks.filter(network => canOpen(name, network)) }))
+      .find(({ networks }) => networks.length > 0);
     if (fallbackWallet) {
       walletToLoad = fallbackWallet.name;
       walletNetworks = fallbackWallet.networks;

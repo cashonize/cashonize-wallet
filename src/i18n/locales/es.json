@@ -741,7 +741,6 @@
       "message": "¿Estás seguro de que quieres eliminar la billetera \"{name}\"?\nEsta acción no se puede deshacer.",
       "cannotDeleteActive": "No se puede eliminar la billetera actualmente activa",
       "deleted": "Billetera \"{name}\" eliminada",
-      "failed": "Error al eliminar la billetera",
       "buttonTitle": "Eliminar billetera"
     },
     "switchedNetwork": "Cambiado a {network} para la billetera \"{name}\"",
@@ -1377,6 +1376,7 @@
     "description": "Protege Cashonize con un PIN.",
     "askedWhen": "El PIN se pide",
     "askOpen": "al abrir la app o al volver tras unos minutos fuera",
+    "askReopen": "cuando la app vuelve tras unos minutos de ausencia (al iniciar se pide tu contraseña de cifrado)",
     "askSpend": "antes de enviar y antes de firmar una transacción de una dApp",
     "askSeed": "antes de mostrar la frase semilla",
     "notEncryption": "El bloqueo de la app mantiene fuera de la billetera a quien tenga tu dispositivo desbloqueado. Bloquea la app; no cifra los datos de la billetera guardados en este dispositivo.",
@@ -1450,7 +1450,10 @@
       "locked": "Las billeteras están cifradas y bloqueadas. Recarga la app e introduce tu contraseña.",
       "keyMissing": "Falta la clave con la que se cifró esta billetera. Restaura la billetera con su frase semilla.",
       "newerFormat": "Una versión más reciente de Cashonize cifró estos datos. Actualiza la app para abrirlos.",
-      "notConverted": "No se pudo convertir: {wallets}. Las demás billeteras están listas."
+      "notConverted": "Aún sin convertir: {wallets}. Cashonize lo intentará de nuevo la próxima vez que se inicie.",
+      "unreadable": "No se pudo abrir: {wallets}. Restaura estas billeteras con sus frases semilla o elimínalas.",
+      "stillOn": "El cifrado sigue activado porque no se pudieron descifrar estas billeteras: {wallets}. Elimínalas o inténtalo de nuevo.",
+      "alreadyOn": "El cifrado ya se activó en otra pestaña. Recarga la app e introduce esa contraseña."
     }
   },
   "addressConverter": {

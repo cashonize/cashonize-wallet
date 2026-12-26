@@ -741,7 +741,6 @@
       "message": "Bist du sicher, dass du das Wallet \"{name}\" löschen willst?\nDiese Aktion kann nicht rückgängig gemacht werden.",
       "cannotDeleteActive": "Das aktive Wallet kann nicht gelöscht werden",
       "deleted": "Wallet \"{name}\" gelöscht",
-      "failed": "Wallet konnte nicht gelöscht werden",
       "buttonTitle": "Wallet löschen"
     },
     "switchedNetwork": "Zu {network} gewechselt für Wallet \"{name}\"",
@@ -1377,6 +1376,7 @@
     "description": "Schütze Cashonize mit einer PIN.",
     "askedWhen": "Die PIN wird abgefragt",
     "askOpen": "wenn die App geöffnet wird oder nach einigen Minuten zurückkehrt",
+    "askReopen": "wenn die App nach einigen Minuten zurückkehrt (beim Start wird dein Verschlüsselungspasswort abgefragt)",
     "askSpend": "vor dem Senden und vor dem Signieren einer dApp-Transaktion",
     "askSeed": "vor dem Anzeigen der Seed-Phrase",
     "notEncryption": "Die App-Sperre hält jemanden mit deinem entsperrten Gerät aus der Wallet heraus. Sie sperrt die App; die auf diesem Gerät gespeicherten Wallet-Daten verschlüsselt sie nicht.",
@@ -1450,7 +1450,10 @@
       "locked": "Die Wallets sind verschlüsselt und gesperrt. Lade die App neu und gib dein Passwort ein.",
       "keyMissing": "Der Schlüssel, mit dem diese Wallet verschlüsselt ist, fehlt. Stelle die Wallet aus ihrer Seed-Phrase wieder her.",
       "newerFormat": "Diese Wallet-Daten wurden von einer neueren Version von Cashonize verschlüsselt. Aktualisiere die App, um sie zu öffnen.",
-      "notConverted": "Nicht umgewandelt: {wallets}. Die anderen Wallets sind fertig."
+      "notConverted": "Noch nicht umgewandelt: {wallets}. Cashonize versucht es beim nächsten Start erneut.",
+      "unreadable": "Nicht zu öffnen: {wallets}. Stelle diese Wallets aus ihren Seed-Phrasen wieder her oder lösche sie.",
+      "stillOn": "Die Verschlüsselung ist noch an, weil diese Wallets nicht entschlüsselt werden konnten: {wallets}. Lösche sie oder versuche es erneut.",
+      "alreadyOn": "Die Verschlüsselung wurde bereits in einem anderen Tab eingeschaltet. Lade die App neu und gib jenes Passwort ein."
     }
   },
   "addressConverter": {

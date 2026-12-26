@@ -1,6 +1,6 @@
 // The app lock: an optional PIN asked when the app opens, after it sat in the background, and
 // before what moves funds or shows the seed phrase.
-import { computed, ref, type Component } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { Dialog } from 'quasar'
 import { freeAttempts, makePinRecord, maxDelayMs, pinMatches, retryDelayMs, type PinRecord } from 'src/utils/appLock'
@@ -118,20 +118,19 @@ export const useAppLockStore = defineStore('appLock', () => {
     if (!enabled.value) return encryption.enabled ? await confirmPassword() : true
     // not behind the lock screen, whose own prompt would answer for both
     if (allowBiometrics && !locked.value && await passBiometrics(t('appLock.confirmTitleBiometrics'))) return true
-    // loaded here, so the stores asking for a PIN do not import a component
-    const { default: pinDialog } = await import('src/components/general/pinDialog.vue')
-    return await askInDialog(pinDialog)
+    return await askInDialog(false)
   }
 
   // The password of the encrypted wallets, whether or not there is a PIN
   async function confirmPassword() {
-    const { default: passwordDialog } = await import('src/components/general/passwordDialog.vue')
-    return await askInDialog(passwordDialog)
+    return await askInDialog(true)
   }
 
-  function askInDialog(component: Component) {
+  async function askInDialog(askPassword: boolean) {
+    // loaded here, so the stores asking for a PIN do not import a component
+    const { default: pinDialog } = await import('src/components/general/pinDialog.vue')
     return new Promise<boolean>((resolve) => {
-      Dialog.create({ component })
+      Dialog.create({ component: pinDialog, componentProps: { askPassword } })
         .onOk(() => resolve(true))
         .onCancel(() => resolve(false))
         .onDismiss(() => resolve(false))

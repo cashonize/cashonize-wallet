@@ -741,7 +741,6 @@
       "message": "Êtes-vous sûr de vouloir supprimer le portefeuille « {name} » ?\nCette action est irréversible.",
       "cannotDeleteActive": "Impossible de supprimer le portefeuille actuellement actif",
       "deleted": "Portefeuille « {name} » supprimé",
-      "failed": "Échec de la suppression du portefeuille",
       "buttonTitle": "Supprimer le portefeuille"
     },
     "switchedNetwork": "Basculé vers {network} pour le portefeuille « {name} »",
@@ -1377,6 +1376,7 @@
     "description": "Protégez Cashonize avec un code PIN.",
     "askedWhen": "Le code PIN est demandé",
     "askOpen": "à l'ouverture de l'application, ou au retour après quelques minutes",
+    "askReopen": "quand l'application revient après quelques minutes d'absence (au démarrage, votre mot de passe de chiffrement est demandé)",
     "askSpend": "avant d'envoyer et avant de signer une transaction de dApp",
     "askSeed": "avant d'afficher la phrase de récupération",
     "notEncryption": "Le verrouillage tient à l'écart du portefeuille quelqu'un qui a votre appareil déverrouillé. Il verrouille l'application ; il ne chiffre pas les données du portefeuille stockées sur cet appareil.",
@@ -1450,7 +1450,10 @@
       "locked": "Les portefeuilles sont chiffrés et verrouillés. Rechargez l'application et saisissez votre mot de passe.",
       "keyMissing": "La clé qui chiffre ce portefeuille est introuvable. Restaurez le portefeuille à partir de sa phrase de récupération.",
       "newerFormat": "Ces données ont été chiffrées par une version plus récente de Cashonize. Mettez l'application à jour pour les ouvrir.",
-      "notConverted": "Conversion impossible : {wallets}. Les autres portefeuilles sont prêts."
+      "notConverted": "Pas encore converti : {wallets}. Cashonize réessaiera au prochain démarrage.",
+      "unreadable": "Impossible d'ouvrir : {wallets}. Restaurez ces portefeuilles à partir de leurs phrases de récupération, ou supprimez-les.",
+      "stillOn": "Le chiffrement est toujours activé, car ces portefeuilles n'ont pas pu être déchiffrés : {wallets}. Supprimez-les ou réessayez.",
+      "alreadyOn": "Le chiffrement a déjà été activé dans un autre onglet. Rechargez l'application et saisissez ce mot de passe."
     }
   },
   "addressConverter": {

@@ -1,6 +1,6 @@
 import { Notify } from "quasar";
 import { i18n } from 'src/boot/i18n'
-import { NewerFormatError, VaultKeyMissingError, VaultLockedError, WalletConversionError } from 'src/utils/wallet/walletVault'
+import { NewerFormatError, VaultKeyMissingError, VaultLockedError, WalletConversionError, walletNames } from 'src/utils/wallet/walletVault'
 const { t } = i18n.global
 
 // Undefined for any other error
@@ -9,8 +9,7 @@ export function encryptionErrorMessage(error: unknown): string | undefined {
   if (error instanceof VaultKeyMissingError) return t('encryption.errors.keyMissing');
   if (error instanceof NewerFormatError) return t('encryption.errors.newerFormat');
   if (error instanceof WalletConversionError) {
-    const wallets = error.failed.map(({ wallet }) => wallet).join(', ');
-    return t('encryption.errors.notConverted', { wallets });
+    return t('encryption.errors.notConverted', { wallets: walletNames(error.failed).join(', ') });
   }
   return undefined;
 }

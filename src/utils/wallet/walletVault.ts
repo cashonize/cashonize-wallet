@@ -41,12 +41,17 @@ export class NewerFormatError extends Error {
   constructor() { super('Encrypted by a newer version of the app') }
 }
 
-export interface FailedWallet { wallet: string, error: unknown, readable: boolean }
+export interface FailedWallet { wallet: string, dbName: string, error: unknown }
+
+// once each, as an older wallet has a row on two networks
+export function walletNames(failed: FailedWallet[]): string[] {
+  return [...new Set(failed.map(({ wallet }) => wallet))]
+}
 
 export class WalletConversionError extends Error {
   override name = 'WalletConversionError'
   constructor(readonly failed: FailedWallet[]) {
-    super(`Not converted: ${failed.map(({ wallet }) => wallet).join(', ')}`)
+    super(`Not converted: ${walletNames(failed).join(', ')}`)
   }
 }
 
@@ -180,6 +185,7 @@ export async function createVault(password: string): Promise<void> {
 // current password returns true: an old one must not pass the app's lock
 export async function unlockVault(password: string): Promise<boolean> {
   const records = await readRecords()
+  if (records.length === 0) throw new VaultKeyMissingError()
   const encryptionOn = records.some(({ active }) => active)
   let opened = false
   for (const record of records) {

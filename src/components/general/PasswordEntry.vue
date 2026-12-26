@@ -2,7 +2,7 @@
   // The field for the password of the encrypted wallets, the counterpart of PinEntry
   import { onMounted, ref, watch } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { displayAndLogError } from 'src/utils/errorHandling'
+  import { caughtErrorToString } from 'src/utils/errorHandling'
   import PasswordField from './PasswordField.vue'
   const { t } = useI18n()
 
@@ -14,10 +14,11 @@
   const emit = defineEmits<{ verified: [], cancel: [] }>()
 
   const password = ref('')
-  const wrong = ref(false)
+  // shown here, as the lock screen lies over the notifications
+  const problem = ref<string>()
   const checking = ref(false)
   const field = ref<{ focus: () => void }>()
-  watch(password, () => { wrong.value = false })
+  watch(password, () => { problem.value = undefined })
   onMounted(() => field.value?.focus())
   defineExpose({ focus: () => field.value?.focus() })
 
@@ -31,11 +32,12 @@
         emit('verified')
       } else {
         // the typed password stays, to correct a typo in it
-        wrong.value = true
+        problem.value = t('encryption.wrongPassword')
         field.value?.focus()
       }
     } catch (error) {
-      displayAndLogError(error)
+      console.error(error)
+      problem.value = caughtErrorToString(error)
     } finally {
       checking.value = false
     }
@@ -45,7 +47,7 @@
 <template>
   <form class="password-entry" @submit.prevent="submit">
     <PasswordField ref="field" v-model="password" :label="t('encryption.password')" autocomplete="current-password" />
-    <div v-if="wrong" class="password-message" role="alert">{{ t('encryption.wrongPassword') }}</div>
+    <div v-if="problem" class="password-message" role="alert">{{ problem }}</div>
     <div class="password-buttons">
       <input v-if="cancelLabel" type="button" :value="cancelLabel" @click="emit('cancel')">
       <input type="submit" class="primaryButton" :value="submitLabel" :disabled="checking || !password">

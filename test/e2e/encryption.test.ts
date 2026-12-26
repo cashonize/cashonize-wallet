@@ -71,6 +71,16 @@ test('encrypts the wallet, asks for the password after a reload, changes it and 
   await dialog.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.locator('.seedphrase-word')).toHaveCount(12)
 
+  // a first PIN would take the password's place, so it takes the password to set one
+  await page.locator('nav').getByLabel('Menu').click()
+  await page.getByRole('button', { name: 'App lock' }).click()
+  await page.locator('#newPin').fill('1234')
+  await page.locator('#repeatPin').fill('1234')
+  await page.getByRole('button', { name: 'Turn on app lock' }).click()
+  dialog = await waitForDialog(page)
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText('App lock is on.')).toHaveCount(0)
+
   await openEncryptionPage(page)
   await page.getByRole('button', { name: 'Change password' }).click()
   await page.getByLabel('Current password:').fill(password)

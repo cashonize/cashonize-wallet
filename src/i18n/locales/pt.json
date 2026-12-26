@@ -741,7 +741,6 @@
       "message": "Tem certeza que deseja excluir a carteira \"{name}\"?\nEsta ação não pode ser desfeita.",
       "cannotDeleteActive": "Não é possível excluir a carteira ativa",
       "deleted": "Carteira \"{name}\" excluída",
-      "failed": "Falha ao excluir a carteira",
       "buttonTitle": "Excluir carteira"
     },
     "switchedNetwork": "Mudou para {network} na carteira \"{name}\"",
@@ -1377,6 +1376,7 @@
     "description": "Proteja o Cashonize com um PIN.",
     "askedWhen": "O PIN é pedido",
     "askOpen": "ao abrir o app, ou ao voltar depois de alguns minutos",
+    "askReopen": "quando o app volta após alguns minutos de ausência (ao iniciar, é pedida a sua senha de criptografia)",
     "askSpend": "antes de enviar e antes de assinar uma transação de um dApp",
     "askSeed": "antes de mostrar a frase-semente",
     "notEncryption": "O bloqueio do app mantém fora da carteira quem estiver com o seu dispositivo desbloqueado. Ele bloqueia o app; não criptografa os dados da carteira guardados neste dispositivo.",
@@ -1450,7 +1450,10 @@
       "locked": "As carteiras estão criptografadas e bloqueadas. Recarregue o app e digite a sua senha.",
       "keyMissing": "Falta a chave com que esta carteira foi criptografada. Restaure a carteira a partir da frase-semente.",
       "newerFormat": "Estes dados foram criptografados por uma versão mais recente do Cashonize. Atualize o app para abri-los.",
-      "notConverted": "Não foi possível converter: {wallets}. As outras carteiras estão prontas."
+      "notConverted": "Ainda não convertidas: {wallets}. O Cashonize tenta novamente na próxima vez que iniciar.",
+      "unreadable": "Não foi possível abrir: {wallets}. Restaure estas carteiras a partir das frases-semente ou apague-as.",
+      "stillOn": "A criptografia continua ativada, porque não foi possível descriptografar estas carteiras: {wallets}. Apague-as ou tente novamente.",
+      "alreadyOn": "A criptografia já foi ativada em outra aba. Recarregue o app e digite essa senha."
     }
   },
   "addressConverter": {

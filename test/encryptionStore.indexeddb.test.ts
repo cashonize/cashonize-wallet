@@ -6,7 +6,7 @@ import { IndexedDBProvider } from "@cashonize/bch-wallet-lib/indexeddb";
 import { useEncryptionStore } from "../src/stores/encryptionStore";
 import { useAppLockStore } from "../src/stores/appLockStore";
 import { deleteUnreadableWallet } from "../src/utils/wallet/encryptedStorage";
-import { lockVaults } from "../src/utils/wallet/walletVault";
+import { lockVaults, VaultKeyMissingError } from "../src/utils/wallet/walletVault";
 
 const mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const walletId = `hd:mainnet:${mnemonic}:m/44'/145'/0':0:0`;
@@ -79,6 +79,50 @@ describe("the encryption store", () => {
     restart();
     expect(await useEncryptionStore().unlock(password)).toBe(true);
     expect(await getNamedWalletId("mine")).toBe(walletId);
+  });
+
+  // under the current key, so no conversion touches it, and startup would load it all the same
+  it("knows a damaged wallet from the ones that open", async () => {
+    await saveNamedWallet("mine", walletId);
+    await saveNamedWallet("broken", walletId);
+    await useEncryptionStore().turnOn(password);
+    const row = (await readRow("broken"))!;
+    await writeRow("broken", row.slice(0, -2) + (row.endsWith("00") ? "11" : "00"));
+
+    restart();
+    const encryption = useEncryptionStore();
+    await encryption.unlock(password);
+    expect(encryption.canOpen("mine", "mainnet")).toBe(true);
+    expect(encryption.canOpen("broken", "mainnet")).toBe(false);
+    expect(encryption.needEarlierPassword).toEqual([]);
+
+    await expect(encryption.turnOff()).rejects.toThrow("still on");
+    expect(encryption.enabled).toBe(true);
+  });
+
+  it("opens the app when an encrypted wallet is left with encryption off, decrypting nothing by itself", async () => {
+    const encryption = useEncryptionStore();
+    await saveNamedWallet("mine", walletId);
+    await encryption.turnOn(password);
+    const encrypted = (await readRow("mine"))!;
+    await encryption.turnOff();
+    await writeRow("mine", encrypted);
+
+    restart();
+    const reopened = useEncryptionStore();
+    await reopened.load();
+    expect(reopened.enabled).toBe(true);
+    expect(await reopened.unlock(password)).toBe(true);
+    expect(reopened.canOpen("mine", "mainnet")).toBe(true);
+    expect(await readRow("mine")).toBe(encrypted);
+    await reopened.turnOff();
+    expect(reopened.enabled).toBe(false);
+    expect(await readRow("mine")).toBe(walletId);
+  });
+
+  it("says that the keys are gone, rather than that every password is wrong", async () => {
+    await writeRow("mine", "enc1:0011223344556677:00");
+    await expect(useEncryptionStore().unlock(password)).rejects.toBeInstanceOf(VaultKeyMissingError);
   });
 
   it("locks the app without a PIN, where the password takes its place", async () => {

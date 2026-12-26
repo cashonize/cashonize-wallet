@@ -741,7 +741,6 @@
       "message": "Apakah Anda yakin ingin menghapus dompet \"{name}\"?\nTindakan ini tidak dapat dibatalkan.",
       "cannotDeleteActive": "Tidak dapat menghapus dompet yang sedang aktif",
       "deleted": "Dompet \"{name}\" dihapus",
-      "failed": "Gagal menghapus dompet",
       "buttonTitle": "Hapus dompet"
     },
     "switchedNetwork": "Beralih ke {network} untuk dompet \"{name}\"",
@@ -1377,6 +1376,7 @@
     "description": "Lindungi Cashonize dengan PIN.",
     "askedWhen": "PIN diminta",
     "askOpen": "saat aplikasi dibuka, atau kembali setelah beberapa menit",
+    "askReopen": "saat aplikasi dibuka lagi setelah beberapa menit ditinggalkan (saat dimulai, kata sandi enkripsi Anda yang diminta)",
     "askSpend": "sebelum mengirim dan sebelum menandatangani transaksi dApp",
     "askSeed": "sebelum menampilkan frasa seed",
     "notEncryption": "Kunci aplikasi mencegah orang yang memegang perangkat Anda yang tidak terkunci masuk ke dompet. Ini mengunci aplikasi; tidak mengenkripsi data dompet yang tersimpan di perangkat ini.",
@@ -1450,7 +1450,10 @@
       "locked": "Dompet terenkripsi dan terkunci. Muat ulang aplikasi dan masukkan kata sandi Anda.",
       "keyMissing": "Kunci enkripsi dompet ini tidak ditemukan. Pulihkan dompet dari frasa seed-nya.",
       "newerFormat": "Data dompet ini dienkripsi oleh versi Cashonize yang lebih baru. Perbarui aplikasi untuk membukanya.",
-      "notConverted": "Tidak dapat dikonversi: {wallets}. Dompet lainnya sudah selesai."
+      "notConverted": "Belum dikonversi: {wallets}. Cashonize akan mencoba lagi saat dimulai berikutnya.",
+      "unreadable": "Tidak dapat dibuka: {wallets}. Pulihkan dompet ini dari frasa seed-nya, atau hapus.",
+      "stillOn": "Enkripsi masih aktif karena dompet ini tidak dapat didekripsi: {wallets}. Hapus dompet tersebut, atau coba lagi.",
+      "alreadyOn": "Enkripsi sudah diaktifkan di tab lain. Muat ulang aplikasi dan masukkan kata sandi tersebut."
     }
   },
   "addressConverter": {

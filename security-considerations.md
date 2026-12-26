@@ -42,11 +42,13 @@ It protects the seed phrases when someone gets a copy of the stored data, as far
 - reading the wallet names, addresses, history, labels and dApp sessions, which are not encrypted;
 - older copies of the data. A seed phrase stored before encryption can stay on disk until the browser cleans it up, and a copy from before a password change still opens with the old password. If someone may have such a copy, move the funds to a new seed phrase.
 
+A browser tab that was already open when encryption was turned on in another one keeps working without the password until it is reloaded.
+
 A forgotten password cannot be reset: clear the app's data and restore from your seed phrase.
 
 ### App lock
 
-An optional PIN can lock the app (under ⋯ → App lock). It is asked when Cashonize opens, after it sat in the background for a few minutes, and before sending, signing a dApp transaction or showing the seed phrase.
+An optional PIN can lock the app (under ⋯ → App lock). It is asked when Cashonize opens (with wallet encryption on, the password is asked there instead), after it sat in the background for a few minutes, and before sending, signing a dApp transaction or showing the seed phrase.
 
 The app lock is a gate in the interface, not encryption. It keeps someone holding your unlocked device out of the wallet, but it does not encrypt the seed phrase, so on its own it does not protect against anything that can read the app's storage: in a browser that includes anyone who opens the developer tools, on the desktop anything running under your user account, and WalletConnect requests of a session set to auto-approve are signed without the PIN (granting auto-approve asks for it). A forgotten PIN cannot be reset: clear the app's data and restore from your seed phrase.
 
