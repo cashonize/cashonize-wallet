@@ -105,6 +105,11 @@ export class EncryptedStorageProvider {
   }
 }
 
+function rowLabel(dbName: string, name: string): string {
+  const network = appNetworks.find(appNetwork => walletDbName(appNetwork) === dbName)
+  return network === 'mainnet' ? name : `${name} (${network})`
+}
+
 // Converts every row it can, and names the ones it could not at the end
 async function convertRows(
   needsConverting: (storedId: string) => boolean,
@@ -128,7 +133,7 @@ async function convertRows(
           const written = await rows.getWallet(name)
           if (written?.wallet === wallet) throw new Error('The wallet was not saved')
         } catch (error) {
-          failed.push({ wallet: name, dbName, error })
+          failed.push({ wallet: name, dbName, label: rowLabel(dbName, name), error })
         }
       }
     } finally {
@@ -165,7 +170,7 @@ export async function unreadableWallets(): Promise<FailedWallet[]> {
     try {
       await decryptRow(dbName, name, wallet)
     } catch (error) {
-      failed.push({ wallet: name, dbName, error })
+      failed.push({ wallet: name, dbName, label: rowLabel(dbName, name), error })
     }
   }
   return failed

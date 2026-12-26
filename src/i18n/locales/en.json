@@ -1451,8 +1451,8 @@
       "keyMissing": "The key this wallet is encrypted with is missing. Restore the wallet from its seed phrase.",
       "newerFormat": "This wallet data was encrypted by a newer version of Cashonize. Update the app to open it.",
       "notConverted": "Not converted yet: {wallets}. Cashonize tries again the next time it starts.",
-      "unreadable": "Could not open: {wallets}. Restore these wallets from their seed phrases, or delete them.",
-      "stillOn": "Encryption is still on, as these wallets could not be decrypted: {wallets}. Delete them, or try again.",
+      "unreadable": "Could not open: {wallets}. Restore these wallets from their seed phrases, or delete them. Deleting removes a wallet on every network, so first back up one that still opens.",
+      "stillOn": "Encryption is still on, as these wallets could not be decrypted: {wallets}. Delete them, or try again. Deleting removes a wallet on every network, so first back up one that still opens.",
       "alreadyOn": "Encryption was already turned on in another tab. Reload the app and enter that password.",
       "earlierPassword": "Still encrypted with an earlier password: {wallets}. Reload the app and enter that password as well to open them."
     }

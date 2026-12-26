@@ -21,8 +21,8 @@ function restart() {
   setActivePinia(createPinia());
 }
 
-async function writeRow(name: string, storedId: string) {
-  const db = new IndexedDBProvider("bitcoincash");
+async function writeRow(name: string, storedId: string, dbName = "bitcoincash") {
+  const db = new IndexedDBProvider(dbName);
   await db.init();
   if (await db.getWallet(name)) await db.updateWallet(name, storedId);
   else await db.addWallet(name, storedId);
@@ -129,6 +129,20 @@ describe("the encryption store", () => {
     await reopened.turnOff();
     expect(reopened.enabled).toBe(false);
     expect(await readRow("mine")).toBe(walletId);
+  });
+
+  // deleting the wallet would take its good mainnet row along
+  it("names the network of a damaged chipnet copy, whose mainnet wallet opens", async () => {
+    await saveNamedWallet("mine", walletId);
+    await useEncryptionStore().turnOn(password);
+    await writeRow("mine", (await readRow("mine"))!, "bchtest");
+    restart();
+    const encryption = useEncryptionStore();
+    await encryption.unlock(password);
+    encryption.reportProblems();
+    expect(encryption.canOpen("mine", "mainnet")).toBe(true);
+    expect(encryption.canOpen("mine", "chipnet")).toBe(false);
+    expect(shownErrors()).toEqual([expect.stringContaining("Could not open: mine (chipnet).")]);
   });
 
   it("reports a wallet that opens but could not be encrypted", async () => {

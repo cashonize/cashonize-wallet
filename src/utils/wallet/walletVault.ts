@@ -41,11 +41,16 @@ export class NewerFormatError extends Error {
   constructor() { super('Encrypted by a newer version of the app') }
 }
 
-export interface FailedWallet { wallet: string, dbName: string, error: unknown }
+export interface FailedWallet {
+  wallet: string
+  dbName: string
+  // the name to show, with the network unless it is mainnet: an older wallet has a row on two
+  label: string
+  error: unknown
+}
 
-// once each, as an older wallet has a row on two networks
 export function walletNames(failed: FailedWallet[]): string[] {
-  return [...new Set(failed.map(({ wallet }) => wallet))]
+  return failed.map(({ label }) => label)
 }
 
 export class WalletConversionError extends Error {

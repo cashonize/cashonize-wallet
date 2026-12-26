@@ -88,10 +88,14 @@ export const useEncryptionStore = defineStore('encryption', () => {
     if (enabled.value) throw new Error(t('encryption.errors.alreadyOn'))
     try {
       await turnOnEncryption(password)
-    } finally {
+      enabled.value = true
+      opened.value = true
+    } catch (error) {
       await load()
-      // not when another tab was first, with a password of its own
       opened.value = enabled.value && await unlockVault(password)
+      // another tab was first, with a password of its own
+      if (enabled.value && !opened.value) throw new Error(t('encryption.errors.alreadyOn'), { cause: error })
+      throw error
     }
   }
 

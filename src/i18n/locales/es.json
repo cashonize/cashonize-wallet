@@ -1451,8 +1451,8 @@
       "keyMissing": "Falta la clave con la que se cifró esta billetera. Restaura la billetera con su frase semilla.",
       "newerFormat": "Una versión más reciente de Cashonize cifró estos datos. Actualiza la app para abrirlos.",
       "notConverted": "Aún sin convertir: {wallets}. Cashonize lo intentará de nuevo la próxima vez que se inicie.",
-      "unreadable": "No se pudo abrir: {wallets}. Restaura estas billeteras con sus frases semilla o elimínalas.",
-      "stillOn": "El cifrado sigue activado porque no se pudieron descifrar estas billeteras: {wallets}. Elimínalas o inténtalo de nuevo.",
+      "unreadable": "No se pudo abrir: {wallets}. Restaura estas billeteras con sus frases semilla o elimínalas. Al eliminar una billetera se borra en todas las redes, así que haz antes una copia de la que aún se abra.",
+      "stillOn": "El cifrado sigue activado porque no se pudieron descifrar estas billeteras: {wallets}. Elimínalas o inténtalo de nuevo. Al eliminar una billetera se borra en todas las redes, así que haz antes una copia de la que aún se abra.",
       "alreadyOn": "El cifrado ya se activó en otra pestaña. Recarga la app e introduce esa contraseña.",
       "earlierPassword": "Aún cifradas con una contraseña anterior: {wallets}. Recarga la app e introduce también esa contraseña para abrirlas."
     }
