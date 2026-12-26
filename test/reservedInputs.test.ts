@@ -31,7 +31,6 @@ const pledgeCoin: Utxo = {
 };
 
 const reserved: ReservedUtxos = {
-  [`${keyCategory}:1`]: 'auth',
   [`${authheadTxid}:0`]: 'auth',
   [`${pledgeTxid}:0`]: 'pledge',
 };

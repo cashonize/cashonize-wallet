@@ -337,7 +337,6 @@
       "infoAction": "Info AuthKey",
       "info": "AuthKey ini mengendalikan {count} identitas. Memegangnya berarti mengendalikan identitas tersebut: UTXO-nya berada dalam covenant yang hanya melepaskannya kepada siapa pun yang menunjukkan NFT ini. | AuthKey ini mengendalikan {count} identitas. Memegangnya berarti mengendalikan identitas-identitas tersebut: UTXO-nya berada dalam covenant yang hanya melepaskannya kepada siapa pun yang menunjukkan NFT ini.",
       "guardAddress": "Alamat covenant:",
-      "heldBack": "Dikecualikan dari pengiriman biasa dari aplikasi ini. Dompet lain dengan frasa pemulihan yang sama tetap dapat membelanjakannya.",
       "andMore": "dan {count} lainnya"
     },
     "visibility": {
@@ -442,7 +441,8 @@
         "message": "Anda akan membakar {nftType}, ini tidak dapat dibatalkan.\nApakah Anda yakin ingin membakar NFT tersebut?",
         "nftTypeMinting": "sebuah NFT minting",
         "nftTypeRegular": "sebuah NFT",
-        "burnButton": "Bakar"
+        "burnButton": "Bakar",
+        "messageAuthKey": "NFT ini adalah AuthKey. Tanpanya, tidak ada lagi yang dapat memperbarui metadata token yang dikendalikannya atau menerbitkan dari cadangannya. Ini tidak dapat dibatalkan.\nApakah Anda yakin ingin membakar AuthKey tersebut?"
       },
       "confirmButton": "Konfirmasi"
     },
@@ -1972,9 +1972,9 @@
     "detected": {
       "foundAutomatically": "ditemukan otomatis",
       "foundAutomaticallyHelp": "Kunci dompet ini membuat identitas ini atau memublikasikan metadatanya, sehingga identitas ini ditemukan di riwayat dompet ini sendiri dan UTXO-nya kini ditahan dari pemilihan koin. Hapus dari daftar jika Anda tidak menginginkannya.",
-      "foundViaKeyHelp": "Ditemukan karena dompet ini memegang AuthKey identitas ini. AuthKey dijauhkan dari pemilihan koin, sehingga tidak ada pengiriman biasa dari aplikasi ini yang dapat membelanjakannya.",
+      "foundViaKeyHelp": "Ditemukan karena dompet ini memegang AuthKey identitas ini, yaitu NFT yang mengendalikannya.",
       "allFoundAutomatically": "semua ditemukan otomatis",
-      "allFoundAutomaticallyHelp": "Kunci dompet ini membuat identitas-identitas ini atau memublikasikan metadatanya, atau dompet ini memegang AuthKey yang mengendalikannya. UTXO identitasnya, atau AuthKey yang mengendalikannya, ditahan dari pengiriman biasa; hapus salah satunya dari daftar jika Anda tidak menginginkannya."
+      "allFoundAutomaticallyHelp": "Kunci dompet ini membuat identitas-identitas ini atau memublikasikan metadatanya, atau dompet ini memegang AuthKey yang mengendalikannya. UTXO identitas di dompet ini ditahan dari pengiriman biasa; hapus salah satunya dari daftar jika Anda tidak menginginkannya."
     },
     "ownedCount": "{count} identitas yang dikendalikan dompet ini | {count} identitas yang dikendalikan dompet ini",
     "watchPending": "Mencari di mana {name} dipegang",
@@ -2003,7 +2003,7 @@
       "held": "Dompet ini memegang UTXO identitas ini, sehingga dapat memperbarui metadatanya. UTXO dijauhkan dari pemilihan koin, sehingga tidak ada pengiriman biasa dari aplikasi ini yang dapat membelanjakannya, dan aplikasi yang terhubung juga tidak dapat membelanjakannya kecuali diizinkan di opsi pengguna. Perangkat lunak lain dengan seed yang sama masih bisa.",
       "notHeld": "Dompet ini tidak mengendalikan identitas ini, jadi hanya mengikutinya: publikasi dan pembaruannya ditampilkan, tetapi mengubahnya hanya bisa dilakukan oleh yang mengendalikannya.",
       "unresolved": "Lokasi identitas ini dipegang tidak dapat dicari, jadi saat ini tidak diketahui. Apa pun yang ditahan untuknya tetap ditahan sampai ada jawaban.",
-      "heldViaKey": "UTXO identitas ini dikunci dalam covenant, dan dompet ini memegang AuthKey yang membukanya. Itu adalah kendali atas identitas tanpa UTXO-nya, jadi AuthKey-lah yang dijauhkan dari pemilihan koin.",
+      "heldViaKey": "UTXO identitas ini dikunci dalam covenant, dan dompet ini memegang AuthKey yang membukanya. Itu adalah kendali atas identitas tanpa UTXO-nya.",
       "burned": "Output 0 identitas ini adalah OP_RETURN, yang tidak dapat dibelanjakan oleh apa pun: siapa pun yang memegang identitas ini telah mengakhirinya. Publikasi terakhirnya tetap berlaku dan tidak ada pembaruan yang dapat menyusul."
     },
     "reserve": {
@@ -2183,7 +2183,7 @@
         "guarded": "{name}: disimpan dalam covenant AuthGuard.",
         "held": "{name}: dipegang oleh dompet ini. UTXO-nya akan ditahan dari pengiriman.",
         "watched": "{name}: dikendalikan di tempat lain. Identitas ini akan diikuti; tidak ada yang ditahan.",
-        "keyHeld": "AuthKey ada di dompet ini dan akan ditahan; siapa pun yang memegangnya mengendalikan apa yang dijaganya.",
+        "keyHeld": "AuthKey ada di dompet ini; siapa pun yang memegangnya mengendalikan apa yang dijaganya.",
         "keyWatched": "AuthKey tidak ada di dompet ini: hanya diikuti.",
         "button": "Tambah"
       },

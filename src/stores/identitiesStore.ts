@@ -65,6 +65,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
   // identity whose authhead, or whose AuthKey, arrives while the app is closed is told as the arrival
   // it is; the resolve is the only writer and the only reader.
   const watchedIdentities = ref([] as string[]);
+  // The AuthKeys this wallet holds, by outpoint. Not held back, as no ordinary send picks an NFT it
+  // was not told to; kept for what a dapp asks for, which signs one away only when it comes back.
+  const authKeyOutpoints = ref([] as Outpoint[]);
   // The wallet's own transactions that carried a metadata publication, read off the same walk, so
   // the history can tell a metadata update from the wallet's other identity operations
   const identityPublicationTxids = ref([] as string[]);
@@ -117,6 +120,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     dismissedIdentities.value = loadIdentityList('dismissed', network, walletName);
     unseenIdentities.value = loadIdentityList('unseen', network, walletName);
     watchedIdentities.value = loadIdentityList('watched', network, walletName);
+    authKeyOutpoints.value = loadIdentityList('authKeys', network, walletName);
     identityUpdates.value = loadIdentityMap<IdentityUpdate[]>('updates', network, walletName);
     identities.value = undefined;
     followedTokenIdentities.value = undefined;
@@ -445,6 +449,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       // a complete resolve of nothing: nothing is watched, and the sync still runs, clearing an
       // 'auth' reservation left behind by an identity no longer listed
       watchedIdentities.value = saveIdentityList('watched', ...walletKey(), []);
+      recordAuthKeys([]);
       await syncAuthReservations([]);
       return newlyHeldIdentities;
     }
@@ -477,6 +482,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
       listed => identityCategories.value.includes(listed.category) && !resolvedCategories.includes(listed.category)
     );
     identities.value = [...resolved, ...addedMeanwhile];
+    recordAuthKeys(identities.value);
     await syncAuthReservations(resolved);
     return newlyHeldIdentities;
   }
@@ -493,25 +499,38 @@ export const useIdentitiesStore = defineStore('identities', () => {
     announceFound(foundIdentitiesMap);
   }
 
+  // An identity that did not resolve says nothing about its AuthKey, so the ones known before stay
+  // for as long as the wallet holds the coin
+  function recordAuthKeys(listed: IdentityState[]) {
+    const outpoints = listed.flatMap(identity => identity.authKeyUtxo ? [outpointOf(identity.authKeyUtxo)] : []);
+    if (listed.some(identity => identity.status === 'unresolved')) {
+      const heldOutpoints = (mainStore.walletUtxos ?? []).map(outpointOf);
+      outpoints.push(...authKeyOutpoints.value.filter(outpoint => heldOutpoints.includes(outpoint)));
+    }
+    authKeyOutpoints.value = saveIdentityList('authKeys', ...walletKey(), [...new Set(outpoints)]);
+  }
+
   // Holds back every authhead this wallet has. A resolve adds protection and never releases a
   // coin the wallet still holds: a held authhead stays the authhead until spent, and Chaingraph
   // can be behind the wallet's own transaction. Nothing is released while an identity is
   // unresolved either. Every write checks for a wallet switch first.
   async function syncAuthReservations(resolved: IdentityState[]) {
     const initializationAtStart = mainStore.currentInitializationNumber();
-    const authOutpoints: Outpoint[] = [];
-    for (const identity of resolved) {
-      // the identity output when this wallet holds it, the AuthKey when a covenant does: either
-      // way the coin is held back, and one AuthKey can open the covenants of several identities
-      const identityOrAuthKeyUtxo = identity.authUtxo ?? identity.authKeyUtxo;
-      if (identityOrAuthKeyUtxo) authOutpoints.push(outpointOf(identityOrAuthKeyUtxo));
-    }
+    const authOutpoints = resolved.flatMap(identity => identity.authUtxo ? [outpointOf(identity.authUtxo)] : []);
     // A reservation already made for another reason is left alone: the coin is held back either
     // way, and rewriting the reason would take it away from whatever made it. A frozen address is
     // no such reason, its hold ends when it is unfrozen, so only the stored reservations count.
     const toReserve = authOutpoints.filter(outpoint => !mainStore.storedReservations[outpoint]);
     if (mainStore.walletSwitchedSince(initializationAtStart)) return;
     if (toReserve.length) await mainStore.reserveOutpoints(toReserve, 'auth');
+    // earlier versions held the AuthKeys back too
+    const heldBackKeys = authKeyOutpoints.value.filter(
+      outpoint => mainStore.storedReservations[outpoint] === 'auth' && !authOutpoints.includes(outpoint)
+    );
+    for (const outpoint of heldBackKeys) {
+      if (mainStore.walletSwitchedSince(initializationAtStart)) return;
+      await mainStore.dropReservation(outpoint);
+    }
     if (resolved.some(identity => identity.status === 'unresolved')) return;
     // Never dropped: the coins above, the coins the wallet holds, and every resolved identity's
     // output, whether the wallet's coins show it yet or not: its own view can trail the
@@ -801,7 +820,6 @@ export const useIdentitiesStore = defineStore('identities', () => {
     sourceOutputs: readonly SignedSourceOutput[] = [],
   ) {
     const listed = identities.value ?? [];
-    const identityKeys = listed.flatMap(identity => identity.authKeyUtxo ? [outpointOf(identity.authKeyUtxo)] : []);
     const authheads = listed.flatMap(identity => identity.authUtxo ? [outpointOf(identity.authUtxo)] : []);
     const reservedUtxos = { ...mainStore.reservedUtxos };
     for (const outpoint of frozenAddressInputs(inputs, sourceOutputs, mainStore.frozenLockingBytecodes)) {
@@ -810,7 +828,7 @@ export const useIdentitiesStore = defineStore('identities', () => {
     return checkReservedInputs(inputs, outputs, {
       reservedUtxos,
       walletUtxos: mainStore.walletUtxos ?? [],
-      identityKeys,
+      identityKeys: authKeyOutpoints.value,
       authheads,
       allowIdentitySpends: settingsStore.allowDappIdentitySpends,
       ownsOutput: output => mainStore.ownsLockingBytecode(output.lockingBytecode),
@@ -851,9 +869,9 @@ export const useIdentitiesStore = defineStore('identities', () => {
     dismissedIdentities.value = removeFromIdentityList('dismissed', ...walletKey(), category);
     listCategory(category);
     identities.value = [...(identities.value ?? []).filter(listed => listed.category !== category), found];
-    const identityOrAuthKeyUtxo = found.authUtxo ?? found.authKeyUtxo;
-    if (identityOrAuthKeyUtxo && !mainStore.storedReservations[outpointOf(identityOrAuthKeyUtxo)]) {
-      await mainStore.reserveOutpoints([outpointOf(identityOrAuthKeyUtxo)], 'auth');
+    recordAuthKeys(identities.value);
+    if (found.authUtxo && !mainStore.storedReservations[outpointOf(found.authUtxo)]) {
+      await mainStore.reserveOutpoints([outpointOf(found.authUtxo)], 'auth');
     }
     refreshIdentities().catch(error => console.error("Failed to resolve the added identity:", error));
   }
@@ -896,18 +914,15 @@ export const useIdentitiesStore = defineStore('identities', () => {
     identities.value = identities.value?.filter(identity => identity.category !== category);
     identityUpdates.value = updateIdentityMap<IdentityUpdate[]>('updates', ...walletKey(), { [category]: undefined });
     updateIdentityMap<IdentityBaseline>('baselines', ...walletKey(), { [category]: undefined });
-    // the coin the authority rode on is released with the identity: the output, or an AuthKey that no
-    // other listed identity is still opened by
-    const identityOrAuthKeyUtxo = removed?.authUtxo ?? removed?.authKeyUtxo;
-    if (!identityOrAuthKeyUtxo) return;
-    const outpoint = outpointOf(identityOrAuthKeyUtxo);
-    const stillOpens = (identities.value ?? []).some(listed => listed.authKeyUtxo && outpointOf(listed.authKeyUtxo) === outpoint);
-    if (stillOpens) return;
+    recordAuthKeys(identities.value ?? []);
+    if (!removed?.authUtxo) return;
+    const outpoint = outpointOf(removed.authUtxo);
     if (mainStore.reservedUtxos[outpoint] === 'auth') await mainStore.dropReservation(outpoint);
   }
 
   return {
     identityCategories,
+    authKeyOutpoints,
     unseenUpdates,
     unseenUpdateCount,
     isWatched,

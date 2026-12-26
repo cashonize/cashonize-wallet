@@ -166,10 +166,10 @@
     store.changeView(19);
   }
   // A held back NFT stays listed and says so, where no other line already does: the identity's
-  // own NFT and an AuthKey have theirs, a frozen or pledged one had nothing. A collection's members
+  // own NFT has its own, a frozen or pledged one had nothing. A collection's members
   // say it on their own rows.
   const heldBackNft = computed(() => {
-    if (!isSingleNft.value || identityUtxo.value || isIdentityKey.value) return false;
+    if (!isSingleNft.value || identityUtxo.value) return false;
     const nft = tokenData.value.nfts?.[0];
     return !!nft && outpointOf(nft) in store.reservedUtxos;
   });
@@ -494,7 +494,6 @@
               {{ guardAddress }}<img alt="" class="copyIcon" src="images/copyGrey.svg">
             </button>
           </div>
-          <div class="indentText">{{ t('tokenItem.authKey.heldBack') }}</div>
         </div>
         <tokenInfoPanel
           v-if="displayTokenInfo"

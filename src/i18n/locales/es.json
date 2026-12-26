@@ -337,7 +337,6 @@
       "infoAction": "Info de la AuthKey",
       "info": "Esta AuthKey controla {count} identidad. Tenerla es lo que la controla: su UTXO está en un contrato que solo lo libera a quien presente este NFT. | Esta AuthKey controla {count} identidades. Tenerla es lo que las controla: sus UTXO están en un contrato que solo los libera a quien presente este NFT.",
       "guardAddress": "Dirección del contrato:",
-      "heldBack": "Se mantiene fuera de los envíos ordinarios desde esta app. Otras billeteras con la misma semilla aún pueden gastarla.",
       "andMore": "y {count} más"
     },
     "visibility": {
@@ -442,7 +441,8 @@
         "message": "Estás a punto de quemar {nftType}, esto no se puede deshacer.\n¿Estás seguro de que quieres quemar el NFT?",
         "nftTypeMinting": "un NFT de acuñación",
         "nftTypeRegular": "un NFT",
-        "burnButton": "Quemar"
+        "burnButton": "Quemar",
+        "messageAuthKey": "Este NFT es una AuthKey. Sin ella, nadie podrá volver a actualizar los metadatos del token que controla ni emitir desde su reserva. Esto no se puede deshacer.\n¿Estás seguro de que quieres quemar la AuthKey?"
       },
       "confirmButton": "Confirmar"
     },
@@ -1972,9 +1972,9 @@
     "detected": {
       "foundAutomatically": "encontrada automáticamente",
       "foundAutomaticallyHelp": "Las claves de esta billetera crearon esta identidad o publicaron sus metadatos, así que se encontró en el propio historial de la billetera y su UTXO ahora queda fuera de la selección de monedas. Quítala de la lista si prefieres que no sea así.",
-      "foundViaKeyHelp": "Encontrada porque esta billetera tiene la AuthKey de esta identidad. La AuthKey queda fuera de la selección de monedas, así que ningún envío ordinario desde esta app puede gastarla.",
+      "foundViaKeyHelp": "Encontrada porque esta billetera tiene la AuthKey de esta identidad, el NFT que la controla.",
       "allFoundAutomatically": "todas encontradas automáticamente",
-      "allFoundAutomaticallyHelp": "Las claves de esta billetera crearon estas identidades o publicaron sus metadatos, o esta billetera tiene la AuthKey que las controla. Sus UTXO de identidad, o las AuthKeys que los controlan, quedan fuera de los envíos ordinarios; quita una de la lista si prefieres que no sea así."
+      "allFoundAutomaticallyHelp": "Las claves de esta billetera crearon estas identidades o publicaron sus metadatos, o esta billetera tiene la AuthKey que las controla. Los UTXO de identidad en esta billetera quedan fuera de los envíos ordinarios; quita una de la lista si prefieres que no sea así."
     },
     "ownedCount": "{count} identidad que esta billetera controla | {count} identidades que esta billetera controla",
     "watchPending": "Buscando dónde se tiene {name}",
@@ -2003,7 +2003,7 @@
       "held": "Esta billetera tiene el UTXO de esta identidad, así que puede actualizar sus metadatos. El UTXO queda fuera de la selección de monedas, ningún envío normal desde esta app puede gastarlo, y una app conectada tampoco, salvo que se permita en las opciones de usuario. Otro software con la misma semilla todavía puede.",
       "notHeld": "Esta billetera no controla esta identidad, así que la sigue: se muestran su publicación y sus cambios, pero cambiarlos le toca a quien la controla.",
       "unresolved": "No se pudo consultar dónde está esta identidad, así que ahora mismo se desconoce. Lo que se retiene por ella sigue retenido hasta que llegue una respuesta.",
-      "heldViaKey": "El UTXO de esta identidad está bloqueado en un contrato, y esta billetera tiene la AuthKey que lo abre. Eso es control de la identidad sin el UTXO, así que lo que queda fuera de la selección de monedas es la AuthKey.",
+      "heldViaKey": "El UTXO de esta identidad está bloqueado en un contrato, y esta billetera tiene la AuthKey que lo abre. Eso es control de la identidad sin el UTXO.",
       "burned": "La salida 0 de esta identidad es un OP_RETURN, que nada puede gastar: quien la tenía la dio por terminada. Su última publicación queda, y ninguna actualización puede seguirla."
     },
     "reserve": {
@@ -2183,7 +2183,7 @@
         "guarded": "{name}: guardada en un covenant AuthGuard.",
         "held": "{name}: la tiene esta billetera. Su UTXO quedará fuera de los envíos.",
         "watched": "{name}: controlada en otro lugar. Se seguirá; no se retiene nada.",
-        "keyHeld": "La AuthKey está en esta billetera y quedará retenida; quien la tenga controla lo que guarda.",
+        "keyHeld": "La AuthKey está en esta billetera; quien la tenga controla lo que guarda.",
         "keyWatched": "El AuthKey no está en esta billetera: solo se sigue.",
         "button": "Añadir"
       },

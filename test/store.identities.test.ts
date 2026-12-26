@@ -289,7 +289,7 @@ describe('auth reservations follow the authchain', () => {
   })
 
   // With following off, a held NFT of a Studio AuthKey's shape still has its category resolved,
-  // so an AuthKey handed to this wallet is recognised and held back whatever the setting says.
+  // so an AuthKey handed to this wallet is recognised whatever the setting says.
   // This chain is guarded by its own category, so that category is the identity and stays listed.
   it('resolves the categories of held key-shaped NFTs when following is off', async () => {
     stubAuthheadQueries(
@@ -316,12 +316,13 @@ describe('auth reservations follow the authchain', () => {
     expect(asked.join()).not.toContain(categoryB)
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
   })
 
   // with following on the open asks at most a hundred held categories, and a key past them would
-  // otherwise wait for a page visit to be held back
+  // otherwise wait for a page visit to be recognised
   it('asks about a held key ahead of the open cap when following', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '0') })
     const key = authKeyUtxo(categoryA)
@@ -332,7 +333,8 @@ describe('auth reservations follow the authchain', () => {
     await identitiesStore.followTokenIdentities('open')
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // a followed identity held elsewhere is neither listed nor news, and a category the server
@@ -679,7 +681,7 @@ describe('auth reservations follow the authchain', () => {
 
   // the AuthGuard standard: the identity output lives in a covenant, and the wallet holds the key
   // that opens it. Authority over the identity without the coin.
-  it('finds an identity its AuthKey guards, and reserves the key', async () => {
+  it('finds an identity its AuthKey guards, and knows the key without holding it back', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
     listIdentities([categoryA])
     const key = authKeyUtxo(categoryA)
@@ -691,9 +693,10 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(categoryA)
     // what the guard holds is read off the chain, since the coin is not here
     expect(identitiesStore.identities?.[0]?.identityOutput?.token?.amount).toBe(500n)
-    // the key carries the authority, so the key is what gets held back
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
-    expect(store.spendableUtxos).toEqual([])
+    // known for the dapp check, and not held back: no ordinary send picks an NFT
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
+    expect(store.spendableUtxos).toEqual([key])
   })
 
   // an identity that adopted a guard after its genesis has a key of another category, which the
@@ -712,7 +715,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(keyCategory)
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // the guard is somebody else's to open: the identity is watched, and the NFT of the identity's
@@ -755,7 +759,8 @@ describe('auth reservations follow the authchain', () => {
     await identitiesStore.refreshIdentities()
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.authKeyUtxo).toEqual(key)
-    expect(store.reservedUtxos).toEqual({ [outpointOf(key)]: 'auth' })
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // The bug a Studio AuthKey holder met: the key's own category was listed as the identity, so the
@@ -780,7 +785,8 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.map(identity => [identity.category, identity.status, identity.guardedBy]))
       .toEqual([[categoryA, 'heldViaKey', keyCategory]])
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
   })
 
@@ -804,7 +810,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.announcement).toEqual({ ids: [categoryA], sources: { [categoryA]: 'key' } })
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // A key this wallet holds derives the covenant its identity sits in, so a guarded identity is
@@ -820,7 +827,8 @@ describe('auth reservations follow the authchain', () => {
 
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
     expect(identitiesStore.identities?.[0]?.guardedBy).toBe(keyCategory)
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // What an earlier version wrote to the list: the key's category. The resolve corrects it in
@@ -844,7 +852,8 @@ describe('auth reservations follow the authchain', () => {
     expect(identitiesStore.identityCategories).toEqual([categoryA])
     expect(identitiesStore.identities?.map(identity => identity.category)).toEqual([categoryA])
     expect(identitiesStore.identities?.[0]?.status).toBe('heldViaKey')
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    expect(identitiesStore.authKeyOutpoints).toEqual([outpointOf(key)])
+    expect(store.reservedUtxos).toEqual({})
   })
 
   // an NFT with a capability is not what the covenant takes at input 1, whatever its category
@@ -889,19 +898,43 @@ describe('auth reservations follow the authchain', () => {
     expect(store.reservedUtxos[`${authheadA}:0`]).toBe('auth')
   })
 
-  // the card that could transfer the key goes with the identity, so the key cannot stay frozen
-  it('releases the key when the identity it opens is removed', async () => {
+  // earlier versions held the AuthKeys back; the hold goes also while another identity is unresolved
+  it('releases an AuthKey an earlier version held back', async () => {
+    stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
+    listIdentities([categoryA, categoryB])
+    const key = authKeyUtxo(categoryA)
+    const { store, identitiesStore } = await startStore([key])
+    await store.reserveOutpoints([outpointOf(key)], 'auth')
+
+    await identitiesStore.refreshIdentities()
+
+    expect(identitiesStore.identities?.map(identity => identity.status)).toEqual(['heldViaKey', 'unresolved'])
+    expect(store.reservedUtxos).toEqual({})
+    expect(store.spendableUtxos).toEqual([key])
+  })
+
+  // a dapp request can come in before the open's resolve has answered, or while no server does
+  it('keeps an AuthKey from a dapp before the identities resolve and through an outage', async () => {
     stubAuthheadQueries({ [categoryA]: authheadA }, { [categoryA]: guardedOutput(categoryA, categoryA, '500') })
     listIdentities([categoryA])
     const key = authKeyUtxo(categoryA)
-    const { store, identitiesStore } = await startStore([key])
+    const { identitiesStore } = await startStore([key])
     await identitiesStore.refreshIdentities()
-    expect(store.reservedUtxos[outpointOf(key)]).toBe('auth')
+    const takesKey = [{ outpointTransactionHash: key.txid, outpointIndex: key.vout }]
+    const refused = [{ outpoint: outpointOf(key), reason: 'identityLeaves' }]
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
 
-    await identitiesStore.removeIdentity(categoryA)
+    identitiesStore.loadForWallet('mainnet', 'testWallet')
+    expect(identitiesStore.identities).toBeUndefined()
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
 
-    expect(store.reservedUtxos).toEqual({})
-    expect(store.spendableUtxos).toEqual([key])
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    await identitiesStore.refreshIdentities()
+    expect(identitiesStore.identities?.[0]?.status).toBe('unresolved')
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
+
+    await identitiesStore.addIdentity(categoryB, { category: categoryB, status: 'notHeld' })
+    expect(identitiesStore.checkDappReservedInputs(takesKey, []).refusals).toEqual(refused)
   })
 
   // an identity output at an ordinary address is not guarded, whatever NFTs of its category sit here

@@ -50,7 +50,7 @@ PIN record, attempt count and biometrics choice under `appLock*` (`appLockStore.
 | `utxoLabels` | labels on coins |
 | `reservedUtxos` | the outpoints held back from spending, and for what |
 | `flipstarterPledges` | signed pledges, by the outpoint they reserve |
-| `identities`, `dismissedIdentities`, `unseenIdentities`, `watchedIdentities`, `identityCleanups` | the identity lists (`utils/tools/identityLists.ts`) |
+| `identities`, `dismissedIdentities`, `unseenIdentities`, `watchedIdentities`, `identityAuthKeys`, `identityCleanups` | the identity lists (`utils/tools/identityLists.ts`) |
 | `identityBaselines`, `identityUpdates` | each identity as last seen, and the updates not yet marked seen |
 | `transactionIndex` | the few history transactions identity detection and the portfolio read, so an open decodes only what is new |
 

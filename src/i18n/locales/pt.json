@@ -337,7 +337,6 @@
       "infoAction": "Info da AuthKey",
       "info": "Esta AuthKey controla {count} identidade. Tê-la é o que a controla: o UTXO dela está num contrato que só o libera para quem apresentar este NFT. | Esta AuthKey controla {count} identidades. Tê-la é o que as controla: os UTXOs delas estão num contrato que só os libera para quem apresentar este NFT.",
       "guardAddress": "Endereço do contrato:",
-      "heldBack": "Fica de fora dos envios comuns deste app. Outras carteiras com a mesma seed ainda podem gastá-la.",
       "andMore": "e mais {count}"
     },
     "visibility": {
@@ -442,7 +441,8 @@
         "message": "Você está prestes a queimar {nftType}, esta ação não pode ser desfeita.\nTem certeza que deseja queimar o NFT?",
         "nftTypeMinting": "um NFT de minting",
         "nftTypeRegular": "um NFT",
-        "burnButton": "Queimar"
+        "burnButton": "Queimar",
+        "messageAuthKey": "Este NFT é uma AuthKey. Sem ela, ninguém mais poderá atualizar os metadados do token que ela controla nem emitir da sua reserva. Esta ação não pode ser desfeita.\nTem certeza que deseja queimar a AuthKey?"
       },
       "confirmButton": "Confirmar"
     },
@@ -1972,9 +1972,9 @@
     "detected": {
       "foundAutomatically": "encontrada automaticamente",
       "foundAutomaticallyHelp": "As chaves desta carteira criaram esta identidade ou publicaram os seus metadados, portanto ela foi encontrada no próprio histórico da carteira e o seu UTXO agora fica de fora da seleção de moedas. Tire-a da lista se preferir que não seja assim.",
-      "foundViaKeyHelp": "Encontrada porque esta carteira tem a AuthKey desta identidade. A AuthKey fica de fora da seleção de moedas, então nenhum envio comum deste app pode gastá-la.",
+      "foundViaKeyHelp": "Encontrada porque esta carteira tem a AuthKey desta identidade, o NFT que a controla.",
       "allFoundAutomatically": "todas encontradas automaticamente",
-      "allFoundAutomaticallyHelp": "As chaves desta carteira criaram estas identidades ou publicaram os seus metadados, ou esta carteira tem a AuthKey que as controla. Os seus UTXOs de identidade, ou as AuthKeys que os controlam, ficam de fora dos envios comuns; tire uma da lista se preferir que não seja assim."
+      "allFoundAutomaticallyHelp": "As chaves desta carteira criaram estas identidades ou publicaram os seus metadados, ou esta carteira tem a AuthKey que as controla. Os UTXOs de identidade nesta carteira ficam de fora dos envios comuns; tire uma da lista se preferir que não seja assim."
     },
     "ownedCount": "{count} identidade que esta carteira controla | {count} identidades que esta carteira controla",
     "watchPending": "A procurar onde {name} é tida",
@@ -2003,7 +2003,7 @@
       "held": "Esta carteira tem o UTXO desta identidade, portanto pode atualizar os seus metadados. O UTXO fica de fora da seleção de moedas, nenhum envio comum a partir desta app pode gastá-lo, nem uma app ligada, salvo se permitido nas opções de utilizador. Outro software com a mesma seed ainda pode.",
       "notHeld": "Esta carteira não controla esta identidade, por isso segue-a: a sua publicação e alterações são mostradas, mas alterá-las cabe a quem a controla.",
       "unresolved": "Não foi possível consultar onde esta identidade está, então isso é desconhecido agora. O que está retido por ela continua retido até chegar uma resposta.",
-      "heldViaKey": "O UTXO desta identidade está trancado em um contrato, e esta carteira tem a AuthKey que o abre. Isso é controle da identidade sem o UTXO, portanto é a AuthKey que fica de fora da seleção de moedas.",
+      "heldViaKey": "O UTXO desta identidade está trancado em um contrato, e esta carteira tem a AuthKey que o abre. Isso é controle da identidade sem o UTXO.",
       "burned": "A saída 0 desta identidade é um OP_RETURN, que nada pode gastar: quem a tinha pôs-lhe fim. A sua última publicação fica, e nenhuma atualização pode seguir-se."
     },
     "reserve": {
@@ -2183,7 +2183,7 @@
         "guarded": "{name}: guardada num covenant AuthGuard.",
         "held": "{name}: tida por esta carteira. O seu UTXO ficará retido dos envios.",
         "watched": "{name}: controlada noutro lado. Será seguida; nada é retido.",
-        "keyHeld": "A AuthKey está nesta carteira e ficará retida; quem a tiver controla o que ela guarda.",
+        "keyHeld": "A AuthKey está nesta carteira; quem a tiver controla o que ela guarda.",
         "keyWatched": "A AuthKey não está nesta carteira: apenas seguida.",
         "button": "Adicionar"
       },

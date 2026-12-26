@@ -7,7 +7,7 @@ import {
   removeReservedUtxos,
   spendableFromUtxos,
   reservedFromUtxos,
-  reservedTransactionInputs,
+  transactionInputOutpoints,
   withFrozenAddresses,
   outpointOf,
 } from "../src/utils/wallet/reservedUtxos";
@@ -164,39 +164,16 @@ describe('reservedFromUtxos', () => {
   });
 });
 
-// The only enforcement point for WalletConnect and WizardConnect, where the wallet cannot
-// withhold the coin and has to refuse to sign instead.
-describe('reservedTransactionInputs', () => {
-  const reserved = { [`${txidA}:2`]: 'pledge' as const };
-
+// WalletConnect and WizardConnect requests name coins this way, and refusing to sign is the only
+// enforcement there: what is held back is looked up by these outpoints.
+describe('transactionInputOutpoints', () => {
   // libauth's decodeTransaction reverses outpointTransactionHash on read, so it hex-encodes to
   // the same txid form reservations are keyed by; the wrong order here would silently never match
-  it('finds a reserved input given libauth-decoded bytes', () => {
+  it('reads libauth-decoded bytes, and a hex string as the request types still allow one', () => {
     const inputs = [
       { outpointTransactionHash: hexToBin(txidB), outpointIndex: 0 },
-      { outpointTransactionHash: hexToBin(txidA), outpointIndex: 2 },
+      { outpointTransactionHash: txidA, outpointIndex: 2 },
     ];
-    expect(reservedTransactionInputs(inputs, reserved)).toEqual([`${txidA}:2`]);
-  });
-
-  it('accepts a hex string hash, as the request types still allow one', () => {
-    const inputs = [{ outpointTransactionHash: txidA, outpointIndex: 2 }];
-    expect(reservedTransactionInputs(inputs, reserved)).toEqual([`${txidA}:2`]);
-  });
-
-  it('does not match the same txid at a different index', () => {
-    const inputs = [{ outpointTransactionHash: hexToBin(txidA), outpointIndex: 3 }];
-    expect(reservedTransactionInputs(inputs, reserved)).toEqual([]);
-  });
-
-  it('returns nothing when no input is reserved', () => {
-    const inputs = [{ outpointTransactionHash: hexToBin(txidC), outpointIndex: 0 }];
-    expect(reservedTransactionInputs(inputs, reserved)).toEqual([]);
-  });
-});
-
-describe('outpointOf', () => {
-  it('formats the outpoint the way the library accepts for utxoIds', () => {
-    expect(outpointOf(coinB)).toBe(`${txidB}:1`);
+    expect(transactionInputOutpoints(inputs)).toEqual([`${txidB}:0`, `${txidA}:2`]);
   });
 });

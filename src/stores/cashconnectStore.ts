@@ -10,6 +10,8 @@ import CCErrorDialogVue from "src/components/cashconnect/CCErrorDialog.vue";
 // Import MainnetJs and CashConnect
 import type { WalletType } from "src/interfaces/interfaces"
 import { useStore } from "./store"
+import { useIdentitiesStore } from "./identitiesStore"
+import { outpointOf } from "src/utils/wallet/reservedUtxos"
 import { i18n } from 'src/boot/i18n'
 const { t } = i18n.global
 import {
@@ -273,9 +275,12 @@ export const useCashconnectStore = defineStore("cashconnectStore", () => {
     const compilerP2PKH = walletTemplateToCompilerBch(walletTemplateP2pkhNonHd);
     // Get the UTXOs from the wallet.
     // NOTE: For Mainnet, we need to marry them up with their Private Key later using the wallet's "walletCache".
-    // Reserved coins and frozen addresses are withheld, so a dApp selecting from this list never sees them.
+    // Reserved coins, frozen addresses and AuthKeys are withheld, so a dApp selecting from this list never
+    // sees them: CashConnect has no signing check that would see an AuthKey come back.
     const allUtxos = await mainStore.wallet.getUtxos();
-    const spendableUtxos = mainStore.filterSpendableUtxos(allUtxos);
+    const authKeyOutpoints = useIdentitiesStore().authKeyOutpoints;
+    const spendableUtxos = mainStore.filterSpendableUtxos(allUtxos)
+      .filter((utxo) => !authKeyOutpoints.includes(outpointOf(utxo)));
     const transformed = spendableUtxos.map((utxo) => {
       // Get the Wallet's Internal Information about this address (we need the Private Key for signing).
       const addressKeyPair = mainStore.wallet.walletCache.get(utxo.address);
